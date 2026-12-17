@@ -93,3 +93,8 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 ## 02:30 更新：同一 OTA 的反例约束 dven 的含义
 - 在同一 26D5036g OTA 中，固定比较 `Customer Software Update` 这一 Variant，不混用 `macOS Customer Software Update`（后者不带这些组件）。[Asahi 板型表](https://asahilinux.org/docs/hw/devices/device-list/)可复核：J604/J704 是 M4/M5 14 英寸；同为 T8132 的 M4 Air J713/J715 有 `Baobab,TCON`、没有 dven；[2021 M1 Pro 14/16 英寸 Liquid Retina XDR](https://support.apple.com/en-ie/111902)的 J314s/J316s 同样有 `Baobab,TCON`、没有单列 dven。J414s、J604 和 J704 两项都有。
 - 因此同一 SoC 与同属 XDR，都不能预测这一 dven 项是否存在；不能把它解释成所有 Apple Mini-LED 的统一校准物料。这个比较只评价该更新版的单列组件，不能证明对照机从未加载校准，或更早版也无该项。实机 DP855 位于控制支路，与清单 `Baobab,TCON` 有名称相近的共现，仍未证实这份固件在本机读 dven。下一轮不重复扩板型表，转向运行阶段或软件验证。
+
+## 02:40 更新：跨窗口 RGB 矩阵探针完成编译与无窗口自检
+- [own-window-rgb-probe.m](https://github.com/nateafish/apple-display-uniformity-research/blob/081a230cc2156b180c64e03799ea31a44014644b/experiments/own-window-rgb-probe.m)只面向自身创建的两个普通窗口，背景测试卡包含黑、三档灰和两个偏色块。前窗可选：0 旁路、1 原始系统材质、2 左右单位矩阵、3 左右不同 RGB 矩阵 `(.9,1,.8)` / `(.8,1,.9)`；不会采屏、设置全局监听、改显示参数或访问 IOKit。使用 `--show-own-windows` 才启动可视流程，按 Q 或 Esc 退出。该测试只能证明跨两个自有窗口，不代表跨所有应用或系统层级。
+- 在 Mac16,1 / 26C60 使用 `xcrun clang -fobjc-arc -fblocks -Wall -Wextra -Werror -framework AppKit -framework QuartzCore own-window-rgb-probe.m -o probe` 实际编译。无窗口 `--describe` 确认源码矩阵布局 80 字节，目标 OS 存在 CABackdropLayer、CAFilter 工厂方法及 NSValue 的矩阵包装方法；默认无参数返回提示且不启动。未运行可视阶段，未调用私有滤镜去改变任何现存窗口。
+- 最关键的失败判据：若 0→2 已改变黑点、锐边或色块，先否定「透明精确乘法」；若 3 的左右差异没有随 R/B 设定反向且绿色保持，就不是想要的 RGB 增益。两关通过才继续做跨应用、坐标平滑、EDR。请勿借用该探针做屏幕覆盖部署。
