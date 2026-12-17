@@ -1,0 +1,38 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><title>二维补偿光学对照</title>
+<style>html,body{margin:0;background:#505050;height:100%;overflow:hidden}canvas{width:100%;height:100%;display:block}</style>
+<canvas id="c" aria-label="两组对称固定灰阶块和一组可平移的亮区"></canvas>
+<script>
+function scene(w,h,level,near) {
+ const rect=(label,cx,cy,rw,rh,v)=>({label,x:Math.round(cx*w)-Math.floor(rw/2),y:Math.round(cy*h)-Math.floor(rh/2),w:rw,h:rh,v});
+ const s=Math.max(8,Math.round(Math.min(w,h)*.11)), b=Math.max(8,Math.round(Math.min(w,h)*.18));
+ const cy=near?.47:.75;
+ return [
+  rect("left-target",.32,.29,s,s,level),rect("right-target",.68,.29,s,s,level),
+  rect("left-surround",.32,cy,b,b,234),rect("right-surround",.68,cy,b,b,234),
+  ...[[.05,.08],[.95,.08],[.05,.92],[.95,.92]].map(([x,y],i)=>rect("fiducial-"+i,x,y,12,12,176))
+ ];
+}
+const steps=[[156,true],[156,false],[216,false],[216,true],[216,true],[216,false],[156,false],[156,true]];
+const canvas=document.getElementById("c"); const context=canvas.getContext("2d",{alpha:false});
+let step=0;
+const gray=v=>"rgb("+v+","+v+","+v+")";
+function render() {
+ const dpr=window.devicePixelRatio||1; canvas.width=Math.round(innerWidth*dpr);canvas.height=Math.round(innerHeight*dpr);
+ const [g,near]=steps[step], w=canvas.width,h=canvas.height;
+ context.fillStyle=gray(80);context.fillRect(0,0,w,h);
+ for(const a of scene(w,h,g,near)){context.fillStyle=gray(a.v);context.fillRect(a.x,a.y,a.w,a.h);}
+ document.title=(step+1)+"/"+steps.length+"｜"+g+"｜"+(near?"近":"远");
+ console.info("stimulus",step+1,g,near?"near":"far",w,h);
+}
+document.addEventListener("keydown",ev=>{
+ if(ev.repeat)return;
+ if(ev.key==="ArrowRight"){ev.preventDefault();step=(step+1)%steps.length;render();}
+ if(ev.key==="ArrowLeft"){ev.preventDefault();step=(step-1+steps.length)%steps.length;render();}
+ if(ev.key==="Home"){ev.preventDefault();step=0;render();}
+ if(ev.key.toLowerCase()==="f"&&!ev.metaKey&&!ev.ctrlKey&&!ev.altKey){
+  if(document.fullscreenElement)document.exitFullscreen().catch(console.warn);
+  else document.documentElement.requestFullscreen().catch(console.warn);
+ }
+});
+window.addEventListener("resize",render);document.addEventListener("fullscreenchange",render);render();
+</script></html>
