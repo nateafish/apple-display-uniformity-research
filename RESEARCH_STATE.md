@@ -59,3 +59,8 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 - J604 / 26C60 上只读查询 DP855 与子项的 IORegistry 属性名称和类型：`lcd-eeprom`、`tcon-registers` 等子项只列通用服务元数据，没有公开校准表属性。Framebuffer shim 暴露 `calibrationType`、`uniformity2D`、`enableLinearToPanel` 等标量/布尔，未见二维数据项。只限制本次查询到的层和键；没有调用组件或读取介质、地址、逐屏内容。
 - `Medical Imaging Calibrator` 主程序有 `AppleDisplayTCONControl` 的 LC_LOAD_DYLIB，但 `dyld_info -imports` 未标该库的直接符号。实际可见的调用是 SkyLight 的 `SLSDisplayCopyUserAdjustmentForPreset`、`SLSDisplaySetUserAdjustmentForPreset` 和亮度/白点范围函数。普通 `Pro Display Calibrator` 及其 displaycalibratorXPCService 则没有对 AppleDisplayTCONControl 的直接链接。这不能排除间接或动态调用，但仅凭链接不能判定它提供二维写入。Apple [Medical Imaging Calibrator 手册](https://support.apple.com/en-gb/guide/mac-help/apd4b9af9dea/mac)明确当前工作流针对外接 Studio Display XDR/DICOM，不是 J604 内屏入口。
 - 原生方向的下一步：查找正常分发/初始化中能把 dven 与 DP855 或其他实际执行组件连在一起的来源，单纯的名称近似或组件存在不算证据。备用方向下一步可准备独立应用的安全视觉验证，不以任意受保护窗口作为输入。
+
+## 01:30 更新：DP855 子项声明用户态客户端，不等于校准写入口
+- **修正 01:20 的查询边界**：`ioreg -a` 的结构化输出不包含完整属性；在相同 J604 / 26C60 上对比 `ioreg -l` 和 `-l -f` 两种文本输出，只提取白名单键，二者一致。DP855 标记 IOMatchedAtBoot；`lcd-eeprom` 及 `tcon-registers` 都声明 `IOAVDisplayMemoryUserInterfaceSupported = Yes` 与 `IOUserClientClass = IOAVDisplayMemoryConcreteUserClient`。现能确认驱动为两者声明了用户态客户端类别，不能继续说它们只公开通用属性；尚未见可直接获取的校准表、可打开客户端的权限、任一接口是否可调用或是否有校准专用读写。
+- [Parade 原厂 DP808 规格](https://www.paradetech.com/products/dp808/)明示邻近产品可以在 EEPROM 存 gamma、Color Engine 与 FRC 的 LUT。规格没有说这些 LUT 含空间坐标，也未证明 DP808 与 DP855 同版本、同功能。维修商的 [2021 A2442 屏幕实操](https://vancouvermac.ca/repair/cracked-screen-repair-14-inch-macbook/)报告 DP855 与独立 EEPROM 并存，维修商称后者包含校准值，但没有公开字段及测量，不能外推到 J604，也不能据此把 dven 和 EEPROM 看成同一内容。
+- 保持三个不同对象：板型分发 dven、逐屏 EEPROM 信息、运行时校准接口。下一步在正常系统调用/文件分发证据中找三者的连接，不能用客户端类别去试通道、读 EEPROM 内容或验证写入。依然没有修改设备。
