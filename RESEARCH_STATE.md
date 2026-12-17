@@ -102,3 +102,8 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 ## 02:50 更新：脱离窗口的背景层接受并原样返回 RGB 矩阵
 - 在 Mac16,1 / 26C60 上新增并实际执行 [`--check-detached`](https://github.com/nateafish/apple-display-uniformity-research/blob/fc224c2080c07ec4ebb795a579ab9898ed27e606/experiments/own-window-rgb-probe.m)。普通 `CALayer` 与 `CABackdropLayer` 均各创建两个完全脱离窗口的对象，分别设矩阵 `(.9,1,.8)` / `(.8,1,.9)`，从 `filters` 和 `inputColorMatrix` 读回。检查完整 20 float（含零偏置和 alpha 恒等）与各自输入一致；两次都通过，编译仍是 -Werror。
 - 因此在这台机上，颜色矩阵的创建、封装、同类层参数独立性、设置后读回已得到验证。这不是普通系统显示参数修改，也不是测试实现中真正注册的 `NSVisualEffectView.behindWindow`。尚未把任何对象接入窗口、发起屏幕捕获、检查滤镜生效或量出颜色。实机可视验证比继续查符号更有鉴别力：先评估 0 与 identity 档是否等价，再验证左右反向增益，最后才讨论线性度、EDR 和覆盖。
+
+## 03:00 更新：区分系统校准功能和普通应用权限
+- 在 Mac16,1 / 26C60 用 codesign 仅显示苹果自带程序签名权限。Pro Display Calibrator 主程序声明私有 SkyLight 用户校准权限、系统校准 XPC 通讯权限；其随附的 displaycalibratorXPCService 不是相同权限集合（此轮只见 AmbientDisplay 通讯项）。Medical Imaging Calibrator 含 IOKit 用户客户端相关声明，没有前述两个私有权限。只录所需权限类别，没有访问硬件或更改签名。
+- [Apple Entitlements 文档](https://developer.apple.com/documentation/BundleResources/Entitlements)说明权限随可执行文件签名。由此能排除「普通应用有同样函数名，所以自然有同样权限」的推理；不能据签名字段断言某个具体调用必然需要哪一项，不能外推所有旁路都被禁止。不能把外接屏预设调整或 Apple 系统维护能力称作向 J604 写自定义空间图的接口。
+- 继续找正常应用无特权路径的证据，优先复用 02:50 自有窗口探针；不借用私有权限、不改签名、不做固件/EEPROM 的尝试性写入。
