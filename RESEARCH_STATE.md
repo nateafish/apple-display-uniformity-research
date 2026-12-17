@@ -64,3 +64,8 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 - **修正 01:20 的查询边界**：`ioreg -a` 的结构化输出不包含完整属性；在相同 J604 / 26C60 上对比 `ioreg -l` 和 `-l -f` 两种文本输出，只提取白名单键，二者一致。DP855 标记 IOMatchedAtBoot；`lcd-eeprom` 及 `tcon-registers` 都声明 `IOAVDisplayMemoryUserInterfaceSupported = Yes` 与 `IOUserClientClass = IOAVDisplayMemoryConcreteUserClient`。现能确认驱动为两者声明了用户态客户端类别，不能继续说它们只公开通用属性；尚未见可直接获取的校准表、可打开客户端的权限、任一接口是否可调用或是否有校准专用读写。
 - [Parade 原厂 DP808 规格](https://www.paradetech.com/products/dp808/)明示邻近产品可以在 EEPROM 存 gamma、Color Engine 与 FRC 的 LUT。规格没有说这些 LUT 含空间坐标，也未证明 DP808 与 DP855 同版本、同功能。维修商的 [2021 A2442 屏幕实操](https://vancouvermac.ca/repair/cracked-screen-repair-14-inch-macbook/)报告 DP855 与独立 EEPROM 并存，维修商称后者包含校准值，但没有公开字段及测量，不能外推到 J604，也不能据此把 dven 和 EEPROM 看成同一内容。
 - 保持三个不同对象：板型分发 dven、逐屏 EEPROM 信息、运行时校准接口。下一步在正常系统调用/文件分发证据中找三者的连接，不能用客户端类别去试通道、读 EEPROM 内容或验证写入。依然没有修改设备。
+
+## 01:40 更新：内屏公布二维背光能力，不能当作 RGB 空间表
+- Mac16,1 / 26C60 只读按各 framebuffer 的父节点区分属性：`disp0` 的 `IOMFBSupports2DBL`、`uniformity2D`、`IOMFBBrightnessCompensationEnable` 都是 Yes，`calibrationType=1`；`dispext0/1` 前三个均 No，calibrationType=0。相反，`enableLinearToPanel` 在三条管线都是 Yes，因此它在该机不是内屏专属标志。这里记录的是功能标志而不是光学激活状态。
+- 内屏另见 `PCC2DEnable=Yes`、`BypassPCC2DLed=No`（运行态属性首字母大写）；目录中的同名候选小写形式与发布拼写并不一致。[Temikus 的源码目录](https://github.com/Temikus/eyecare/blob/main/Sources/PWMKit/Catalog.swift)从另一代硬件的内核字符串提取候选，并不是此机可写列表；[2020 M1 IPS 原始记录](https://github.com/xzhih/one-key-hidpi/issues/159)同时已有 `PCC2DEnable=Yes` 和 `uniformity2D=Yes`，但该记录未列 IOMFBSupports2DBL。因而 PCC2D 并非 Mini-LED 或用户可编程背光分区的充分证据。
+- 此轮把内屏显式宣告的二维背光能力与色彩/均匀度属性分开。没有找到每区增益数组，没有从这些标志反推 ICC/LUT 位置。下一步看已公开的正常逐区域背光流程有没有区分出厂校准系数、实时分区状态、与 RGB 像素增益；避免写属性试错。
