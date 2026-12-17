@@ -69,3 +69,8 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 - Mac16,1 / 26C60 只读按各 framebuffer 的父节点区分属性：`disp0` 的 `IOMFBSupports2DBL`、`uniformity2D`、`IOMFBBrightnessCompensationEnable` 都是 Yes，`calibrationType=1`；`dispext0/1` 前三个均 No，calibrationType=0。相反，`enableLinearToPanel` 在三条管线都是 Yes，因此它在该机不是内屏专属标志。这里记录的是功能标志而不是光学激活状态。
 - 内屏另见 `PCC2DEnable=Yes`、`BypassPCC2DLed=No`（运行态属性首字母大写）；目录中的同名候选小写形式与发布拼写并不一致。[Temikus 的源码目录](https://github.com/Temikus/eyecare/blob/main/Sources/PWMKit/Catalog.swift)从另一代硬件的内核字符串提取候选，并不是此机可写列表；[2020 M1 IPS 原始记录](https://github.com/xzhih/one-key-hidpi/issues/159)同时已有 `PCC2DEnable=Yes` 和 `uniformity2D=Yes`，但该记录未列 IOMFBSupports2DBL。因而 PCC2D 并非 Mini-LED 或用户可编程背光分区的充分证据。
 - 此轮把内屏显式宣告的二维背光能力与色彩/均匀度属性分开。没有找到每区增益数组，没有从这些标志反推 ICC/LUT 位置。下一步看已公开的正常逐区域背光流程有没有区分出厂校准系数、实时分区状态、与 RGB 像素增益；避免写属性试错。
+
+## 01:50 更新：Apple PCC/BRC 专利区分动态方格与固定色斑
+- [Apple US11475865B2 图 6–7](https://patents.google.com/patent/US11475865B2/en)将 BRC（重建和补偿背光）画在 PCC（像素对比控制）内，输入包括发光元件的空间传播特性及图像，输出补偿可以落在像素值、背光驱动或两者。名称与 J604 的 PCC/2DBL 键呼应，是下一步追踪的术语，不足以映射某个量产寄存器、接口或精确实现。
+- [Apple US20220415271A1 图 7–9](https://patents.google.com/patent/US20220415271A1/en)明确分两种图：从本帧内容和 LED 扩散预测的背光图，用来处理可能随画面浮现的方格不匀；按目标白点实测、存储的空间亮度/色度数据，用来处理蓝边和斑块。实施例允许按目标白点选表并同时补偿 LCD 像素和 LED。不是已证实 J604 使用该方案，也没有给出这台机表的保存位置或运行时写法。
+- 对这块屏的诊断顺序：先让刘海两侧采样区色块不变，同时平移镜像对称的外围亮区，观察小块色差是否跟着内容走；再保持图案、相机设定与可比亮度不变，用两种白点比较同一位置的左右差分，而非比较照片的全局色温。两种来源可以叠加；变化只能证明状态依赖，不能确认是哪块芯片或表。设备没有执行该光学实验。
