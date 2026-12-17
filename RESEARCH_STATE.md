@@ -210,3 +210,7 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 ## 07:00 更新：核实已用的硬件色彩写入，是 CTM 而不是空间补偿
 - [Asahi Linux 正常调用点](https://github.com/AsahiLinux/linux/blob/201be96df5654336bdcbe1da2103f193d7a0b940/drivers/gpu/drm/apple/iomfb_template.c#L1413-L1440)将 DRM CRTC 的 `drm_color_ctm` 复制进 `iomfb_set_matrix_req` 后调用 `iomfb_set_matrix`，先送矩阵、随后帧交换；没有 CTM 时填单位矩阵。该调用点把 `location` 固定为 9，未传任何像素坐标，因此不能把字段名误读成校正区域。亮度更新在同一段中走独立的面板亮度字段。不要把实际已用的 `set_matrix` 与 m1n1 列出的另一独立 `swap_set_color_matrix` 合并。
 - 证据等级提升在于已追回成熟驱动的实际入口，不再只是函数名。此写入在这份源码中是输出级全局 RGB 矩阵；仅依据它无法构造左右不同增益，且无证据证明该 Linux 调用适用于 M4/macOS 27.3。未对本机调用。
+
+## 07:10 更新：PCC 专利区分前置装载的静态网格与逐帧 RGB 增益
+- 在 [Apple US12651580B2](https://patents.google.com/patent/US12651580B2/en)的图 11 对应描述中，RGB gain calculator 230 在网格点用目标色与重建背光的线性 RGB 做按分量比值，再由 interpolation engine 234 扩展至像素。另有可选的静态 `all-on profile 236`，开机首帧前取回，和加权 Y 相乘后走独立插值引擎 240。权利要求 3–6 还明确允许用分解后的横纵权重及 DMA 取值。此处的全亮参考并不是用户要上传的 RGB LUT，且专利只是实现描述。
+- 研究区分因此更具体：如果找到状似二维表的常量资产，先确定它保存的是 LED 光学参数/全亮 Y 网格，还是实际 RGB 校准；有三通道像素修正的下游也不代表输入可直接写入增益。若局部灰块不变，仅改变周围光场便改变通道失衡，应先追内容依赖的背光校正，不直接添加逐位置灰阶 LUT。暂无量产 M4 对应符号或写入证据。
