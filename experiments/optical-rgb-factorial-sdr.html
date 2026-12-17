@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh"><meta charset="utf-8"><title>RGB 局部响应四状态对照</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#404040}canvas{width:100%;height:100%;display:block}</style>
+<canvas id="c" aria-label="两个目标块和两个远处配平块"></canvas>
+<script>
+"use strict";
+const gray=176, delta=8;
+const forward=[[1,1],[1,-1],[-1,-1],[-1,1]];
+const steps=[...forward,...[...forward].reverse()];
+function colors(a,b,channel=1){
+  return [a,b,-a,-b].map(sign=>{
+    const rgb=[gray,gray,gray];rgb[channel]+=sign*delta;return rgb;
+  });
+}
+const canvas=document.getElementById("c"),ctx=canvas.getContext("2d",{alpha:false,colorSpace:"srgb"});
+const p=new URLSearchParams(location.search);
+const read=(name,fallback,lo,hi)=>{
+  const value=p.has(name)?Number(p.get(name)):fallback;
+  return Number.isFinite(value)&&value>=lo&&value<=hi?value:fallback;
+};
+const x=read("x",.36,.19,.44),y=read("y",.19,.12,.42),wRatio=read("size",.055,.035,.08);
+const balanceAlt=p.get("balance")==="alternate";
+const channel=({r:0,g:1,b:2})[p.get("channel")]??1;
+let i=0;
+function render(){
+  const d=devicePixelRatio||1,w=canvas.width=Math.round(innerWidth*d),h=canvas.height=Math.round(innerHeight*d);
+  const s=Math.max(2,Math.round(Math.min(w,h)*wRatio)), [a,b]=steps[i];
+  const centers=[[x,y],[1-x,y],...(balanceAlt?[[.20,.66],[.80,.66]]:[[.33,.80],[.67,.80]])];
+  ctx.fillStyle="#404040";ctx.fillRect(0,0,w,h);
+  colors(a,b,channel).forEach((rgb,j)=>{
+    const [xx,yy]=centers[j];ctx.fillStyle="rgb("+rgb.join(",")+")";ctx.fillRect(Math.round(w*xx-s/2),Math.round(h*yy-s/2),s,s);
+  });
+  ctx.fillStyle="#a6a6a6";for(const xx of [.055,.945])for(const yy of [.09,.91])ctx.fillRect(Math.round(w*xx)-6,Math.round(h*yy)-6,12,12);
+  document.title=(i+1)+"/8 | "+["R","G","B"][channel]+" | "+[a,b]+" | "+(balanceAlt?"alternate":"far");
+}
+addEventListener("resize",render);document.addEventListener("fullscreenchange",render);
+addEventListener("keydown",e=>{
+  if(e.repeat)return;
+  if(["ArrowRight","ArrowLeft","Home"].includes(e.key)){
+    e.preventDefault();
+    i=e.key==="Home"?0:(i+steps.length+(e.key==="ArrowRight"?1:-1))%steps.length;
+    render();
+  }else if(e.key.toLowerCase()==="f"&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+    (document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(console.warn);
+  }
+});
+render();
+</script></html>
