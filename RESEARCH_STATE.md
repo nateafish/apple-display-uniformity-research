@@ -89,3 +89,7 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 - 在 26D5036g OTA 的 BuildManifest 内，将 21 个 `Ap,DisplayVendorCalibration` 项按完整文件摘要分组，只有 4 组。J604 与 j614c、j614s、j704、j714c、j714s 共六个板型的文件名不同但摘要完全相同。J604 实件先前已对照 SHA-384 确认。这直接排除「这个更新包文件是你那块屏唯一的逐屏校准档案」；不排除设备在部署或运行时合并自身数据。
 - 这六个板型另外都列出独立更新组件 `Baobab,TCON`，同一 `X3090.bin`、同一摘要。另一个板型组共同对应 `X3091.bin`。四组中有一组共用相同 dven 却对应两份 TCON 固件，因此这不是严格的一对一，也不能证明 dven 由 TCON 读取。能确认的是更新清单中 dven、TCON 固件、DCP 固件不是一个文件。
 - 没有下载或上传固件、未查询 EEPROM 内容，也没有保存完整摘要。原生追踪重心改为「跨板型共享的供应商数据如何与运行态的逐屏信息合并」，不再把 dven 当成用户屏幕的现成校正图。下一步优先寻找合并/消费证据或光学验证。
+
+## 02:30 更新：同一 OTA 的反例约束 dven 的含义
+- 在同一 26D5036g OTA 中，固定比较 `Customer Software Update` 这一 Variant，不混用 `macOS Customer Software Update`（后者不带这些组件）。[Asahi 板型表](https://asahilinux.org/docs/hw/devices/device-list/)可复核：J604/J704 是 M4/M5 14 英寸；同为 T8132 的 M4 Air J713/J715 有 `Baobab,TCON`、没有 dven；[2021 M1 Pro 14/16 英寸 Liquid Retina XDR](https://support.apple.com/en-ie/111902)的 J314s/J316s 同样有 `Baobab,TCON`、没有单列 dven。J414s、J604 和 J704 两项都有。
+- 因此同一 SoC 与同属 XDR，都不能预测这一 dven 项是否存在；不能把它解释成所有 Apple Mini-LED 的统一校准物料。这个比较只评价该更新版的单列组件，不能证明对照机从未加载校准，或更早版也无该项。实机 DP855 位于控制支路，与清单 `Baobab,TCON` 有名称相近的共现，仍未证实这份固件在本机读 dven。下一轮不重复扩板型表，转向运行阶段或软件验证。
