@@ -190,3 +190,7 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 ## 06:10 更新：Baobab 的清单登记、签名分组与固件传输不是一回事
 - [libtatsu 的 `tss_request_add_tcon_tags`](https://github.com/libimobiledevice/libtatsu/blob/5d31f587710e30a1de07f47e6b5e47badef6b450/src/tss.c#L1515-L1566)按 `Baobab,` 前缀遍历清单，将每个匹配的元数据条目而非载荷放入票据请求。因而 `Baobab,DisplayController0–3` **在这个通用筛选逻辑中**会被归类；这不是实际观察到的 OLED 签名请求。与此相对，[idevicerestore 特定 AppleTCON 分支](https://github.com/libimobiledevice/idevicerestore/blob/1e04e19a4d3832cfadd3aaaefdba1531fa212b27/src/restore.c#L3402-L3485)需要文件数据时，硬编码的是 `Baobab,TCON`，未见 `DisplayController0–3` 的加载实现，不能用同前缀把两者当成同一 TCON 写入接口。
 - 推论更新：四个 DisplayController 字段同名文件、不同摘要的现象应先查公共分发包中的容器与每项摘要范围，不能当作四张空间表。未发送签名请求、未执行恢复，未验证用户态 setter。
+
+## 06:20 更新：不能把相机三个 RAW 通道的比值直接写入显示 R/G/B
+- 相机通道与屏幕原色不是一一对应。对同一位置，固定曝光/亮度/背景，先用黑帧基线和红绿蓝三个局部驱动的差分在相机空间估计 3×3 响应矩阵；需要在同一灰阶附近测时，用小幅单通道扰动估计局部导数，而非把全红样片直接外推到灰色。保留未经拟合的灰色与混色作检验，再决定是否可用局部线性模型。相机匹配不是标准色度测量；独立检查色差时需要适合面板的色度计/光谱仪。[NIST 显示测量参考](https://www.nist.gov/system/files/documents/2023/01/19/Penczek-Optical.pdf)；[LCD 通道相互作用研究](https://www.jstage.jst.go.jp/article/itej1997/56/8/56_8_1315/_article/-char/en)提供检验混色的依据。
+- 已跑合成检验：相机响应矩阵三行 `[.72,.16,.07];[.19,.73,.12];[.06,.19,.78]`，对侧显示增益 `[.94,1,.88]`，输入灰度三通道 .55。把相机比值 `[.94568,.97519,.90563]` 当显示系数会留下 `[+0.21,-1.38,+1.67]%` 相机通道残差；在已知仿真矩阵和真实显示增益的该构造中为零。这不是 Mac 实测或传感器参数。实际至少检验矩阵条件与可行衰减范围，避免为了匹配暗侧而要求非目标区额外提亮或损失头部；不使用中间插值或软件通道相等来代替复拍。
