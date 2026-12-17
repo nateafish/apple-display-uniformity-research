@@ -127,3 +127,8 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 - [已执行的合成对照](https://github.com/nateafish/apple-display-uniformity-research/blob/7567650d43767ea656887136b115a327f27e747c/experiments/gray-dependence-control.js)：同一相机通道、同帧成对取样，固定乘性增益 0.94 却加固定量 0.009，七档左/右比值跨度仍可达 10.25 个百分点，内点留一预测中固定增益 RMSE .004279，增益加截距 RMSE 为 0。合成曲率对照的对应误差分别 .006347、.003718，加两端插值后 .001298。全部为归一化模拟值，非用户测量。
 - 不能把实拍中每档比值不同直接解释为需要 LUT。若以后验证，固定参考亮度、视角和近/远空间背景，对每个相机通道独立比较恒定增益、固定增益加偏移与带曲率的模型，按重复实拍的噪声评估误差并留出未参与拟合的中间灰档。零截距模型尚不如固定偏移时，先排查偏移来源，而非给屏幕加偏移。屏幕零码黑位也不等于传感器黑电平。
 - 黑位漏光、镜头或画面内容都可能破坏原始比值；[GEO LCD 校正文档](https://patents.google.com/patent/US8442316B2/en)和[Wandell 显示刺激测量章节](https://wandell.github.io/FISE-git/chapters/resources/Artal-2024/Artal-2024.html)给出这类非理想项。余差曲率只能说明测量条件下光学关系非线性，不能定位它来自面板、相机还是管线；背景交互后则不能用一张仅依位置×灰阶的表解释。无需把相机 RGB 通道认成显示器原色。无实机操作。
+
+## 03:50 更新：两代 DP855 声明相同面板存储范围，仍不等于读取内容
+- [MacBookPro18,1 的原始注册树，DP855 节点](https://gist.github.com/ThomasKaiser/24a88bec8e6749bbc723cd6f6e78a3ab#file-macbookpro18-1-ioreg-txt-L2514) 对照本机 Mac16,1 / 26C60。按 [第三方只读拓扑工具的源码](https://github.com/AlexeyInwerp/apple-panel-id/blob/main/research/panelmap.py)取 8 字节 `reg` 的后四字节为小端范围：两代 `lcd-eeprom` 都声明 131,072 B，`tcon-registers` 都声明 256 B。EEPROM 均见 `interface=0`、`protection=1`、`verify=1`；这些数字不是公开权限说明，不按名称猜功能。M4 在 IODeviceTree、IOService 两个平面交叉验证，只有后者发布用户态接口布尔值。没有打开 EEPROM、读取真实数据、试写或保存任何单机标识。
+- 这只是设备描述的边界。以 3024×1964 面板为例，不压缩的逐像素 RGB 16-bit 单档就需 35634816 B，不能装进此范围；若是 31×31、每格三通道 16-bit、三个灰阶锚点，仅需 17298 B、未计元数据，属于容量上可容纳的假设，**不是内容证据**。空间补偿也可能压缩或由其他组件加载。
+- 下一步寻找系统正常加载路径上同时出现空间维度、灰阶锚点和实际消费者的证据；继续换用不同连接类型试开同一用户客户端并不能回答表结构，也不执行。
