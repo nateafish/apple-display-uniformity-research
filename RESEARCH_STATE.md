@@ -17,3 +17,9 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 
 ## NEXT_STEPS
 定位布尔键接收后的消费路径；找校准资产加载调用的输入类型、尺寸与执行组件；并行追查原生末端处理、Mini-LED 分区增益与等效途径。源证据必须标版本、权限、执行边界。
+
+## 00:10 更新：WindowServer 背景处理是另一条路
+- 标准 source-over 的仿射式为 Y=(1−alpha)X+P；RGB 的输入斜率相同，即使叠多次也不能等价于独立通道增益。[Asahi 对应版本只公布无混合及预乘 alpha](https://github.com/AsahiLinux/linux/blob/201be96df5654336bdcbe1da2103f193d7a0b940/drivers/gpu/drm/apple/plane.c#L607-L618)。不外推到未知 DCP 模式。
+- [Zed 在 27.0 的合并修复](https://github.com/zed-industries/zed/pull/65361)实际证明 NSVisualEffectView 的 underWindowBackground 材料能读到别的窗体作为背景，不必把桌面捕获到应用再重画。在 27.0，旧 selection 材料不再生成 CABackdropLayer，说明此层版本敏感。同一团队的[图层记录](https://github.com/zed-industries/zed/issues/64284)显示有 sdrNormalize；不能认为 HDR 像素原样通过。不绕过系统内容保护。
+- [Apple Core Image](https://developer.apple.com/documentation/coreimage/ciblendkernel/componentmultiply)有独立通道乘法，但 CALayer 文档与 Zed 证据都没证明 WindowServer 会把此运算、按位置变化的参数和外部窗口背景组合起来。两者相邻不等于连通。
+- 最小后续实验：经用户安排，在独立退出即恢复的测试窗口做两档灰、两块不同 RGB 增益、同窗口与不同普通应用窗口两类源；先看黑点无偏移及跨应用各通道斜率，再看边角覆盖、窗口层级和 EDR。背景材质没有乘法、只对本窗生效或带 SDR 转换，都不是原生方案。当前未在 Mac 上运行这个实验。
