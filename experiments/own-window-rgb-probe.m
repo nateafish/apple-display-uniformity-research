@@ -58,6 +58,33 @@ static NSVisualEffectView *effect(NSRect r) {
     v.wantsLayer=YES;
     return v;
 }
+// Verify only detached objects. Does not create an NSApplication or commit to a window.
+static int checkDetachedMatrices(Class layerClass) {
+    @try {
+        CALayer *l=[[layerClass alloc] init], *r=[[layerClass alloc] init];
+        id lf=matrix(.9,1,.8), rf=matrix(.8,1,.9);
+        if (!lf || !rf) {fputs("matrix factory/boxing unavailable\n",stderr);return 1;}
+        l.filters=@[lf]; r.filters=@[rf];
+        NSValue *lv=[l.filters.firstObject valueForKey:@"inputColorMatrix"];
+        NSValue *rv=[r.filters.firstObject valueForKey:@"inputColorMatrix"];
+        if (!lv || !rv) {fputs("no matrix readback\n",stderr);return 1;}
+        NSUInteger ls=0,rs=0;
+        NSGetSizeAndAlignment(lv.objCType,&ls,NULL);
+        NSGetSizeAndAlignment(rv.objCType,&rs,NULL);
+        if(ls!=sizeof(CAColorMatrix)||rs!=sizeof(CAColorMatrix)) {
+            fprintf(stderr,"matrix layout mismatch: %lu / %lu bytes\n",(unsigned long)ls,(unsigned long)rs);
+            return 1;
+        }
+        CAColorMatrix lm={0},rm={0};
+        [lv getValue:&lm size:sizeof(lm)];[rv getValue:&rm size:sizeof(rm)];
+        printf("Detached %s: %.3f %.3f %.3f / %.3f %.3f %.3f\n",class_getName(layerClass),lm.m11,lm.m22,lm.m33,rm.m11,rm.m22,rm.m33);
+        const CAColorMatrix el={.9,0,0,0,0, 0,1,0,0,0, 0,0,.8,0,0, 0,0,0,1,0};
+        const CAColorMatrix er={.8,0,0,0,0, 0,1,0,0,0, 0,0,.9,0,0, 0,0,0,1,0};
+        return memcmp(&lm,&el,sizeof(lm)) || memcmp(&rm,&er,sizeof(rm));
+    } @catch(NSException *error) {
+        fprintf(stderr,"detached matrix refused: %s\n",error.name.UTF8String);return 1;
+    }
+}
 int main(int argc,const char **argv) {
     @autoreleasepool {
         if (argc==2 && strcmp(argv[1],"--describe")==0) {
@@ -69,8 +96,13 @@ int main(int argc,const char **argv) {
                 [NSValue respondsToSelector:NSSelectorFromString(@"valueWithCAColorMatrix:")]?"present":"absent");
             return sizeof(CAColorMatrix)==80 ? 0:1;
         }
+        if (argc==2 && strcmp(argv[1],"--check-detached")==0) {
+            Class cls=NSClassFromString(@"CABackdropLayer");
+            if (!cls) return 1;
+            return checkDetachedMatrices([CALayer class]) || checkDetachedMatrices(cls);
+        }
         if (argc!=2 || strcmp(argv[1],"--show-own-windows")!=0) {
-            fputs("Use --describe or explicitly opt in with --show-own-windows.\n",stderr);return 2;
+            fputs("Use --describe or --check-detached, or explicitly opt in with --show-own-windows.\n",stderr);return 2;
         }
         NSApplication *app=NSApplication.sharedApplication;
         [app setActivationPolicy:NSApplicationActivationPolicyRegular];
