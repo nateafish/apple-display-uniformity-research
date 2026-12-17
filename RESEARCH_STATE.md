@@ -218,3 +218,7 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 ## 07:20 更新：重绘备选可设计避免回采，但截图不能替代面板验证
 - Apple [SCContentFilter](https://developer.apple.com/documentation/screencapturekit/sccontentfilter)的显示过滤器明示可排除指定窗口或应用，而 [SCCaptureDynamicRange](https://developer.apple.com/documentation/screencapturekit/sccapturedynamicrange)区分 SDR、本显示器 HDR 和规范 HDR，输出缓冲也随选择改变像素格式及色彩空间。若此前双窗直接乘法失败，带用户授权的合成图案试验可用排除输出窗的采集作为“无回采”对照，而不是默认重绘必然无限递归。
 - 这只是给低优先级的采集重绘方案划出可验证条件：它不是输出硬件层也没有证实跨 Space、系统界面和 HDR 的实际行为；采集截图不是扫描输出，不能据此验证面板补偿或实际眼见的颜色。先用合成素材，不读取桌面或触发权限；既有带宽量级和额外帧延迟顾虑仍在。暂不值得替换现有遮罩。
+
+## 07:30 更新：本机 HIDDisplay 有预设写入符号，尚不能关联内屏空间补偿
+- 在 M4 本机 26C60，只用 `dyld_info -dependents -exports` 查已装系统框架。不仅发现 Medical Calibrator 同时链接 TCON 框架，进一步证实 `AppleDisplayTCONControl` 自己直接链接 `HIDDisplay`。前者公开的动态类导出主要是 `ADIOReportingInterface`；后者实际导出 `HIDDisplayCreatePresetInterfaceWithService`、`HIDDisplayGetPresetCapabilities`、`HIDDisplayIsPresetWritable`、`HIDDisplaySetPreset` 和 `HIDDisplaySetActivePresetIndex`，并有数据块字段名。
+- 现在有可追踪的“预设写入”符号，但还没有调用端或已确认结构。不能把通用 HID 预设数据块当作 XY/RGB 校准，不能认为本机内屏注册了这套 HID 预设接口，也不能从框架链接关系推定 Medical Calibrator 通过此接口写表。当前真实 M4 设备树显示另一条 DP855/SPI 拓扑。不打开设备客户端、不运行 setter。下一步只读找已注册的显示预设服务类别，以及普通预设的可见结构；若仅匹配外接显示器，这条线就留作对照，不在内屏试写。
