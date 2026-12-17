@@ -153,3 +153,8 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 - [Apple US10672320B2，图 7–10、步骤 152–160](https://patents.google.com/patent/US10672320B2/en)给了一种可区分的实现：按像素位置及子像素颜色取空间增益和偏移系数，按输入灰阶及显示亮度 DBV 取适配因子。两者合并后把修正值送往像素源驱动；可先预留码值余量以避免饱和。是以自发光显示为重点的专利例，不是 DP855 或 M4 内屏实装证据。
 - [Apple US10134348B2，图 10–16、权利要求 1/3/7/13–14](https://patents.google.com/patent/US10134348B2/en)明确例示 LCD、角落更密的 XY 校准网格、双线性插值，以及在线性像素值上乘以静态空间增益与动态增益。动态调整可以由温度或亮度决定；不等同于任意逐灰阶 RGB 图。
 - 对原生路径的直接含义：同时找“少量位置/通道系数 + 独立灰阶/亮度曲线”，不能仅凭没有大块逐灰阶二维表排除空间补偿。对相机建模：只有跨灰阶和位置可重复的交互超出简单共享曲线时，才需要为不同位置拟合独立灰阶曲线；固定系统亮度测灰阶，与固定灰阶测系统亮度是两个实验。没有新硬件写入接口。
+
+## 04:50 更新：两种真实驱动代码为何不能只查一个属性
+- [Amlogic TL1 U-Boot，固定 Android 标签](https://android.googlesource.com/platform/external/u-boot/+/refs/heads/android-tv-s-beta3/drivers/display/lcd/aml_lcd_tcon.c)确实有调用链，不只是符号：`lcd_tcon_enable_tl1` 在面板输出前先加载数据，然后在 `demura_valid` 成立时分别调用 `lcd_tcon_demura_set_tl1` 与 `lcd_tcon_demura_lut_tl1`。后者从不同的预留内存缓冲区取长度头和表字节，流入 TCON；没有在该文件里解出系数的 RGB 或灰阶含义。此例证明正常启动可初始化内置 Demura，不能据此认定有一般应用的运行时 setter、数据存于 EEPROM，或 Parade DP855 使用相同设计。
+- [Qualcomm DCP Linux v2 邮件补丁，第 4/23 片](https://lore-kernel.gnuweeb.org/dri-devel/20261026-jshekhar-dcp-hlos-v2-4-7cf014efdee1%40oss.qualcomm.com/)在 HFI 中分列 `DEMURA_CFG`、`DEMURA_TABLE`、`DEMURA_BACKLIGHT`，但在此补丁系列找到的是定义，未追到这些字段的发送端及完整参数契约。不能当作已可用 Linux API，更不是 Apple DCP 的协议。前者是真正消费者，后者目前只是协议表声明，两者证据等级不同。
+- 对 Apple 的验证启发：应继续找载荷加载器与使能状态变化的关系，判断是否只有开机加载，不能把开启属性旁边未见大表误读为不能补偿。也不能把阈值/亮度配置或声明为 `PCC2DEnable` 的布尔开关当成自定义系数上传。未修改设备，无新增 Apple 写入路径。
