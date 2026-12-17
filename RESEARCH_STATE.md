@@ -178,3 +178,7 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 - 只读对比本机已缓存的未安装 OTA `26D5036g` 的 `target/boot/BuildManifest.plist`，只用带 `DCP` 的完整身份行。`J716c/s`（16 英寸 M5 Pro/Max、非 PROLED）和 `K114c/s`、`K116c/s`（14/16 英寸 PROLED）同名 `t605xdcp.im4p`，且在 `DCP` 与 `Ap,DCP2` 两字段分别对照，48 字节摘要在这些机器间相同。苹果 [机型表](https://support.apple.com/en-us/108052)确认 PROLED Mac17,10–13；[公开机型号对照](https://theapplewiki.com/wiki/Models)提供板号交叉校验。M4 J604 的是 `t8132dcp.im4p`，不是同一 DCP。
 - J716 的完整身份另列 `Ap,DisplayVendorCalibration` 和 `Baobab,TCON`（DP855 / X3091）。四个 K114/116 完整身份未列这两个键，而列四个 `Baobab,DisplayController0–3`，均引用 `Firmware/ixora/x2960_x2961.plist`，每个编号各有不同的 32 字节摘要、同编号跨四块板一致。实际 plist 不在这次可读缓存范围，只读了清单元信息。这不证明它是逐屏配置、包含空间数据或取代旧 dven，也不证明共用的 DCP 会在两块屏上启用同一算法。未导出固件、摘要或独立校准载荷。
 - 相比拿 M4 和 M5 直接比，同 SoC、同 DCP 映像的 J716/K116 是更干净的面板对照：差异至少表现在面板资产和装载条件，后续优先追 ixora 与 DP855 的配置消费者和分派条件，不能只靠换 DCP 版本解释。
+
+## 05:50 更新：区分清单登记、装载标志和真实消费者
+- [可复算比较脚本](https://github.com/nateafish/apple-display-uniformity-research/blob/70c123498f09fb9bafb3e39f494b97a044466674/scripts/compare-display-manifests.py)已在本机同一缓存 OTA 验证。J604、J716、K116 所查 DCP/面板项均未声明 iBoot 或其 Stage1 装载；`Ap,DCP2` 显式 `IsFUDFirmware=True`，独立 `DCP`、dven、DP855 和 Ixora 项无此字段。此差异仅说明清单按不同角色标记，不足以说实际只有运行时装载或没有预启动校正。
+- 缓存中所谓 source/target preflight 都自报同一构建号、且只显示 J604 的完整身份，不能拿来做新旧发布比较。未搜到 Ixora 资产名的公开装载代码；可复用 [ipsw 的公开 ZIP 范围读取](https://github.com/blacktop/ipsw/blob/master/www/docs/guides/extract.md)做将来的发布版对照，无需下载完整镜像。当前没有使用该工具、读取载荷或写设备。
