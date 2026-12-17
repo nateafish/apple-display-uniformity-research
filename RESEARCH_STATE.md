@@ -48,3 +48,9 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 - 在 Mac16,1 / 26C60 上运行 [ci-rgb-offscreen.swift](https://github.com/nateafish/apple-display-uniformity-research/blob/5866740d5f9790bb65177dd13208a681ca3c4e4a/scripts/ci-rgb-offscreen.swift)，只生成六个合成像素，使用公开 Core Image CIColorMatrix→CIContext RGBAf 内存渲染，无窗口、屏幕采集或设置写入。
 - 同一对角矩阵 (.9,1,.8)，线性工作空间：灰 .25 → .225/.25/.20，灰 .75 → .675/.75/.60，扩展值 1.25 → 1.125/1.25/1.00；黑点仍为零，纯红和纯蓝无串色。改用编码工作空间且最后都输出为线性 RGB：.25 → .198987/.25/.154627，.75 → .591599/.75/.454653，1.25 → .983058/1.25/.752717。线性输出下，单一固定矩阵也可能呈现看似随灰阶变化的响应。
 - 因此，窗口替代方案必须实测是线性增益、编码值增益、还是被材质额外改变；拟合用黑点和至少三种灰阶并加纯色。离屏值大于 1 留存只证明该浮点缓冲未裁切，不代表 EDR/面板亮度或 WindowServer 同样。下一步用已授权范围内的自有测试窗口设计可退出验证，暂不改系统、校准数据或 UI，不把离屏控制称为跨窗口成功。
+
+## 01:10 更新：J604 实机找到活跃的 Parade DP855 TCON 与 EEPROM 服务
+- 在 Mac16,1 / 26C60，只读读取系统 kext 的 Info.plist、已加载扩展的包名和 IOService 类树。M4 的三路 `disp0/dispext0/dispext1,t8132` 明确由 `AppleMobileDispH16G-DCP` 140.0 匹配；该 kext 实际已加载，三个 framebuffer shim 分别挂在相应路径上，不能按 H17G 名称误判。
+- 独立设备控制支路的活跃链是 `AppleH16GFamilyIO → SPI控制器 → dp855 (AppleARMSPIDevice) → AppleParadeDP855TCON`。`AppleDPDisplayTCON.kext` 的 DP855 SPI personality 与该类和总线一致；该运行态节点之下公开服务对象名有 `lcd-eeprom`、`tcon-registers`、`lcd-pmic`、`lcd-ss` 等，均属 AppleTCONComponent。这里确认的是 IOService 控制拓扑，不是帧缓冲像素传输方向；运行态存在比“系统包中有这个驱动”强。
+- `EXBrightCalibrationConsumer` 也在已加载列表，但 plist 显示依赖 IOHIDFamily、未看到同名服务；暂不归为显示补偿模块。未打开 TCON 组件接口，也没有读取或写入 EEPROM 内容、寄存器、SPI 或未知消息。服务节点名不能证明 EEPROM 含均匀度数据，更不能证明应用可直接写表。J604 的 dven 是否经此支路仍未建立关联。
+- 下一步只读核对系统是否已把面板模块信息投影为公开的属性名/类型、是否有 dven 与 TCON 服务之间的合法来源证据；不读取敏感逐屏内容，不枚举或调用底层读写方法。并行保留 WindowServer 验证。
