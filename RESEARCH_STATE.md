@@ -173,3 +173,8 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 ## 05:30 更新：M4 换屏后完成维修，不等于 M4 具有 OLED 的配置转移机制
 - 精确机型的 [2024 14 英寸 M4 自助维修手册](https://support.apple.com/en-us/120922)所链接的 [Display 章节](https://support.apple.com/en-us/120767)要求换显示组件时同时换开合角度传感器，并建议装回后运行 Repair Assistant；它没有说明可向 Mini-LED 上传用户定义空间表。[Parts Support](https://support.apple.com/en-am/123921)另外明确这款基础 M4 支持同机型原厂二手显示组件。与 2026 OLED 的单独配置转移条款合看，维修成功不能归因于一种共同的校准数据机制，不能用维修工具已完成或 True Tone 状态反推二维 RGB 表已重写。
 - 后续跨代只读比较要分三类证据：是否有独立的配置迁移状态；新包是否包含位置/通道与灰阶的参数；旧 M4 是否确有同一消费者。仅同名或仅维修完成都不升级。没有运行维修或改设备。
+
+## 05:40 更新：同一 OTA 的 M5 Mini-LED 与 PROLED 共用 DCP，面板资产不同
+- 只读对比本机已缓存的未安装 OTA `26D5036g` 的 `target/boot/BuildManifest.plist`，只用带 `DCP` 的完整身份行。`J716c/s`（16 英寸 M5 Pro/Max、非 PROLED）和 `K114c/s`、`K116c/s`（14/16 英寸 PROLED）同名 `t605xdcp.im4p`，且在 `DCP` 与 `Ap,DCP2` 两字段分别对照，48 字节摘要在这些机器间相同。苹果 [机型表](https://support.apple.com/en-us/108052)确认 PROLED Mac17,10–13；[公开机型号对照](https://theapplewiki.com/wiki/Models)提供板号交叉校验。M4 J604 的是 `t8132dcp.im4p`，不是同一 DCP。
+- J716 的完整身份另列 `Ap,DisplayVendorCalibration` 和 `Baobab,TCON`（DP855 / X3091）。四个 K114/116 完整身份未列这两个键，而列四个 `Baobab,DisplayController0–3`，均引用 `Firmware/ixora/x2960_x2961.plist`，每个编号各有不同的 32 字节摘要、同编号跨四块板一致。实际 plist 不在这次可读缓存范围，只读了清单元信息。这不证明它是逐屏配置、包含空间数据或取代旧 dven，也不证明共用的 DCP 会在两块屏上启用同一算法。未导出固件、摘要或独立校准载荷。
+- 相比拿 M4 和 M5 直接比，同 SoC、同 DCP 映像的 J716/K116 是更干净的面板对照：差异至少表现在面板资产和装载条件，后续优先追 ixora 与 DP855 的配置消费者和分派条件，不能只靠换 DCP 版本解释。
