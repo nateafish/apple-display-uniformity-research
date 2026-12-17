@@ -231,3 +231,7 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 ## 07:40 更新：HID 预设写入尚未匹配 M4 内屏
 - 本机只读 `ioreg -a -r -c <class> -d 1`：可解析 17 条 `IOHIDDevice` 与 17 条 `IOHIDInterface` 记录（类别间可能对应同一硬件），限定筛选既无[公开 USB Monitor usage page 0x80](https://www.usb.org/sites/default/files/usbmon10_0.pdf#page=14)匹配，也无显示/TCON/预设产品与类名称匹配。常规内屏 `AppleParadeDP855TCON` 的一个实例及组件类仍见到。未输出 HID 产品名、序列、设备 ID 或报告数据；没有打开设备服务。
 - 这是有范围的阴性结果：没有发现可连到 HID 预设的内屏服务，不排除 Apple 私有 usage page、按需加载、其他注册类或非 HID 的内屏路径。暂不尝试 `HIDDisplaySetPreset`。如果能获得一台支持公开 Reference Modes 的 Apple 外接显示器的对照元数据，可检验这个只读筛选是否有检出能力；不要求用户现在接入。
+
+## 07:50 更新：找到 HID 筛选的阳性对照，但它只验证外接亮度
+- [Linux HID backlight v3 补丁原邮件](https://lists.openwall.net/linux-kernel/2023/08/20/131)记录开发者实际测过的 Apple Studio Display USB 描述符。显示器以 Monitor Page 0x80 / Monitor Control 0x01 的应用集合，嵌套 VESA VCP 的亮度特征。它是此前 M4 本机筛选能覆盖的真实外接路径，而不是推测设备名。这里依据补丁中的设备测试，不声称补丁已经合并或适用所有苹果显示器。
+- 这给的阳性对照限于 USB Monitor **亮度**，不是 `HIDDisplaySetPreset` 应用服务，更不能为其私有 usage 作阴性对照。M4 内屏的 DP855 是 SPI 侧可见，现有证据下暂停按 USB/HID 标准路径追它。若以后看到苹果公开说明或常规代码将具体内屏服务和预设数据字典连接起来，再恢复。下一优先级仍是原厂 DP855/2D/PCC 消费者。
