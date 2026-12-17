@@ -132,3 +132,7 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 - [MacBookPro18,1 的原始注册树，DP855 节点](https://gist.github.com/ThomasKaiser/24a88bec8e6749bbc723cd6f6e78a3ab#file-macbookpro18-1-ioreg-txt-L2514) 对照本机 Mac16,1 / 26C60。按 [第三方只读拓扑工具的源码](https://github.com/AlexeyInwerp/apple-panel-id/blob/main/research/panelmap.py)取 8 字节 `reg` 的后四字节为小端范围：两代 `lcd-eeprom` 都声明 131,072 B，`tcon-registers` 都声明 256 B。EEPROM 均见 `interface=0`、`protection=1`、`verify=1`；这些数字不是公开权限说明，不按名称猜功能。M4 在 IODeviceTree、IOService 两个平面交叉验证，只有后者发布用户态接口布尔值。没有打开 EEPROM、读取真实数据、试写或保存任何单机标识。
 - 这只是设备描述的边界。以 3024×1964 面板为例，不压缩的逐像素 RGB 16-bit 单档就需 35634816 B，不能装进此范围；若是 31×31、每格三通道 16-bit、三个灰阶锚点，仅需 17298 B、未计元数据，属于容量上可容纳的假设，**不是内容证据**。空间补偿也可能压缩或由其他组件加载。
 - 下一步寻找系统正常加载路径上同时出现空间维度、灰阶锚点和实际消费者的证据；继续换用不同连接类型试开同一用户客户端并不能回答表结构，也不执行。
+
+## 04:00 更新：Asahi 的启动映射不提供空间表写入
+- [Asahi m1n1 src/kboot.c](https://github.com/AsahiLinux/m1n1/blob/main/src/kboot.c#L1800-L1924)中 `dt_reserve_dcp_mappings` 先从启动设备树继承 DCP 固件已有映射，再检查同一片保留区域是否也映至 disp0 或 piodma，最后给 Linux 设备节点登记引用及固件版本。旧平台的显式配置也区分 DCP 单独保留、DCP/disp0 共用、DCP/piodma 共用。此段代码没有识别载荷、更没有把自定义值提交给显示管线；共享映射不能证明存了 LUT，也不构成 macOS 写入路径。
+- 这是从 M1/M2 等可见开源实现获得的正常启动分工，未运行 m1n1 或改变启动配置，不能推定目标 M4 的运行机制完全相同。后续如有公开日志、生效调用或结构定义，才把某片映射标成补偿数据；不靠遍寻或读写未知内存追此线索。
