@@ -202,3 +202,7 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 ## 06:40 更新：公开乘法滤镜可做同窗阳性对照，不能证明桌面全局乘法
 - Apple [Core Image Filter Reference](https://developer.apple.com/library/archive/documentation/GraphicsImaging/Reference/CoreImageFilterReference/#//apple_ref/doc/filter/ci/CIMultiplyBlendMode)明确 `CIMultiplyBlendMode` 输入源图和背景图；[CALayer.compositingFilter](https://developer.apple.com/documentation/quartzcore/calayer/compositingfilter)可配置合成滤镜，而 [backgroundFilters](https://developer.apple.com/documentation/quartzcore/calayer/backgroundfilters)描述所在图层背后的通常是父图层内容。三个公开接口都未承诺应用可把 WindowServer 的全桌面当作滤镜背景。
 - 此差异可缩小两窗试验失败的解释：先用同一 app 的同一 layer tree 把已知背景与不透明 RGB 增益纹理作真正乘法，作为阳性对照。若同窗的黑点和双灰阶按通道缩放，但独立窗口保持不变，算术没出错，失败在跨窗取背景或合成的资格。若同窗本身也失败，应先查素材色彩空间、滤镜和工作域，而不是扩大到硬件写入。该对照仍是图层实验，不是原生方案；未上屏。
+
+## 06:50 更新：DCP 协议有 gamma setter，但函数定义不能外推到 M4 空间表
+- 在 [m1n1 固定提交的 IOMFB 定义](https://github.com/AsahiLinux/m1n1/blob/1c6e5d8914628250709350418546f6bdc426f8cd/proxyclient/m1n1/fw/dcp/ipc.py#L810-L849)，`V >= V14_7` 分支同时枚举 `get_gamma_table`、`set_gamma_table`，该结构是固定 0xc0c 字节；旧分支在这个列表只定义 getter。另有帧交换时的 `swap_set_color_matrix`，固定 5×3 系数与函数选择值，不等同于先前记下的全局 3×3 `set_matrix`，也未携带一张按位置寻址的系数图。[版本映射](https://github.com/AsahiLinux/m1n1/blob/1c6e5d8914628250709350418546f6bdc426f8cd/proxyclient/m1n1/fw/dcp/ipc.py#L855-L925)还会移动这些调用的标签，不能把这份表直接视作 M4 27.3 已实测接口。
+- 相邻通用数据块调用仅是协议定义，源码保留未解参数；没有正常调用端证明它消费 PCC/均匀度数据，不列成可试写候选。下一步只有在找到公开或系统中常规的空间系数传输消费者、并确定目标和数据语义后，才考虑本机授权验证。未对设备发送任何调用。
