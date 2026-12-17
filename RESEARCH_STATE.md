@@ -38,3 +38,8 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 - [EIZO/Nanao JP4934621B2 图 1–2、式 1](https://patents.google.com/patent/JP4934621B2/en)明确给出普通 RGB 色彩变换之后、第二 LUT 之前的独立空间处理层；以 3×3 区域和 192/224/255 三组灰阶为例，空间色差按通道存补偿量。示例在 224 校正、255 刻意不校正来保最大亮度；运行时示例调节原空间表的强度，并保持中央参考区域，不是任意重写表。属于成熟厂商的专利实施例，不是 Apple 实现或某款 EIZO 内部格式的证据。
 - 因而「高亮残差不同」有两个应区分的问题：被测屏实际空间色度是否非线性，以及校正方案是否主动在峰值退出。四条件光学测试若显示灰阶效应，应补测至少两档接近白但未饱和的灰，与白峰在同一周围亮度条件下比较；保留关闭自制补偿的基线、分开 SDR/reference 与 HDR。保峰处理是可选目标，不应从残差倒推 Apple 做了这种处理。
 - 做了一个纯数字对照：固定 0.94 衰减在 0.95/0.98/1.00 输入给出约 .893/.921/.940；若只在 .95–1.00 平滑退出，得到 .893/.959/1.000，中间区段斜率随之改变。验收应同时测高光调子连续性和峰值，而不是只比较白场 CV；数值是假设，不是 Mac 测量。
+
+## 00:50 更新：矩阵和实况背景现在有同一类 Core Animation 证据
+- [BlurFocusPoC 的 BackdropView / crankBackdrop](https://github.com/manobendro/BlurFocusPoC/blob/main/Sources/main.swift)不是靠截屏。源码把 `NSVisualEffectView` 设为 `.behindWindow`，找到它创建的 `CABackdropLayer`，在该层的 filters 数组中设置 `gaussianBlur` 和 `colorSaturate` 两种 `CAFilter`。这比只有背景材质更强：确有应用针对系统背景层替换图像处理链的实现。未在本机运行该项目；按 README，独立 new 的背景层不一定有窗口背景，普通窗口层级也盖不过浮层。
+- [WebKit `PlatformCAFilters::setFiltersOnLayer`](https://github.com/WebKit/WebKit/blob/main/Source/WebCore/platform/graphics/ca/cocoa/PlatformCAFiltersCocoa.mm#L204-L254)在 macOS 的 Sepia 分支用相同 `CAFilter` 类创建 `ColorMatrix`，给 `inputColorMatrix` 提供用于图层的矩阵。两者契约比先前把 Core Image kernel 与背景材质类比更接近，但尚未证明矩阵能在 macOS 27.3 的跨窗口背景层上执行，也未证明 EDR 路径和原始输入颜色空间保留。单矩阵没有空间坐标；分块背景层可做两区域可行性验证，不等于平滑二维图。
+- 优先的本机验证改为三阶段：背景标准材质对照 → 单块对角 RGB 矩阵（含单位矩阵检查，区别于饱和度和 alpha）→ 两块不同矩阵、交替双色边界检查是否串扰或模糊。固定色块只来自自有测试窗口，不追踪其他应用或受保护内容，不写入系统参数。无滤镜的同窗和独立普通窗口均要有对照。过了这关才谈色域、EDR、功耗、覆盖和延迟；源代码不是实测可用结论。
