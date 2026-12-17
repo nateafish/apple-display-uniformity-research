@@ -169,3 +169,7 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 ## 05:20 更新：同系列量产 Mac 已官方确认逐像素均匀度补偿，限串联 OLED 机型
 - [Apple 2026 PROLED XDR 技术白皮书，印刷页 6–7](https://images.apple.com/macbook-pro/proled-xdr-display/pdf/PROLED_XDR_Display_Technical_Paper.pdf#page=7)把三个功能分开：出厂逐像素校准、整个亮度范围的色度与亮度均匀度补偿、运行时按内容/使用/温度/环境调整驱动。明确将逐像素处理归于 M5 Pro/Max 显示引擎和出厂校准配合；不披露增益还是偏移、存储位置、表格式、每色通道数据或用户 setter。是 2026 串联 OLED 量产证据，非 M4 XDR Mini-LED 证据。
 - [Apple Repair Assistant](https://support.apple.com/en-am/123128)对这款 PROLED XDR 机型特别说明：更换逻辑板或显示件后可能提示转移显示配置，窗口截至维修后使用两天；同表列了 2024 等机型可运行显示维修校准，但没有这条专门转移说明。该特性不证明转移载荷就是空间校准表，也不说明起点和终点。不触发维修流程。可作为比较组，优先找新平台的加载组件在旧 M4 是否存在同源模块，再比较参数消费者而不是直接套用。
+
+## 05:30 更新：M4 换屏后完成维修，不等于 M4 具有 OLED 的配置转移机制
+- 精确机型的 [2024 14 英寸 M4 自助维修手册](https://support.apple.com/en-us/120922)所链接的 [Display 章节](https://support.apple.com/en-us/120767)要求换显示组件时同时换开合角度传感器，并建议装回后运行 Repair Assistant；它没有说明可向 Mini-LED 上传用户定义空间表。[Parts Support](https://support.apple.com/en-am/123921)另外明确这款基础 M4 支持同机型原厂二手显示组件。与 2026 OLED 的单独配置转移条款合看，维修成功不能归因于一种共同的校准数据机制，不能用维修工具已完成或 True Tone 状态反推二维 RGB 表已重写。
+- 后续跨代只读比较要分三类证据：是否有独立的配置迁移状态；新包是否包含位置/通道与灰阶的参数；旧 M4 是否确有同一消费者。仅同名或仅维修完成都不升级。没有运行维修或改设备。
