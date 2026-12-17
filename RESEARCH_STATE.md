@@ -140,3 +140,8 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 ## 04:10 更新：实机 ColorSync 与公开 gamma 各自是什么
 - [只读 Swift 工具](https://github.com/nateafish/apple-display-uniformity-research/blob/2f677e4b93368a027e5dfc92cc48c5f1a75dfff7/scripts/probe-icc-transfer-readonly.swift)在 Mac16,1 / 26C60 的当前内屏调用 CGGetDisplayTransferByTable，三通道各返回 1,024 个样点，通道最大差为 0，与等距单位斜坡的最大差也为 0。此 API 返回值不能证明扫描输出或面板物理传递函数是单位斜坡。
 - 同一内屏 CGDisplayCopyColorSpace 导出的 ICC 4,076 B / 17 个标签，识别到 RGB TRC/XYZ、白点和 vcgt；其 vcgt 头标明公式格式。[Apple 对 CMVideoCardGammaFormula 的定义](https://developer.apple.com/documentation/applicationservices/cmvideocardgammaformula)明确是每通道的 gamma、最小值、最大值参数；[公开 setter](https://developer.apple.com/documentation/coregraphics/cgsetdisplaytransferbytable)也不接收位置。两个读出的来源不是同一个表，不证明 ICC 是否逐屏生成，不作为 DCP/TCON 工厂校准的代理。仅上传脚本及聚合元数据，未输出配置值、设备 ID 或完整 ICC，未动任何设置。
+
+## 04:20 更新：苹果已有与相机 RGB 乘法目标直接对应的电路描述
+- [Apple US11221513B2，图 30–32，步骤 342–348](https://patents.google.com/patent/US11221513B2/en)不是泛指 2D：拍已知图案，把测量像素分块，给红、绿、蓝分别生成空间表，展开为像素增益。在图 32，表 358 和乘法器 352 位于图像 356 与显示驱动 354 之间。此描述还容许代之以加法；不说明 M4 归属、量产使用、存储位置或可写 API，也没有从不同灰阶中选表的明确步骤。它与 03:20 的电压相关 SPUC 是不同数据路径，不该把两专利拼成一块已知 M4 硬件。
+- [Synaptics US20240203368A1 图 9–11、16](https://patents.google.com/patent/US20240203368A1/en)是另一机制：按屏幕几何预设 LED 分区系数，或把缺角/凹口假想 LED 的贡献分给邻近分区。作用于随画面计算的背光驱动，而不是对像素的各通道乘法；该文献未证明 Mac 供应商关系。刘海附近的稳定误差不自动证明装配应力或只需修改背光。
+- 最有价值的量产追踪目标因此是消费端同时出现独立 RGB、空间坐标或网格，以及像素驱动前执行；只出现分区增益、全屏 RGB 或白点均不满足。近远背景测试可判断固定 RGB 图是否足够，不能单独判断是哪家专利中的模块。
