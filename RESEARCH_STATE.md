@@ -136,3 +136,7 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 ## 04:00 更新：Asahi 的启动映射不提供空间表写入
 - [Asahi m1n1 src/kboot.c](https://github.com/AsahiLinux/m1n1/blob/main/src/kboot.c#L1800-L1924)中 `dt_reserve_dcp_mappings` 先从启动设备树继承 DCP 固件已有映射，再检查同一片保留区域是否也映至 disp0 或 piodma，最后给 Linux 设备节点登记引用及固件版本。旧平台的显式配置也区分 DCP 单独保留、DCP/disp0 共用、DCP/piodma 共用。此段代码没有识别载荷、更没有把自定义值提交给显示管线；共享映射不能证明存了 LUT，也不构成 macOS 写入路径。
 - 这是从 M1/M2 等可见开源实现获得的正常启动分工，未运行 m1n1 或改变启动配置，不能推定目标 M4 的运行机制完全相同。后续如有公开日志、生效调用或结构定义，才把某片映射标成补偿数据；不靠遍寻或读写未知内存追此线索。
+
+## 04:10 更新：实机 ColorSync 与公开 gamma 各自是什么
+- [只读 Swift 工具](https://github.com/nateafish/apple-display-uniformity-research/blob/2f677e4b93368a027e5dfc92cc48c5f1a75dfff7/scripts/probe-icc-transfer-readonly.swift)在 Mac16,1 / 26C60 的当前内屏调用 CGGetDisplayTransferByTable，三通道各返回 1,024 个样点，通道最大差为 0，与等距单位斜坡的最大差也为 0。此 API 返回值不能证明扫描输出或面板物理传递函数是单位斜坡。
+- 同一内屏 CGDisplayCopyColorSpace 导出的 ICC 4,076 B / 17 个标签，识别到 RGB TRC/XYZ、白点和 vcgt；其 vcgt 头标明公式格式。[Apple 对 CMVideoCardGammaFormula 的定义](https://developer.apple.com/documentation/applicationservices/cmvideocardgammaformula)明确是每通道的 gamma、最小值、最大值参数；[公开 setter](https://developer.apple.com/documentation/coregraphics/cgsetdisplaytransferbytable)也不接收位置。两个读出的来源不是同一个表，不证明 ICC 是否逐屏生成，不作为 DCP/TCON 工厂校准的代理。仅上传脚本及聚合元数据，未输出配置值、设备 ID 或完整 ICC，未动任何设置。
