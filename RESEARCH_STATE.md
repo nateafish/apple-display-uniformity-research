@@ -111,3 +111,9 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 ## 03:10 更新：一张 RGB 增益纹理的合成候选
 - [乘法纹理与辨别对照](https://github.com/nateafish/apple-display-uniformity-research/blob/a7e29104a1aa9be49ba184871bcd149e061aedab/notes/2026-12-18-spatial-multiply-compositing.md)：若合成器将纹理乘在真实窗后画面上，一张图可做连续独立 RGB 衰减，不用为每区堆矩阵。AppKit 27 材料出现 darkenBlendMode，并非乘法，也不证明任意图层可获得同样的跨窗口目标。
 - 白色对照无法区分乘法、darken 或失效后显示前景；黑、两档中灰与白的联合斜率能区分。先做现有自有双窗口矩阵测试，后加纹理候选；固定纹理不能做按灰阶换表。不运行可见实验，不改变原生 setter 的证据状态。
+
+## 03:20 更新：Apple SPUC 与 PCC 必须分开追踪
+- [Apple US20240404445A1，图 4–6、8、14](https://patents.google.com/patent/US20240404445A1/en)把 SPUC 与 PCC 画成可能独立的处理块：SPUC 按输入灰阶与亮度设置先映射到电压，用存于缓冲区的 RGB 交错空间图生成电压偏移，可按电压在多个空间图间插值。是公开的架构，不是 MacBook 的产线证明。专利的低亮度电压非线性示例尤其不能用来解释这台屏幕的高灰残差。
+- [Watch Series 6/7 的公开设备树对比，disp0 段](https://gist.github.com/zhuowei/33249ac98f2a4920e4ca0dd1ed71df42#file-watch_6_to_7-diff-L924)确有 `spuc-data` 指向 `syscfg/SpuC`，同时列 `spuc-lut-war`。这是独立设备的命名证据，不是实际表格、调用权或 Mac 上同一架构的证据。
+- Mac16,1 / 26C60 复核两套可见注册树：IODeviceTree 9,764 行、IOService 39,596 行，两边均无上述两个属性，也无 `syscfg/SpuC` 明文及其十六进制字符串。裸关键词的唯一行命中来自根节点 IOKitDiagnostics 的 SPUCommand 等类名，不是显示校准。IOService 的已知 PCC2DEnable 仍有 1 个命中、uniformity2D 3 个。不要把搜索不到外露名字说成硅上不存在，也不要把 M4 的 PCC2DEnable 当成灰阶空间 LUT。
+- [Geo Semiconductor US8442316B2，图 20–22 与式 (56)–(59)](https://patents.google.com/patent/US8442316B2/en)是更接近 Mini-LED LCD 的比较设计：按灰阶对三色各构造位置校正面；若白位无数字余量，单改像素码值不能把暗处推上去。它给出做光学校验的动机，而非苹果接口。原生路线下一步仍需在 Mac 侧找到地图、灰阶节点与实际消费者的共现证据。无写入。
