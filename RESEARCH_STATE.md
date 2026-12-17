@@ -122,3 +122,8 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 - [Apple Pro Display XDR 技术白皮书，pp. 9–10](https://images.apple.com/jp/pro-display-xdr/pdf/Pro_Display_White_Paper_Feb_2020.pdf#page=9)在量产外屏上明确了执行分工：其 TCON 持有 576 颗 LED 的逐颗出厂光学特性，分别控制 LCD 像素与背光，并按画面直方图调光。比专利更强，但只属于独立 Pro Display XDR，不证明 MacBook 的 Parade DP855 持有同类图；LED 校准本身也不是灰阶 RGB 图。
 - 独立 [M1 Pro 项目的实际 TCON 拓扑脚本](https://github.com/AlexeyInwerp/apple-panel-id/blob/main/research/panelmap.py)只从注册树解析 `reg/interface/protection/verify`，不读存储器。项目的 [负结果](https://github.com/AlexeyInwerp/apple-panel-id/blob/main/research/README.md)显示其普通环境不能由所尝试客户端取得数据；AppleDisplayTCONControl 的 IOReporting 请求也未返回数据。对照源码范围、错误来源仍有限，不能从失败反推唯一连接类型、权限要求或普遍不可行。能经 `Panel_ID` 读到的身份属性不代表找到了校准数据，也不采用 README 的真伪启发式来推断校准状态。
 - [Apple《Longevity, by Design》p. 15](https://www.apple.com/ca/environment/pdf/Longevity_by_Design-June_2024-Apple.pdf#page=15)用 iOS 的 True Tone/自动亮度解释云端逐件校准。不能外推为 Mac 修复下载文件必然是灰阶空间校准，或因此否定外屏 TCON 本地存储。三条链（身份、传感器配对、显示空间校准）应分别找消费者。此轮无实机写入。
+
+## 03:40 更新：两档灰的比值不同，尚不能证明需要灰阶 LUT
+- [已执行的合成对照](https://github.com/nateafish/apple-display-uniformity-research/blob/7567650d43767ea656887136b115a327f27e747c/experiments/gray-dependence-control.js)：同一相机通道、同帧成对取样，固定乘性增益 0.94 却加固定量 0.009，七档左/右比值跨度仍可达 10.25 个百分点，内点留一预测中固定增益 RMSE .004279，增益加截距 RMSE 为 0。合成曲率对照的对应误差分别 .006347、.003718，加两端插值后 .001298。全部为归一化模拟值，非用户测量。
+- 不能把实拍中每档比值不同直接解释为需要 LUT。若以后验证，固定参考亮度、视角和近/远空间背景，对每个相机通道独立比较恒定增益、固定增益加偏移与带曲率的模型，按重复实拍的噪声评估误差并留出未参与拟合的中间灰档。零截距模型尚不如固定偏移时，先排查偏移来源，而非给屏幕加偏移。屏幕零码黑位也不等于传感器黑电平。
+- 黑位漏光、镜头或画面内容都可能破坏原始比值；[GEO LCD 校正文档](https://patents.google.com/patent/US8442316B2/en)和[Wandell 显示刺激测量章节](https://wandell.github.io/FISE-git/chapters/resources/Artal-2024/Artal-2024.html)给出这类非理想项。余差曲率只能说明测量条件下光学关系非线性，不能定位它来自面板、相机还是管线；背景交互后则不能用一张仅依位置×灰阶的表解释。无需把相机 RGB 通道认成显示器原色。无实机操作。
