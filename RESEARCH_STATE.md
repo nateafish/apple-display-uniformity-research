@@ -107,3 +107,7 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 - 在 Mac16,1 / 26C60 用 codesign 仅显示苹果自带程序签名权限。Pro Display Calibrator 主程序声明私有 SkyLight 用户校准权限、系统校准 XPC 通讯权限；其随附的 displaycalibratorXPCService 不是相同权限集合（此轮只见 AmbientDisplay 通讯项）。Medical Imaging Calibrator 含 IOKit 用户客户端相关声明，没有前述两个私有权限。只录所需权限类别，没有访问硬件或更改签名。
 - [Apple Entitlements 文档](https://developer.apple.com/documentation/BundleResources/Entitlements)说明权限随可执行文件签名。由此能排除「普通应用有同样函数名，所以自然有同样权限」的推理；不能据签名字段断言某个具体调用必然需要哪一项，不能外推所有旁路都被禁止。不能把外接屏预设调整或 Apple 系统维护能力称作向 J604 写自定义空间图的接口。
 - 继续找正常应用无特权路径的证据，优先复用 02:50 自有窗口探针；不借用私有权限、不改签名、不做固件/EEPROM 的尝试性写入。
+
+## 03:10 更新：一张 RGB 增益纹理的合成候选
+- [乘法纹理与辨别对照](https://github.com/nateafish/apple-display-uniformity-research/blob/a7e29104a1aa9be49ba184871bcd149e061aedab/notes/2026-12-18-spatial-multiply-compositing.md)：若合成器将纹理乘在真实窗后画面上，一张图可做连续独立 RGB 衰减，不用为每区堆矩阵。AppKit 27 材料出现 darkenBlendMode，并非乘法，也不证明任意图层可获得同样的跨窗口目标。
+- 白色对照无法区分乘法、darken 或失效后显示前景；黑、两档中灰与白的联合斜率能区分。先做现有自有双窗口矩阵测试，后加纹理候选；固定纹理不能做按灰阶换表。不运行可见实验，不改变原生 setter 的证据状态。
