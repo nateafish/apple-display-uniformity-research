@@ -43,3 +43,8 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 - [BlurFocusPoC 的 BackdropView / crankBackdrop](https://github.com/manobendro/BlurFocusPoC/blob/main/Sources/main.swift)不是靠截屏。源码把 `NSVisualEffectView` 设为 `.behindWindow`，找到它创建的 `CABackdropLayer`，在该层的 filters 数组中设置 `gaussianBlur` 和 `colorSaturate` 两种 `CAFilter`。这比只有背景材质更强：确有应用针对系统背景层替换图像处理链的实现。未在本机运行该项目；按 README，独立 new 的背景层不一定有窗口背景，普通窗口层级也盖不过浮层。
 - [WebKit `PlatformCAFilters::setFiltersOnLayer`](https://github.com/WebKit/WebKit/blob/main/Source/WebCore/platform/graphics/ca/cocoa/PlatformCAFiltersCocoa.mm#L204-L254)在 macOS 的 Sepia 分支用相同 `CAFilter` 类创建 `ColorMatrix`，给 `inputColorMatrix` 提供用于图层的矩阵。两者契约比先前把 Core Image kernel 与背景材质类比更接近，但尚未证明矩阵能在 macOS 27.3 的跨窗口背景层上执行，也未证明 EDR 路径和原始输入颜色空间保留。单矩阵没有空间坐标；分块背景层可做两区域可行性验证，不等于平滑二维图。
 - 优先的本机验证改为三阶段：背景标准材质对照 → 单块对角 RGB 矩阵（含单位矩阵检查，区别于饱和度和 alpha）→ 两块不同矩阵、交替双色边界检查是否串扰或模糊。固定色块只来自自有测试窗口，不追踪其他应用或受保护内容，不写入系统参数。无滤镜的同窗和独立普通窗口均要有对照。过了这关才谈色域、EDR、功耗、覆盖和延迟；源代码不是实测可用结论。
+
+## 01:00 更新：实机跑通离屏 RGB 基准，工作色彩空间会伪造灰阶依赖
+- 在 Mac16,1 / 26C60 上运行 [ci-rgb-offscreen.swift](https://github.com/nateafish/apple-display-uniformity-research/blob/5866740d5f9790bb65177dd13208a681ca3c4e4a/scripts/ci-rgb-offscreen.swift)，只生成六个合成像素，使用公开 Core Image CIColorMatrix→CIContext RGBAf 内存渲染，无窗口、屏幕采集或设置写入。
+- 同一对角矩阵 (.9,1,.8)，线性工作空间：灰 .25 → .225/.25/.20，灰 .75 → .675/.75/.60，扩展值 1.25 → 1.125/1.25/1.00；黑点仍为零，纯红和纯蓝无串色。改用编码工作空间且最后都输出为线性 RGB：.25 → .198987/.25/.154627，.75 → .591599/.75/.454653，1.25 → .983058/1.25/.752717。线性输出下，单一固定矩阵也可能呈现看似随灰阶变化的响应。
+- 因此，窗口替代方案必须实测是线性增益、编码值增益、还是被材质额外改变；拟合用黑点和至少三种灰阶并加纯色。离屏值大于 1 留存只证明该浮点缓冲未裁切，不代表 EDR/面板亮度或 WindowServer 同样。下一步用已授权范围内的自有测试窗口设计可退出验证，暂不改系统、校准数据或 UI，不把离屏控制称为跨窗口成功。
