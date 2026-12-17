@@ -54,3 +54,8 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 - 独立设备控制支路的活跃链是 `AppleH16GFamilyIO → SPI控制器 → dp855 (AppleARMSPIDevice) → AppleParadeDP855TCON`。`AppleDPDisplayTCON.kext` 的 DP855 SPI personality 与该类和总线一致；该运行态节点之下公开服务对象名有 `lcd-eeprom`、`tcon-registers`、`lcd-pmic`、`lcd-ss` 等，均属 AppleTCONComponent。这里确认的是 IOService 控制拓扑，不是帧缓冲像素传输方向；运行态存在比“系统包中有这个驱动”强。
 - `EXBrightCalibrationConsumer` 也在已加载列表，但 plist 显示依赖 IOHIDFamily、未看到同名服务；暂不归为显示补偿模块。未打开 TCON 组件接口，也没有读取或写入 EEPROM 内容、寄存器、SPI 或未知消息。服务节点名不能证明 EEPROM 含均匀度数据，更不能证明应用可直接写表。J604 的 dven 是否经此支路仍未建立关联。
 - 下一步只读核对系统是否已把面板模块信息投影为公开的属性名/类型、是否有 dven 与 TCON 服务之间的合法来源证据；不读取敏感逐屏内容，不枚举或调用底层读写方法。并行保留 WindowServer 验证。
+
+## 01:20 更新：TCON 货架上有组件服务，普通校准 App 不是空间表入口
+- J604 / 26C60 上只读查询 DP855 与子项的 IORegistry 属性名称和类型：`lcd-eeprom`、`tcon-registers` 等子项只列通用服务元数据，没有公开校准表属性。Framebuffer shim 暴露 `calibrationType`、`uniformity2D`、`enableLinearToPanel` 等标量/布尔，未见二维数据项。只限制本次查询到的层和键；没有调用组件或读取介质、地址、逐屏内容。
+- `Medical Imaging Calibrator` 主程序有 `AppleDisplayTCONControl` 的 LC_LOAD_DYLIB，但 `dyld_info -imports` 未标该库的直接符号。实际可见的调用是 SkyLight 的 `SLSDisplayCopyUserAdjustmentForPreset`、`SLSDisplaySetUserAdjustmentForPreset` 和亮度/白点范围函数。普通 `Pro Display Calibrator` 及其 displaycalibratorXPCService 则没有对 AppleDisplayTCONControl 的直接链接。这不能排除间接或动态调用，但仅凭链接不能判定它提供二维写入。Apple [Medical Imaging Calibrator 手册](https://support.apple.com/en-gb/guide/mac-help/apd4b9af9dea/mac)明确当前工作流针对外接 Studio Display XDR/DICOM，不是 J604 内屏入口。
+- 原生方向的下一步：查找正常分发/初始化中能把 dven 与 DP855 或其他实际执行组件连在一起的来源，单纯的名称近似或组件存在不算证据。备用方向下一步可准备独立应用的安全视觉验证，不以任意受保护窗口作为输入。
