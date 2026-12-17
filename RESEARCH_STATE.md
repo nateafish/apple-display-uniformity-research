@@ -117,3 +117,8 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 - [Watch Series 6/7 的公开设备树对比，disp0 段](https://gist.github.com/zhuowei/33249ac98f2a4920e4ca0dd1ed71df42#file-watch_6_to_7-diff-L924)确有 `spuc-data` 指向 `syscfg/SpuC`，同时列 `spuc-lut-war`。这是独立设备的命名证据，不是实际表格、调用权或 Mac 上同一架构的证据。
 - Mac16,1 / 26C60 复核两套可见注册树：IODeviceTree 9,764 行、IOService 39,596 行，两边均无上述两个属性，也无 `syscfg/SpuC` 明文及其十六进制字符串。裸关键词的唯一行命中来自根节点 IOKitDiagnostics 的 SPUCommand 等类名，不是显示校准。IOService 的已知 PCC2DEnable 仍有 1 个命中、uniformity2D 3 个。不要把搜索不到外露名字说成硅上不存在，也不要把 M4 的 PCC2DEnable 当成灰阶空间 LUT。
 - [Geo Semiconductor US8442316B2，图 20–22 与式 (56)–(59)](https://patents.google.com/patent/US8442316B2/en)是更接近 Mini-LED LCD 的比较设计：按灰阶对三色各构造位置校正面；若白位无数字余量，单改像素码值不能把暗处推上去。它给出做光学校验的动机，而非苹果接口。原生路线下一步仍需在 Mac 侧找到地图、灰阶节点与实际消费者的共现证据。无写入。
+
+## 03:30 更新：TCON 有量产先例，但不能从地址表推出可读写
+- [Apple Pro Display XDR 技术白皮书，pp. 9–10](https://images.apple.com/jp/pro-display-xdr/pdf/Pro_Display_White_Paper_Feb_2020.pdf#page=9)在量产外屏上明确了执行分工：其 TCON 持有 576 颗 LED 的逐颗出厂光学特性，分别控制 LCD 像素与背光，并按画面直方图调光。比专利更强，但只属于独立 Pro Display XDR，不证明 MacBook 的 Parade DP855 持有同类图；LED 校准本身也不是灰阶 RGB 图。
+- 独立 [M1 Pro 项目的实际 TCON 拓扑脚本](https://github.com/AlexeyInwerp/apple-panel-id/blob/main/research/panelmap.py)只从注册树解析 `reg/interface/protection/verify`，不读存储器。项目的 [负结果](https://github.com/AlexeyInwerp/apple-panel-id/blob/main/research/README.md)显示其普通环境不能由所尝试客户端取得数据；AppleDisplayTCONControl 的 IOReporting 请求也未返回数据。对照源码范围、错误来源仍有限，不能从失败反推唯一连接类型、权限要求或普遍不可行。能经 `Panel_ID` 读到的身份属性不代表找到了校准数据，也不采用 README 的真伪启发式来推断校准状态。
+- [Apple《Longevity, by Design》p. 15](https://www.apple.com/ca/environment/pdf/Longevity_by_Design-June_2024-Apple.pdf#page=15)用 iOS 的 True Tone/自动亮度解释云端逐件校准。不能外推为 Mac 修复下载文件必然是灰阶空间校准，或因此否定外屏 TCON 本地存储。三条链（身份、传感器配对、显示空间校准）应分别找消费者。此轮无实机写入。
