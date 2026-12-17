@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh"><meta charset="utf-8"><title>局部 RGB 响应对照</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#404040}canvas{width:100%;height:100%;display:block}</style>
+<canvas id="c" aria-label="左右对称的灰阶与单通道扰动块"></canvas>
+<script>
+"use strict";
+function stimulus(g,channel,sign,delta=8){
+  const left=[g,g,g],right=[g,g,g];
+  if(channel>=0){left[channel]+=sign*delta;right[channel]-=sign*delta;}
+  return [left,right];
+}
+const main=[112,176,216].flatMap(g=>[[g,-1,0],...[0,1,2].flatMap(c=>[[g,c,1],[g,c,-1]]),[g,-1,0]]);
+const steps=main.concat([...main].reverse());
+const canvas=document.getElementById("c"),ctx=canvas.getContext("2d",{alpha:false,colorSpace:"srgb"});
+let i=0;
+function render(){
+  const d=devicePixelRatio||1;
+  const w=canvas.width=Math.round(innerWidth*d),h=canvas.height=Math.round(innerHeight*d);
+  const s=Math.round(Math.min(w,h)*.095),y=Math.round(h*.22-s/2);
+  const [g,c,k]=steps[i], rgb=stimulus(g,c,k);
+  ctx.fillStyle="#404040";ctx.fillRect(0,0,w,h);
+  for(let j=0;j<2;j++){
+    ctx.fillStyle="rgb("+rgb[j].join(",")+")";ctx.fillRect(Math.round(w*(j?.66:.34)-s/2),y,s,s);
+  }
+  ctx.fillStyle="#a6a6a6";
+  for(const xx of [.055,.945]) for(const yy of [.09,.91]) ctx.fillRect(Math.round(w*xx)-6,Math.round(h*yy)-6,12,12);
+  document.title=(i+1)+"/"+steps.length+" | "+JSON.stringify([g,c,k]);
+}
+addEventListener("resize",render); document.addEventListener("fullscreenchange",render);
+addEventListener("keydown",e=>{
+  if(e.repeat)return;
+  if(e.key==="ArrowRight"||e.key==="ArrowLeft"||e.key==="Home"){
+    e.preventDefault();i=e.key==="Home"?0:(i+steps.length+(e.key==="ArrowRight"?1:-1))%steps.length;render();
+  }else if(e.key.toLowerCase()==="f"&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+    (document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(console.warn);
+  }
+});
+render();
+</script></html>
