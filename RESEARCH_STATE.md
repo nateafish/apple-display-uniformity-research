@@ -214,3 +214,7 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 ## 07:10 更新：PCC 专利区分前置装载的静态网格与逐帧 RGB 增益
 - 在 [Apple US12651580B2](https://patents.google.com/patent/US12651580B2/en)的图 11 对应描述中，RGB gain calculator 230 在网格点用目标色与重建背光的线性 RGB 做按分量比值，再由 interpolation engine 234 扩展至像素。另有可选的静态 `all-on profile 236`，开机首帧前取回，和加权 Y 相乘后走独立插值引擎 240。权利要求 3–6 还明确允许用分解后的横纵权重及 DMA 取值。此处的全亮参考并不是用户要上传的 RGB LUT，且专利只是实现描述。
 - 研究区分因此更具体：如果找到状似二维表的常量资产，先确定它保存的是 LED 光学参数/全亮 Y 网格，还是实际 RGB 校准；有三通道像素修正的下游也不代表输入可直接写入增益。若局部灰块不变，仅改变周围光场便改变通道失衡，应先追内容依赖的背光校正，不直接添加逐位置灰阶 LUT。暂无量产 M4 对应符号或写入证据。
+
+## 07:20 更新：重绘备选可设计避免回采，但截图不能替代面板验证
+- Apple [SCContentFilter](https://developer.apple.com/documentation/screencapturekit/sccontentfilter)的显示过滤器明示可排除指定窗口或应用，而 [SCCaptureDynamicRange](https://developer.apple.com/documentation/screencapturekit/sccapturedynamicrange)区分 SDR、本显示器 HDR 和规范 HDR，输出缓冲也随选择改变像素格式及色彩空间。若此前双窗直接乘法失败，带用户授权的合成图案试验可用排除输出窗的采集作为“无回采”对照，而不是默认重绘必然无限递归。
+- 这只是给低优先级的采集重绘方案划出可验证条件：它不是输出硬件层也没有证实跨 Space、系统界面和 HDR 的实际行为；采集截图不是扫描输出，不能据此验证面板补偿或实际眼见的颜色。先用合成素材，不读取桌面或触发权限；既有带宽量级和额外帧延迟顾虑仍在。暂不值得替换现有遮罩。
