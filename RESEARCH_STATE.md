@@ -161,3 +161,7 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 
 ## 05:00 更新：先检验共享灰阶曲线，而不是默认每个位置需要 LUT
 - [合成对照](https://github.com/nateafish/apple-display-uniformity-research/blob/a24ed2ca477e4953b0a1e1a5be6a6946777ca85f/experiments/spatial-gray-separability.js)对每个通道的有效正响应斜率取对数，逐个留出位置×灰阶单元，以同位置其他档、同档其他位置、以及两者均不同的单元估计两项可分离模型。固定增益与共享灰阶曲线均能被正确识别；共享曲线数据上固定模型 RMSE .0358、可分离模型近 0；位置特异模拟中两者仍有误差 .0329/.0431，共享曲线没有改善。是无噪声合成斜率，不是相机数据，也不是物理阈值。上屏时先控制偏移、曝光、灰阶与系统亮度；只有残差大于重拍波动且在独立帧中重现，才有理由拟合并在留出灰阶验证位置特异 LUT。
+
+## 05:10 更新：Asahi 的硬件平面确实能调色，但当前 RGB 平面近似“声明输入格式”
+- [固定 Asahi 分支提交的 plane.c](https://github.com/AsahiLinux/linux/blob/201be96df5654336bdcbe1da2103f193d7a0b940/drivers/gpu/drm/apple/plane.c#L264-L349)中，`apple_plane_atomic_update` 填充 `dcp_surface` 的格式、传递函数、色彩空间、尺寸和预乘标记；`get_xfer_func` / `get_colorspace` 将非 YUV 输入分别设为 SDR / NATIVE，YUV 根据输入在 BT.601/709/2020 枚举之间选取。位置是源/目标矩形，不是色彩参数的坐标。已见的 XRGB 处理是对黑底的预乘兼容，不是对底层桌面按 RGB 乘法。这个调用点没有把 XY 系数表传下去，也不能证明外部没有独立的显示校准路径。
+- [Asahi 开发者进展报告](https://asahilinux.org/2026/02/progress-report-6-19/#landing-the-plane)确认 DCP 可以在扫描输出前对不同平面做色彩空间与动态范围归一化，并报告内屏色域修正会和原先的 ICC 变通方案冲突。这表明相同的数字 RGB 在不同平面不必在同一工作空间相乘；如果两窗色彩矩阵成功，仍要分开验证 SDR、EDR 及输入色彩空间条件，不能直接认定等效于线性扫描输出处理。不把所核对的公开分支视作 M4 的完整接口清单。
