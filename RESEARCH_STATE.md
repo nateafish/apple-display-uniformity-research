@@ -186,3 +186,7 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 ## 06:00 更新：DP855 的 Baobab 组件有独立的恢复供给分支，别和工厂补偿合并
 - [idevicerestore 固定源码](https://github.com/libimobiledevice/idevicerestore/blob/1e04e19a4d3832cfadd3aaaefdba1531fa212b27/src/restore.c#L3402-L3485)的 `restore_get_tcon_firmware_data` 对 `Baobab,TCON` 取恢复构建身份，处理设备发起请求及组件票据；当回复确实要求 FirmwareData 时，才从公共恢复包取同名组件并返回。[分派](https://github.com/libimobiledevice/idevicerestore/blob/1e04e19a4d3832cfadd3aaaefdba1531fa212b27/src/restore.c#L3910-L3970)使用 `AppleTCON`；[FUDData 分派](https://github.com/libimobiledevice/idevicerestore/blob/1e04e19a4d3832cfadd3aaaefdba1531fa212b27/src/restore.c#L5109-L5139)另行按 `IsFUDFirmware` 标志取条目。未运行恢复、未联络签名服务。
 - 该代码解释了为何没有 FUD 标志仍可出现在合法恢复传输中。它是开源主机端实现证据，不能证明 M4 当前系统实际调用该实现、是否写入 EEPROM，也没有证实 display calibration `dven` 或 `Baobab,DisplayController0–3` 的消费者。此后将 DP855 固件更新、按型号的 dven 和可能真正逐屏的校准严格分开。
+
+## 06:10 更新：Baobab 的清单登记、签名分组与固件传输不是一回事
+- [libtatsu 的 `tss_request_add_tcon_tags`](https://github.com/libimobiledevice/libtatsu/blob/5d31f587710e30a1de07f47e6b5e47badef6b450/src/tss.c#L1515-L1566)按 `Baobab,` 前缀遍历清单，将每个匹配的元数据条目而非载荷放入票据请求。因而 `Baobab,DisplayController0–3` **在这个通用筛选逻辑中**会被归类；这不是实际观察到的 OLED 签名请求。与此相对，[idevicerestore 特定 AppleTCON 分支](https://github.com/libimobiledevice/idevicerestore/blob/1e04e19a4d3832cfadd3aaaefdba1531fa212b27/src/restore.c#L3402-L3485)需要文件数据时，硬编码的是 `Baobab,TCON`，未见 `DisplayController0–3` 的加载实现，不能用同前缀把两者当成同一 TCON 写入接口。
+- 推论更新：四个 DisplayController 字段同名文件、不同摘要的现象应先查公共分发包中的容器与每项摘要范围，不能当作四张空间表。未发送签名请求、未执行恢复，未验证用户态 setter。
