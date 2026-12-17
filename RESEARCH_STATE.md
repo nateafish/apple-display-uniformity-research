@@ -28,3 +28,8 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 - 本机运行 26C60；读取的是系统已缓存、目标版本为 26D5036g 的 MacSoftwareUpdate OTA 的 BuildManifest.plist，不是本机运行态。清单原键 `Ap,DisplayVendorCalibration`，覆盖 21 个板型身份；`j604ap` 指向 `Firmware/displaycalibration/J604-dven.im4p`。条目带 Digest、Trusted（这里仅确认字段存在）；Info 中 Personalize 为 true、IsLoadedByiBoot 与 IsLoadedByiBootStage1 都为 false。另读该资产确认外层 IM4P/dven，内容 13,960 字节，LCDA 与 HALB 标记各一次。未上传内容字节或设备标识。
 - 这把它从「名称像校准」提升为「清单明示的更新包显示供应商校准组件」。现有证据只支持更新包以板型选择文件；Personalize 对应部署流程，不能等同于按每块屏生成补偿表。两个 false 也不能据此确定由 macOS、DCP 还是屏端消费，更不能断言开机未加载。没有确认二维坐标、RGB 增益、灰阶轴或运行时调用。
 - 下一步：只读比较同一 J604 更早与更晚系统更新的此组件的版本和结构，再区分与 DisplayVendorCalibration 相关的官方更新阶段和运行时校准工具。并行保留 WindowServer 分支。不要改写 Image4 或试送未知参数。
+
+## 00:30 更新：整件摘要吻合，不能把更新包当作运行时接口
+- 只读计算 26D5036g 客户更新包中 J604-dven.im4p 完整文件的 SHA-384，与 `Ap,DisplayVendorCalibration` 清单的 48 字节 Digest 完全一致；只记录比对成功，不保存摘要值或内容。清单将它与 `DCP` 固件列为两个组件。两者均标 Personalize=true / IsLoadedByiBoot=false，因此这对标记也不能把消费环节排除到启动之外。现机只在缓存见到一版同名资产，有限的 Preboot 文件名检索无命中，不能据此确定部署后的路径。
+- 量产参照：[EIZO ColorEdge 出厂报告说明](https://www.eizo.com/library/management/coloredge-factory-report/)明确逐台测量及调整全屏各灰阶，另用独立仪器抽 25 点做验收；[CG276 手册 §3-9](https://www.eizo.com/support/db/files/manuals/ColorEdge/CG276/Manual-EN.pdf#page=34)明确可选择是否纠正高灰阶，换取最大亮度和对比度。该对照证明「随位置与灰阶修正色度/亮度」是已量产的需求及做法，但不证明 Apple 资产含同类表，也不等同于全局 3D LUT。
+- 继续从读取方和正常更新分发方式追；如果没有跨版本资产，不反复扫现机目录。现有光学实验只有在灰阶效应可复测且大于噪声、排除单纯背景条件后，才支持把固定 RGB 乘法扩展到灰阶 LUT。写入仍未验证。
