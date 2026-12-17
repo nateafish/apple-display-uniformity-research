@@ -23,3 +23,8 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 - [Zed 在 27.0 的合并修复](https://github.com/zed-industries/zed/pull/65361)实际证明 NSVisualEffectView 的 underWindowBackground 材料能读到别的窗体作为背景，不必把桌面捕获到应用再重画。在 27.0，旧 selection 材料不再生成 CABackdropLayer，说明此层版本敏感。同一团队的[图层记录](https://github.com/zed-industries/zed/issues/64284)显示有 sdrNormalize；不能认为 HDR 像素原样通过。不绕过系统内容保护。
 - [Apple Core Image](https://developer.apple.com/documentation/coreimage/ciblendkernel/componentmultiply)有独立通道乘法，但 CALayer 文档与 Zed 证据都没证明 WindowServer 会把此运算、按位置变化的参数和外部窗口背景组合起来。两者相邻不等于连通。
 - 最小后续实验：经用户安排，在独立退出即恢复的测试窗口做两档灰、两块不同 RGB 增益、同窗口与不同普通应用窗口两类源；先看黑点无偏移及跨应用各通道斜率，再看边角覆盖、窗口层级和 EDR。背景材质没有乘法、只对本窗生效或带 SDR 转换，都不是原生方案。当前未在 Mac 上运行这个实验。
+
+## 00:20 更新：J604 的 dven 是系统更新清单中的板型校准组件
+- 本机运行 26C60；读取的是系统已缓存、目标版本为 26D5036g 的 MacSoftwareUpdate OTA 的 BuildManifest.plist，不是本机运行态。清单原键 `Ap,DisplayVendorCalibration`，覆盖 21 个板型身份；`j604ap` 指向 `Firmware/displaycalibration/J604-dven.im4p`。条目带 Digest、Trusted（这里仅确认字段存在）；Info 中 Personalize 为 true、IsLoadedByiBoot 与 IsLoadedByiBootStage1 都为 false。另读该资产确认外层 IM4P/dven，内容 13,960 字节，LCDA 与 HALB 标记各一次。未上传内容字节或设备标识。
+- 这把它从「名称像校准」提升为「清单明示的更新包显示供应商校准组件」。现有证据只支持更新包以板型选择文件；Personalize 对应部署流程，不能等同于按每块屏生成补偿表。两个 false 也不能据此确定由 macOS、DCP 还是屏端消费，更不能断言开机未加载。没有确认二维坐标、RGB 增益、灰阶轴或运行时调用。
+- 下一步：只读比较同一 J604 更早与更晚系统更新的此组件的版本和结构，再区分与 DisplayVendorCalibration 相关的官方更新阶段和运行时校准工具。并行保留 WindowServer 分支。不要改写 Image4 或试送未知参数。
