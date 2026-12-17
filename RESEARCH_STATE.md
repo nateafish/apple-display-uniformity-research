@@ -158,3 +158,6 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 - [Amlogic TL1 U-Boot，固定 Android 标签](https://android.googlesource.com/platform/external/u-boot/+/refs/heads/android-tv-s-beta3/drivers/display/lcd/aml_lcd_tcon.c)确实有调用链，不只是符号：`lcd_tcon_enable_tl1` 在面板输出前先加载数据，然后在 `demura_valid` 成立时分别调用 `lcd_tcon_demura_set_tl1` 与 `lcd_tcon_demura_lut_tl1`。后者从不同的预留内存缓冲区取长度头和表字节，流入 TCON；没有在该文件里解出系数的 RGB 或灰阶含义。此例证明正常启动可初始化内置 Demura，不能据此认定有一般应用的运行时 setter、数据存于 EEPROM，或 Parade DP855 使用相同设计。
 - [Qualcomm DCP Linux v2 邮件补丁，第 4/23 片](https://lore-kernel.gnuweeb.org/dri-devel/20261026-jshekhar-dcp-hlos-v2-4-7cf014efdee1%40oss.qualcomm.com/)在 HFI 中分列 `DEMURA_CFG`、`DEMURA_TABLE`、`DEMURA_BACKLIGHT`，但在此补丁系列找到的是定义，未追到这些字段的发送端及完整参数契约。不能当作已可用 Linux API，更不是 Apple DCP 的协议。前者是真正消费者，后者目前只是协议表声明，两者证据等级不同。
 - 对 Apple 的验证启发：应继续找载荷加载器与使能状态变化的关系，判断是否只有开机加载，不能把开启属性旁边未见大表误读为不能补偿。也不能把阈值/亮度配置或声明为 `PCC2DEnable` 的布尔开关当成自定义系数上传。未修改设备，无新增 Apple 写入路径。
+
+## 05:00 更新：先检验共享灰阶曲线，而不是默认每个位置需要 LUT
+- [合成对照](https://github.com/nateafish/apple-display-uniformity-research/blob/a24ed2ca477e4953b0a1e1a5be6a6946777ca85f/experiments/spatial-gray-separability.js)对每个通道的有效正响应斜率取对数，逐个留出位置×灰阶单元，以同位置其他档、同档其他位置、以及两者均不同的单元估计两项可分离模型。固定增益与共享灰阶曲线均能被正确识别；共享曲线数据上固定模型 RMSE .0358、可分离模型近 0；位置特异模拟中两者仍有误差 .0329/.0431，共享曲线没有改善。是无噪声合成斜率，不是相机数据，也不是物理阈值。上屏时先控制偏移、曝光、灰阶与系统亮度；只有残差大于重拍波动且在独立帧中重现，才有理由拟合并在留出灰阶验证位置特异 LUT。
