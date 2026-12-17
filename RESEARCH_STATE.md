@@ -165,3 +165,7 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 ## 05:10 更新：Asahi 的硬件平面确实能调色，但当前 RGB 平面近似“声明输入格式”
 - [固定 Asahi 分支提交的 plane.c](https://github.com/AsahiLinux/linux/blob/201be96df5654336bdcbe1da2103f193d7a0b940/drivers/gpu/drm/apple/plane.c#L264-L349)中，`apple_plane_atomic_update` 填充 `dcp_surface` 的格式、传递函数、色彩空间、尺寸和预乘标记；`get_xfer_func` / `get_colorspace` 将非 YUV 输入分别设为 SDR / NATIVE，YUV 根据输入在 BT.601/709/2020 枚举之间选取。位置是源/目标矩形，不是色彩参数的坐标。已见的 XRGB 处理是对黑底的预乘兼容，不是对底层桌面按 RGB 乘法。这个调用点没有把 XY 系数表传下去，也不能证明外部没有独立的显示校准路径。
 - [Asahi 开发者进展报告](https://asahilinux.org/2026/02/progress-report-6-19/#landing-the-plane)确认 DCP 可以在扫描输出前对不同平面做色彩空间与动态范围归一化，并报告内屏色域修正会和原先的 ICC 变通方案冲突。这表明相同的数字 RGB 在不同平面不必在同一工作空间相乘；如果两窗色彩矩阵成功，仍要分开验证 SDR、EDR 及输入色彩空间条件，不能直接认定等效于线性扫描输出处理。不把所核对的公开分支视作 M4 的完整接口清单。
+
+## 05:20 更新：同系列量产 Mac 已官方确认逐像素均匀度补偿，限串联 OLED 机型
+- [Apple 2026 PROLED XDR 技术白皮书，印刷页 6–7](https://images.apple.com/macbook-pro/proled-xdr-display/pdf/PROLED_XDR_Display_Technical_Paper.pdf#page=7)把三个功能分开：出厂逐像素校准、整个亮度范围的色度与亮度均匀度补偿、运行时按内容/使用/温度/环境调整驱动。明确将逐像素处理归于 M5 Pro/Max 显示引擎和出厂校准配合；不披露增益还是偏移、存储位置、表格式、每色通道数据或用户 setter。是 2026 串联 OLED 量产证据，非 M4 XDR Mini-LED 证据。
+- [Apple Repair Assistant](https://support.apple.com/en-am/123128)对这款 PROLED XDR 机型特别说明：更换逻辑板或显示件后可能提示转移显示配置，窗口截至维修后使用两天；同表列了 2024 等机型可运行显示维修校准，但没有这条专门转移说明。该特性不证明转移载荷就是空间校准表，也不说明起点和终点。不触发维修流程。可作为比较组，优先找新平台的加载组件在旧 M4 是否存在同源模块，再比较参数消费者而不是直接套用。
