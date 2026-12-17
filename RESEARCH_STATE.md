@@ -206,3 +206,7 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 ## 06:50 更新：DCP 协议有 gamma setter，但函数定义不能外推到 M4 空间表
 - 在 [m1n1 固定提交的 IOMFB 定义](https://github.com/AsahiLinux/m1n1/blob/1c6e5d8914628250709350418546f6bdc426f8cd/proxyclient/m1n1/fw/dcp/ipc.py#L810-L849)，`V >= V14_7` 分支同时枚举 `get_gamma_table`、`set_gamma_table`，该结构是固定 0xc0c 字节；旧分支在这个列表只定义 getter。另有帧交换时的 `swap_set_color_matrix`，固定 5×3 系数与函数选择值，不等同于先前记下的全局 3×3 `set_matrix`，也未携带一张按位置寻址的系数图。[版本映射](https://github.com/AsahiLinux/m1n1/blob/1c6e5d8914628250709350418546f6bdc426f8cd/proxyclient/m1n1/fw/dcp/ipc.py#L855-L925)还会移动这些调用的标签，不能把这份表直接视作 M4 27.3 已实测接口。
 - 相邻通用数据块调用仅是协议定义，源码保留未解参数；没有正常调用端证明它消费 PCC/均匀度数据，不列成可试写候选。下一步只有在找到公开或系统中常规的空间系数传输消费者、并确定目标和数据语义后，才考虑本机授权验证。未对设备发送任何调用。
+
+## 07:00 更新：核实已用的硬件色彩写入，是 CTM 而不是空间补偿
+- [Asahi Linux 正常调用点](https://github.com/AsahiLinux/linux/blob/201be96df5654336bdcbe1da2103f193d7a0b940/drivers/gpu/drm/apple/iomfb_template.c#L1413-L1440)将 DRM CRTC 的 `drm_color_ctm` 复制进 `iomfb_set_matrix_req` 后调用 `iomfb_set_matrix`，先送矩阵、随后帧交换；没有 CTM 时填单位矩阵。该调用点把 `location` 固定为 9，未传任何像素坐标，因此不能把字段名误读成校正区域。亮度更新在同一段中走独立的面板亮度字段。不要把实际已用的 `set_matrix` 与 m1n1 列出的另一独立 `swap_set_color_matrix` 合并。
+- 证据等级提升在于已追回成熟驱动的实际入口，不再只是函数名。此写入在这份源码中是输出级全局 RGB 矩阵；仅依据它无法构造左右不同增益，且无证据证明该 Linux 调用适用于 M4/macOS 27.3。未对本机调用。
