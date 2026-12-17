@@ -198,3 +198,7 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 ## 06:30 更新：做成左右互换的原色小扰动测试页
 - [可交给本机 Codex 的 SDR 图案](https://github.com/nateafish/apple-display-uniformity-research/blob/c0007766d3ba80d50bc858f7559cd561916ae009/experiments/optical-rgb-swaps-sdr.html)每对画面只把左右等面积的 +8/−8 单通道 RGB 值互换，保持整幅 RGB 码值直方图相同。在三档灰度各有前后中性参考，顺序再反向重复。JS 独立验证 36 个互换状态全部通过范围和左右置换检查；没有打开本机界面或拍照。
 - 可先在一档（176，中段的八帧）完成可行性测量，不必一开始采 48 帧。FL/FR 两侧分别用同侧两幅图算中心差分，保持同曝光、同显示设定；左右互换并不能保证局部调光不变，所得先按“互换情景的有效响应”解释。如果中心差分在后续复拍基准中明显变动，或同灰阶的留出混色无法复现，就不能直接把矩阵写入补偿。先看照片里定位以及暗角是否可控，不自动运行显示。
+
+## 06:40 更新：公开乘法滤镜可做同窗阳性对照，不能证明桌面全局乘法
+- Apple [Core Image Filter Reference](https://developer.apple.com/library/archive/documentation/GraphicsImaging/Reference/CoreImageFilterReference/#//apple_ref/doc/filter/ci/CIMultiplyBlendMode)明确 `CIMultiplyBlendMode` 输入源图和背景图；[CALayer.compositingFilter](https://developer.apple.com/documentation/quartzcore/calayer/compositingfilter)可配置合成滤镜，而 [backgroundFilters](https://developer.apple.com/documentation/quartzcore/calayer/backgroundfilters)描述所在图层背后的通常是父图层内容。三个公开接口都未承诺应用可把 WindowServer 的全桌面当作滤镜背景。
+- 此差异可缩小两窗试验失败的解释：先用同一 app 的同一 layer tree 把已知背景与不透明 RGB 增益纹理作真正乘法，作为阳性对照。若同窗的黑点和双灰阶按通道缩放，但独立窗口保持不变，算术没出错，失败在跨窗取背景或合成的资格。若同窗本身也失败，应先查素材色彩空间、滤镜和工作域，而不是扩大到硬件写入。该对照仍是图层实验，不是原生方案；未上屏。
