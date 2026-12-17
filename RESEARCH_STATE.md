@@ -222,3 +222,8 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 ## 07:30 更新：本机 HIDDisplay 有预设写入符号，尚不能关联内屏空间补偿
 - 在 M4 本机 26C60，只用 `dyld_info -dependents -exports` 查已装系统框架。不仅发现 Medical Calibrator 同时链接 TCON 框架，进一步证实 `AppleDisplayTCONControl` 自己直接链接 `HIDDisplay`。前者公开的动态类导出主要是 `ADIOReportingInterface`；后者实际导出 `HIDDisplayCreatePresetInterfaceWithService`、`HIDDisplayGetPresetCapabilities`、`HIDDisplayIsPresetWritable`、`HIDDisplaySetPreset` 和 `HIDDisplaySetActivePresetIndex`，并有数据块字段名。
 - 现在有可追踪的“预设写入”符号，但还没有调用端或已确认结构。不能把通用 HID 预设数据块当作 XY/RGB 校准，不能认为本机内屏注册了这套 HID 预设接口，也不能从框架链接关系推定 Medical Calibrator 通过此接口写表。当前真实 M4 设备树显示另一条 DP855/SPI 拓扑。不打开设备客户端、不运行 setter。下一步只读找已注册的显示预设服务类别，以及普通预设的可见结构；若仅匹配外接显示器，这条线就留作对照，不在内屏试写。
+
+## 07:37 更新：保留简单 RGB 互换作筛查，四状态拆开两侧的画面响应
+- [四状态 SDR 图案](https://github.com/nateafish/apple-display-uniformity-research/blob/548e97b357ddb0bb6d962060967d41378545747f/experiments/optical-rgb-factorial-sdr.html)在灰阶 176，只扰动一个通道 ±8。用两块远处等面积色块抵消两个目标块的变化；四态 ++、+−、−−、−+ 再按倒序重复，逐通道验证每帧码值直方图一致。用 URL 参数 `x`、`y` 将目标中心移到实际残差的位置，`balance=alternate` 可改远处平衡块位置；首次只试绿色。保持光学几何、曝光、显示预设和亮度不动，不需调整已满意的灰度遮罩。未上屏。
+- 对每侧每个 RAW 通道，在相同注册区域取稳健值。四态读数记为 Y(a,b)，以 ±1 编码，对应左侧、右侧和交互的归一化对比用 sum(aY)/32、sum(bY)/32、sum(abY)/32。交互是该幅度下的对比，不是连续混合偏导。两态互换只能估左因子减右因子。合成读数 210.8 / 205.2 / 190.8 / 193.2 的已跑检验：原互换 0.75，四态恢复 1.00、0.25、0.10。
+- 远处平衡块也随因子变化，故不能把非零右因子直接解释成单独由右块造成，或据此在局部调光、光学散射、装配等机制间下结论。先比较前向/倒向相同状态差；若对侧或交互超出重复噪声，再改远处色块位置复验。只有伴随该条件的效应小、留出混色复拍通过，才进入简化 RGB 拟合。这是光学验证修正，不改变原生空间写入的研究主线。
