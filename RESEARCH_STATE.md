@@ -303,3 +303,7 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 - 10:10 那份已签名 J604 dven 位于更新卷的 `SFR/softwareupdate.[stage]/target/boot/Firmware/displaycalibration`，同属 `target/boot` 的 BuildManifest 报 26D5036g（当前本机运行 26C60）。独立子目录里只有一份 dven 的 IMG4，同目录无 DCP 或 TCON 图像。这证明系统更新目标启动包有独立的显示校准资源；不证明 Recovery、iBoot、DCP 或 DP855 中谁读取，更不证明现用屏幕加载了这个版本。不再把暂存期和当前运行期混在一起。
 - 本机 26C60 的 `DisplaysExt.EditPresetViewModel` 有 `_enableLocalDimming` 成员，与 [Apple 参考模式界面文档](https://support.apple.com/en-us/guide/mac-help/mchl50ecf3c4/mac)的开关相符。SkyLight 导出有 `SLSDisplaySetPresetData` / `SLSDisplaySetCustomPresetData`，但目前只有符号证据，尚未从这个成员追到 setter 或确定目标 M4 的界面条件。开关不是分区系数。没有启动设置界面、调用接口或修改用户配置。
 - 查 `install.log` 和既有 unified log 的四小时范围，只数 kernel、WindowServer、softwareupdated 等指定进程中关于 dven/补偿表/BLM 的精确键命中，未见记录（不包括历史冷启动或固件私有日志）。因此暂不重复扫日志。下一步优先寻找目标包在正常启动时的明确读者；或者取得另一个真实板型的 dven（先比相同面板技术，不拿大块固件无谓下载）。
+
+## 11:10 更新：早于 Mini‑LED 的 iPad 已有同名查表机制
+- [公开 A12X/T8027 启动记录，约 465–483 行](https://gist.github.com/networkextension/44d8b9d12b66a18f3f1475a822f12c3d)中，旧 `UPPipe_H11P` 显示管线运行 `IOMFB setup_table`，找不到 **无后缀** `display-backlight-compensation` 时同样回退。与此前 OLED 设备树仅有键名不同，这是旧硬件上可观察到的查找行为。[Apple 原厂对照](https://support.apple.com/en-la/102255)区分旧款 iPad Pro 的侧入光与后来 Liquid Retina XDR 的二维直下式分区。
+- 结论限于：`setup_table` 和通用表名不足以把 M1 的 **v1** 定为 Mini-LED 分区表。不同后缀可能对应该代独立格式，既不能排除其存在位置索引，也无证据它等同旧款或 M4 的 dven。继续追 v1 需要一条只在 Mini‑LED 出现且带分区语义的证据，例如真实结构读取或可验证的消费调用；不再按同名搜索大量回退日志。
