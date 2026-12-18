@@ -458,3 +458,9 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 - 本机 26C60 的 QuartzCore 导出 `CAGainMapLayer` / `CAGainMapExclusionLayer`、区域交叠和收集增益图的渲染更新函数，以及 `GainBorder` / `GainFill` / `GainBorderRenderFill` 模式。它还实际导入 IOMobileFramebuffer 的 `IOMobileFramebufferSwapSetGainMap`；后者另导出 `IOMFBGainMapCapSetBuffer`。SkyLight 则有按显示器查询 *non-compositing gain-map mode* 和按窗口标记支持的导出。这是一条从合成器往显示提交追的真实线索，和原厂静态校准路径不一样。
 - 只读 Objective-C 元数据确认两种图层都是真实 `CALayer` 子类。GainMap 层有 `renderMode`、`intersectsContents`、`maskableByExclusionLayers` 等，排除层有 `exclusionMode` 与采样阈值。没有公开的 RGB 系数属性，也未确认是通过父类内容、系统内部缓冲还是其他方式填数据。
 - 未证实类、提交函数和 ABG 固件在这台机器上构成一条实际调用链；还不能区分该路径的窗口边缘控制、HDR/内容增益和真正可用于全屏校准的能力。下一步优先查苹果正常客户端如何生成这些 layer 的有效负载及支持范围，只做静态核对。没有创建私有图层、调用显示交换接口或修改机器。
+
+### 2026-12-18 16:30 CST · 有实物用途：iOS 灵动岛的系统遮罩用 GainMap 图层
+
+- 一份 [iOS 16 的第一手调试记录](https://pookjw.github.io/Develop/Aperture_with_Clear_Color/article.html) 展示 SpringBoard 的灵动岛窗层中，遮罩视图的 backing layer 是 `CAGainMapLayer`，实测系统把模式设为 `gainFill`。其意义是同名 host 图层有一个真实的显示边缘/填充用途，不能把它仅解释为 HDR 照片的 gain map。该记录不是 Apple 文档、不是 macOS 正在使用同样路径，也不是普通 app 的授权凭据。不会复现其中的系统干预。
+- 本机 26C60 按导入表检查 AppKit、SwiftUI、SwiftUICore、CoreUI、WebKit、VisionKit、CoreMedia、WindowManagement 和七个常见系统界面进程；未发现直接导入此类或窗口增益图标记的匹配项。这不能排除动态类查找、间接路径或未检查组件。UIKitCore / CoreDisplay 对应路径未获得有效导入表，不计入阴性。
+- 本机 Objective-C 元数据还确认增益图层和排除层分别实现自己的内部渲染层转换（`_copyRenderLayer:layerFlags:commitFlags:`），专有方法都是模式、相交、排除等设置，未见明确的 RGB 数组 setter。因此最值得追的是转换时是否消费父类 layer 内容，以及普通会话能否进入自己的非合成增益图模式；不建议直接试显示提交函数。全程只读。
