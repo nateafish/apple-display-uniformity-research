@@ -506,3 +506,9 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 [AppKit 对 behindWindow 的说明](https://developer.apple.com/documentation/appkit/nsvisualeffectview/blendingmode-swift.enum/behindwindow)明确重叠视图时层级较低者胜出。它描述的是同一视图层级中的系统材质，不直接说明 private CA 子层或独立窗口的行为。现有跨窗口实验左右不重叠，适合作为第一关；离屏试验中三张单通道遮罩能相乘，不能据此推定三个跨窗口取景视图也能合成。
 
 原因不只是实现细节：若只剩「一张位置相关透明度遮罩 × 一个固定 RGB 矩阵」，即便采用线性光对角衰减，三个通道在每点的衰减向量也只能缩放同一方向。比如左边只降红 5%、右边只降蓝 5%，一张遮罩配一个固定矩阵无法同时复现。若基础跨窗结果通过，第二关用两个有限区域分别降不同通道，再用重叠区对照能否合成；不能合成时先评估不重叠分区与单矩阵变体的误差，不把普通半透明盖层当 RGB 实现。[双窗手册](experiments/CODEX_OWN_WINDOW_HANDOFF.md)。没有打开任何窗口。
+
+### 12 月 19 日 00:00（北京时间）｜原厂网格上游推进到 iBoot
+
+- 两份本机 J604 静态设备树模板都没有 DUCl 属性；当前 macOS 的两个 IORegistry 平面也不公开它。两份同机 iBoot 固件均含 DUCl、独立背光补偿和背光校准描述符。静态代码显示 iBoot 先选描述符组，继而按类型码查尺寸和取数，再把属性名与数据交给使用 DCP 服务标签的下游例程。没有观察到本机逐屏记录，也未确定物理存储、验签或运行时写接口。[逐步证据](https://github.com/nateafish/apple-display-uniformity-research/blob/5965d5bcfd118ad36c169015841638b6dfaa246e/INTERFACES.md)
+- 苹果目前的[维修说明](https://support.apple.com/en-ie/123128)明确列出 2024 MacBook Pro 显示模组可用 Repair Assistant 完成校准；另列的显示配置文件转移流程仅明确适用于 PROLED XDR。不能以此证明 M4 会导入 DUCl 网格，或维修助手接受用户自制的二维参数。
+- 本轮 Mac 离线。恢复后优先找 iBoot 正常数据提供者的初始化注册，检查 DUCl 与两类背光记录的来源是否相同；并继续独立的 BCAL 路线，区分运行时配置、维修时安装和固件只读加载。不做写入或验签绕过。
