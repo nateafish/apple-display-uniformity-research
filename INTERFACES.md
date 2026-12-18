@@ -264,3 +264,8 @@ Mac 恢复连接后，从两份 T8132 DCP 镜像解压检查。两者各有独�
 
 - 本机 QuartzCore 确有 `BitmapSampleBlend` 与 `BitmapSampleExclude` 模式，但属于 `CAGainMapExclusionLayer`。其子类编码仅携带排除模式、位图采样 alpha 阈值和位图种子（`0x18E247A84–0x18E247B0C`）；它通过单独的 `add_gain_map_exclusion_layer` 进入同帧的排除列表（`0x18E0BF678/0x18E0BF704`），与主要的 gain 图层列表不同。
 - 这条通路值得用来理解区域保护与排除，但目前没有证据说它可传递三张相互独立的 RGB 系数图。没有用只有一个 alpha 阈值的事实来否定其他未查明的内容路径；也没有运行样例。下一项若继续查系统增益，优先确认生成器是从边界覆盖构造增益，还是存在直接的彩色数值采样。完成后再决定是否投入跨窗口验证。
+
+### 12 月 19 日 07:30（北京时间）｜WindowServer 生成器确实把三项浮点值交给硬件增益编码器
+
+- 用独立普通进程映射系统库，只读解析自身进程中的已绑定调用桩，未调用显示函数。核对本机 QuartzCore 中四个此前无名的调用目的地分别对应 `IOMFBGainEncoderCreate`、`IOMFBGainEncoderEmitRun`、`IOMFBGainEncoderStartRow` 和 `IOMobileFramebufferSwapSetGainMap`。把它们与 WindowServer 下 `GainMapGenerator::run` 的反汇编对照，确认生成器逐行编码，并在 `0x18E2A46A8–0x18E2A46B8` 将三个浮点量成组提交为一个游程，不是只靠相邻函数名猜测。
+- 这把「显示端具备三通道编码器」和「WindowServer 的正常物理显示更新确实使用它」接通。仍不能说明任意普通窗口内容可以决定这三个数，也没有屏幕或截图的实测，因此不直接把它当成可交付的 RGB 校准。下一项沿该三元组向前追生成算法：区分由几何覆盖分别计算的三通道权重，与从用户提供的图像读取的三通道增益。未访问其他进程内存、未提交图、未改变设置。
