@@ -235,3 +235,7 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 ## 07:50 更新：找到 HID 筛选的阳性对照，但它只验证外接亮度
 - [Linux HID backlight v3 补丁原邮件](https://lists.openwall.net/linux-kernel/2023/08/20/131)记录开发者实际测过的 Apple Studio Display USB 描述符。显示器以 Monitor Page 0x80 / Monitor Control 0x01 的应用集合，嵌套 VESA VCP 的亮度特征。它是此前 M4 本机筛选能覆盖的真实外接路径，而不是推测设备名。这里依据补丁中的设备测试，不声称补丁已经合并或适用所有苹果显示器。
 - 这给的阳性对照限于 USB Monitor **亮度**，不是 `HIDDisplaySetPreset` 应用服务，更不能为其私有 usage 作阴性对照。M4 内屏的 DP855 是 SPI 侧可见，现有证据下暂停按 USB/HID 标准路径追它。若以后看到苹果公开说明或常规代码将具体内屏服务和预设数据字典连接起来，再恢复。下一优先级仍是原厂 DP855/2D/PCC 消费者。
+
+## 08:00 更新：协议名为 setProperty 的一组入口其实是固件向主机通知
+- [m1n1 `ipc.py`](https://github.com/AsahiLinux/m1n1/blob/1c6e5d8914628250709350418546f6bdc426f8cd/proxyclient/m1n1/fw/dcp/ipc.py#L943-L952)中 `setProperty_dict/int/bool/str` 是 Callback，[对应 AP manager](https://github.com/AsahiLinux/m1n1/blob/1c6e5d8914628250709350418546f6bdc426f8cd/proxyclient/m1n1/fw/dcp/manager.py#L97-L106)仅写内部属性字典并记录。分块的 `setDCPAVPropStart/Chunk/End` [对应处理](https://github.com/AsahiLinux/m1n1/blob/1c6e5d8914628250709350418546f6bdc426f8cd/proxyclient/m1n1/fw/dcp/manager.py#L191-L211)也在主机侧组装属性。这至少排除了把这些“set”当作从应用向面板传递空间校准的候选。不是说所有 registry 属性都只读，也没有验证 M4 的 PCC2D 标志通过这些回调发布。
+- 内屏 HID 预设缺少实际服务匹配；外接真实 USB 校验只覆盖亮度。当前最有价值的原生证据仍是带实际 DP855/PCC 消费方的参数传递语义，不能用属性名、通用写接口或已知全局控制代替。
