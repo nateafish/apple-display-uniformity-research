@@ -48,6 +48,13 @@ static id matrix(float r,float g,float b) {
         NSRectFill(NSMakeRect(0,round(i*r.size.height/6),r.size.width,
                              round((i+1)*r.size.height/6)-round(i*r.size.height/6)));
     }
+    // Sharp asymmetric witness. Measure uniform regions away from this strip.
+    for (int i=0;i<24;i++) {
+        [(i%2 ? NSColor.whiteColor : NSColor.blackColor) setFill];
+        NSRectFill(NSMakeRect(NSMidX(r)-48+i*4,NSHeight(r)-10,4,8));
+    }
+    [NSColor.whiteColor setFill];
+    NSRectFill(NSMakeRect(16,NSHeight(r)-24,6,5));
 }
 @end
 static NSVisualEffectView *effect(NSRect r) {
@@ -56,6 +63,7 @@ static NSVisualEffectView *effect(NSRect r) {
     v.material=NSVisualEffectMaterialUnderWindowBackground;
     v.state=NSVisualEffectStateActive;
     v.wantsLayer=YES;
+    v.layer.masksToBounds=YES;
     return v;
 }
 // Verify only detached objects. Does not create an NSApplication or commit to a window.
@@ -115,7 +123,7 @@ int main(int argc,const char **argv) {
         source.movable=NO;probe.movable=NO;
         source.title=@"RGB probe source";
         source.contentView=[[PatchView alloc] initWithFrame:c];
-        probe.title=@"RGB probe: 0 bypass · 1 material · 2 identity · 3 RGB · Q quit";
+        probe.title=@"RGB probe: 0 bypass · 1 material · 2 identity · 3 RGB · 4 left only · Q quit";
         probe.opaque=NO;probe.backgroundColor=NSColor.clearColor;probe.hasShadow=NO;
         NSView *root=[[NSView alloc] initWithFrame:c];probe.contentView=root;
         NSVisualEffectView *left=effect(NSMakeRect(0,0,280,336));
@@ -127,16 +135,17 @@ int main(int argc,const char **argv) {
         id monitor=[NSEvent addLocalMonitorForEventsMatchingMask:NSEventMaskKeyDown handler:^NSEvent *(NSEvent *e){
             NSString *k=e.charactersIgnoringModifiers.lowercaseString;
             if ([k isEqualToString:@"q"] || e.keyCode==53) {[app terminate:nil];return nil;}
-            if (![@[@"0",@"1",@"2",@"3"] containsObject:k]) return e;
+            if (![@[@"0",@"1",@"2",@"3",@"4"] containsObject:k]) return e;
             NSUInteger g=++generation; int mode=k.intValue;
             if (mode==0){left.hidden=right.hidden=YES;return nil;}
-            left.hidden=right.hidden=NO;
+            left.hidden=NO; right.hidden=(mode==4);
             dispatch_after(dispatch_time(DISPATCH_TIME_NOW,300*NSEC_PER_MSEC),dispatch_get_main_queue(),^{
                 if(g!=generation) return;
-                CALayer *l=backdrop(left.layer), *rr=backdrop(right.layer);
-                if(!l || !rr){fprintf(stderr,"No system backdrop on one or both halves; stop.\n");return;}
+                CALayer *l=backdrop(left.layer), *rr=mode==4?nil:backdrop(right.layer);
+                if(!l || (mode!=4 && !rr)){fprintf(stderr,"No system backdrop on a required half; stop.\n");return;}
+                NSArray<CALayer *> *targets=rr?@[l,rr]:@[l];
                 if(mode==1) {
-                    for (CALayer *layer in @[l,rr]) {
+                    for (CALayer *layer in targets) {
                         NSArray *saved=[original objectForKey:layer];
                         if (saved) layer.filters=saved.count?saved:nil;
                     }
@@ -146,10 +155,12 @@ int main(int argc,const char **argv) {
                     id lfilter=mode==2?matrix(1,1,1):matrix(.9,1,.8);
                     id rfilter=mode==2?matrix(1,1,1):matrix(.8,1,.9);
                     if(!lfilter||!rfilter){fprintf(stderr,"Matrix filter unavailable; stop.\n");return;}
-                    for (CALayer *layer in @[l,rr]) {
+                    for (CALayer *layer in targets) {
                         if (![original objectForKey:layer]) [original setObject:layer.filters ?: @[] forKey:layer];
                     }
-                    l.filters=@[lfilter]; rr.filters=@[rfilter];
+                    for (CALayer *layer in targets) layer.masksToBounds=YES;
+                    l.filters=@[lfilter];
+                    if (rr) rr.filters=@[rfilter];
                     printf("Submitted mode %d to own backdrop layers; result is not measured.\n",mode);
                 } @catch(NSException *error) {
                     fprintf(stderr,"QuartzCore refused matrix: %s\n",error.name.UTF8String);
@@ -158,6 +169,7 @@ int main(int argc,const char **argv) {
             return nil;
         }];
         [NSNotificationCenter.defaultCenter addObserverForName:NSWindowWillCloseNotification object:probe queue:nil usingBlock:^(__unused NSNotification *n){[app terminate:nil];}];
+        [NSTimer scheduledTimerWithTimeInterval:180 repeats:NO block:^(__unused NSTimer *t){[app terminate:nil];}];
         [app run];
         if (monitor) [NSEvent removeMonitor:monitor];
     }
