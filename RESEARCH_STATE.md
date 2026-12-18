@@ -464,3 +464,9 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 - 一份 [iOS 16 的第一手调试记录](https://pookjw.github.io/Develop/Aperture_with_Clear_Color/article.html) 展示 SpringBoard 的灵动岛窗层中，遮罩视图的 backing layer 是 `CAGainMapLayer`，实测系统把模式设为 `gainFill`。其意义是同名 host 图层有一个真实的显示边缘/填充用途，不能把它仅解释为 HDR 照片的 gain map。该记录不是 Apple 文档、不是 macOS 正在使用同样路径，也不是普通 app 的授权凭据。不会复现其中的系统干预。
 - 本机 26C60 按导入表检查 AppKit、SwiftUI、SwiftUICore、CoreUI、WebKit、VisionKit、CoreMedia、WindowManagement 和七个常见系统界面进程；未发现直接导入此类或窗口增益图标记的匹配项。这不能排除动态类查找、间接路径或未检查组件。UIKitCore / CoreDisplay 对应路径未获得有效导入表，不计入阴性。
 - 本机 Objective-C 元数据还确认增益图层和排除层分别实现自己的内部渲染层转换（`_copyRenderLayer:layerFlags:commitFlags:`），专有方法都是模式、相交、排除等设置，未见明确的 RGB 数组 setter。因此最值得追的是转换时是否消费父类 layer 内容，以及普通会话能否进入自己的非合成增益图模式；不建议直接试显示提交函数。全程只读。
+
+### 2026-12-18 16:40 CST · GainMapLayer 并不是把普通内容自动变成 RGB 增益图
+
+- 在 26C60 仅用 [自有离屏 64×32 Metal 纹理](experiments/carenderer-gainmap-layer.m) 对照。给普通层或 GainMap 层设置相同带少量红色的透明背景、或把同样的预乘 RGBA 图像赋给普通 `contents`。比较基线、普通 CALayer 和私有图层的 `none`、`gainFill`、`gainBorder`，以及背景色的 `gainBorderRenderFill`。没有创建窗口或显示连接，也没有调用增益交换接口。
+- 实测中，前三种 GainMap 模式在所测灰与高光中心的结果与各自普通 CALayer 对照相同：带红色的覆盖仍是普通 alpha 叠色，例如 0.1801 的灰变成约 [.1851, .1350, .1350]，不是逐通道乘法。背景色的 `gainBorderRenderFill` 则把左侧测量区变为黑，不是目标衰减。右侧参照不受影响。
+- 因此不能把自定义 RGB 位图挂到普通 `contents` 就当方案。这个离屏目标可能只走了无显示提交时的回退，不能据此否定真正的非合成路径；若继续，就查显示端是否支持以及增益图有效负载类型，而不是重复换模式名。实用候选仍是已验证数学行为的背景颜色矩阵，尚待独立窗口实验。
