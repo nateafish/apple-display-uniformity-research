@@ -41,3 +41,5 @@
 - [Full Calibration](https://support.apple.com/en-gb/guide/mac-help/mchl628f5edf/27/mac/27) 明列 2021 年及以后 14/16 英寸 MacBook Pro，因此 M4 并非没有官方用户重校准工作流。它要求支持的色度计/光谱辐射计，不提供导入二维系数的入口。指南未披露其结果落在哪个组件、是否签名或是否触及原厂 BCAL/DUCl。
 - [Fine-Tune](https://support.apple.com/en-euro/guide/mac-help/mchlee9c1884/27/mac/27) 的用户输入是每预设一组实测与目标 CIE xyY，其中 x/y 是色度坐标，不是屏幕位置。[验收方法](https://support.apple.com/en-ca/105101) 也只要求把仪器对准显示器中央，不能据此声称完成了全屏均匀度测量。这个验收说明不是 Full Calibration 的内部执行规格。
 - 最优先区分 Pro Display Calibrator 里的两条数据线：随测试画面切换的预置亮度图，和校准结束后的结果交付链。先追后者的数据类型与消费方；只有证据表明它包含二维坐标或分区系数，才值得继续查它与原厂网格的关系。未启动校准、未改变设置。
+
+**26C60 本机只读补充：** 系统 Pro Display Calibrator 主程序的实际导入有 `Banyan.packBacklightPWMGains(curTaps:pwmTaps:pwmGains:timestamp:)`，参数是三组无符号整数，没有显式屏幕行列或 x/y；同一程序的 BLU 数据整理方法名为 `sanitizeAndSaveBLUCalDataToArray:`，并有“背光增益编码”和“提交用户校准”诊断文本。主程序与随附 XPC 都含 `ProDisplay_CommitUserCalibration` 和独立的 Studio Display 变体。后者目前是字符串证据，尚未证明与前述打包函数相连，也未证明 M4 的 Mini-LED 分支可达。不能据 `PWMGains` 猜成每分区增益；要看计算输出的数组长度由电流/PWM 档位还是由屏幕分区数决定，再确认提交的是哪一模型分支。未启动程序或服务。
