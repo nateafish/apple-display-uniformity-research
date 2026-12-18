@@ -2,6 +2,8 @@
 
 目标：在不改写出厂校准的前提下，查明 M4 MacBook Pro 的内屏空间补偿是否存在可调用路径。区分实机观察、已读源码、其他产品类比与未验证假设。
 
+先看 [接口索引](INTERFACES.md) 和 [当前研究日志](RESEARCH_STATE.md)：截至 12 月 18 日上午，已确认本机内屏实际绑定 DP855 SPI，但没有确认可写空间 RGB 或随位置变化的灰阶 LUT。
+
 ## 首个实机线索：`uniformity2D`
 
 在 Mac16,1、macOS 27.3（26C60）运行只读 IORegistry 查询，三个 `IOMobileFramebufferShim` 中，一个报告 `uniformity2D = true`、`calibrationType = 1`、`IOMFBBrightnessCompensationEnable = true`；另两个分别为 false、0、false。前者也呈现 `ColorElements`，其条目含 Colorimetry、EOTF、DynamicRange、PixelEncoding 等字段。暂不把这组色彩格式信息认作空间补偿数据。
