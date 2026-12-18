@@ -115,3 +115,7 @@
 #### iBoot 校准交接例程引用 DCP 服务（23:50，北京）
 
 沿上一轮校准记录处理分支跟到下游子例程。确认它调用的参数构造器直接将 `dcpexpert-service` 和 `Display Exclave Regs` 交给下一调用；两段字串由反汇编的立即地址解析并回查解压固件原字节，不是靠邻近字符串推定。早一段取记录的逻辑则遍历已注册的对象并间接调用取数回调，因此不能从该调用点认定固定由 EEPROM 读取。这支持正常引导时的 DCP 服务交接假设，但还不能声称已识别接收对象格式、确认传入网格实际存在，或证明数据只能走 Exclave。没有写接口、验签结论或设备更改。
+
+#### SysCfg 同名记录对照（12 月 19 日 00:10，北京）
+
+公开的 [iPhone 12 d53gap 15.5 / 19F77 设备树转储](https://gist.github.com/pwn0rz/74376e3984688b651fcb5183ed2d40c8) 在 product 节点明确把 `display-backlight-compensation` 表为 `syscfg/DBCl`；同一节点的 `primary-calibration-matrix` 与 `display-temp-compensation` 分别指向 `syscfg/DPCl` 和 `syscfg/DTCl`。三组配对均与 J604 iBoot 描述符同名同类型。这里引用的是公开的实物转储（不是 Apple 官方规格），且 iPhone 12 不是 M4 Mini-LED。它证明在另一平台上 DBCl 是 SysCfg 记录引用，而不是 DCP BCAL 格式的同义词；不能据此判断 J604 当前记录一定从同一后端提供。同份转储没有找到 `syscfg/LBCl` 或 `syscfg/DUCl`，不能用它替这两项作证。Mac 本轮离线，未查实机存储。
