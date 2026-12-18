@@ -239,3 +239,8 @@ Mac 恢复连接后，从两份 T8132 DCP 镜像解压检查。两者各有独�
 
 - 本机 `IOMobileFramebuffer` 的 `IOMFBGainEncoderFinishEncoding` 将三段编码数据合并到临时缓冲区，并交给显示连接；成功时把返回的 32 位图 ID 写入引用计数对象首字段（`0x1B61BD3A0–0x1B61BD410`）。`IOMobileFramebufferSwapSetGainMap` 读出同一首字段及图类型，写入待提交的帧事务，并持有该对象的引用；替换时释放旧引用（`0x1B61BD4D4–0x1B61BD520`）。由此可把三个线索接上：RGB 编码、显示端可创建的图资源与随帧应用该资源。该 setter 本身只配置待提交事务，不会直接修改面板。
 - `QuartzCore` 对编码完成、释放和帧事务设置有直接导入；此次检查的 `SkyLight` 和 `CoreDisplay` 没有这些同名直连导入。不能由静态依赖认定宿主以哪个线程或客户端身份实际调用，也不能由此认定普通应用可创建内屏资源。下一步验证 QuartzCore 中正常调用所在的渲染上下文及其与非合成能力的关系；不在活跃桌面提交自制图，等待独立普通双窗实验明确授权。
+
+### 12 月 19 日 06:20（北京时间）｜定位 RGB 增益图的 WindowServer 渲染上下文
+
+- 在本机 QuartzCore 的实际反汇编中，`CA::WindowServer::IOMFBDisplay::finish_update` 会在写显示 headroom、HDR 元数据后，以同一份 `Render::Update` 调用 `IOMFBDisplay::swap_gain_map`（缓存地址 `0x18E299BA4`）。后者实际调用两种 `GainMapGenerator::run` 实例，处理的还有显示内容交叠与排除矩形。前半段 `CAGainMapLayer::_copyRenderLayer` 则构造 `CA::Render::GainMapLayer`。因此逐帧增益确实属于物理显示更新线程路径，而不只是一份色彩描述或一个只对应用离屏图有效的函数。
+- 尚未证明普通窗口提交的 gain-map 图层会进入这个物理显示的生成分支；应用创建渲染层和 WindowServer 完成显示帧是两个不同证据点。下一步看 Render::Update 的图层收集器会排除哪些窗口、层或覆盖区域。HDR 元数据调用相邻不能当作 HDR 处理正确的视觉证明。在本轮没有打开窗口、设置增益或读取用户画面。
