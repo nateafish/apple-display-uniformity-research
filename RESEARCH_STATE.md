@@ -264,3 +264,8 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 ## 09:10 更新：Asahi Night Light 补丁没有增加真正的 LUT
 - [M2 第三方补丁完整 diff](https://github.com/BuenGenio/asahi-m2-nightlight/blob/master/nightlight.patch)把 DRM 的 gamma 槽声明为 256 点，但在 `iomfb_flush` 只取最后一点的三个分量，分别乘现有 CTM 的三行，仍调用原本的 `iomfb_set_matrix`。因此这是已有硬件路径上全屏 RGB 增益的使用示例；同终点、不同中间点的两条曲线必定产生相同矩阵。没有灰阶自由度，更没有 x/y。
 - 仓库作者报告只在 M2 MacBook Air 验证。没有安装、启动或改动这台 M4；不能把补丁注释中“固件无 gamma IPC”泛化为所有版本，因为已归档的 m1n1 较新 ABI 有相应方法描述，是否在目标固件生效仍与此补丁无关。以此排除“256 点新驱动直接可迁移做空间校准”这条路，不继续追其安装脚本。
+
+## 09:20 更新：Banyan 打包器的查表轴不是屏幕位置
+- 在 M4 的 macOS 27.3 / 26C60 本机通过 `dyld_info -exports` 和 `swift-demangle` 只读核对 `ProDisplayLibrary`。`Banyan.packCalibrationTopLevel` 的显式子数据块是 info、像素路径 CCM、CT 路径 CCM、PRC 和背光 PWM gains。
+- `CalibrationCCMEntry.init(temperature:ccm:)` 接收温度与 `CCM`（公开符号的 `matrix` 类型是 `simd_double3x3`）；`PRCEntry.init(temperature:frameDuration:prc:)` 接收温度、帧时长，PRC 本身接收 RGB 各一条数列。两个可见记录类型没有 x/y 参数。两个 `PipelinePath` 枚举值是 `pixelPipe` 与 `ctPipe`，不能当屏幕分区。`packBacklightPWMGains` 的参数名为 `curTaps`、`pwmTaps`、`pwmGains`，没有公开位置类型；尚未确认打包体内部格式或这些数组如何索引。
+- 这比仅看到 `packPRC` 或闪写工具符号更强：当前确认的 CCM 与 PRC 数据结构不提供空间坐标，不能把这些函数当作给 J604 上传 RGB 图的捷径。没调用任何这些函数，也没打开本机驱动或用户客户端。旁查 `DisplayTransportServices` 可见导出主要是 DisplayPort、AUX/I²C 和 IOKit 包装，`EXDisplayPipe` 导出未见补偿 setter；仅限枚举结果，不作其实现的排除证明。
