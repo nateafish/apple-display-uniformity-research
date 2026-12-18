@@ -199,3 +199,8 @@ Mac 恢复连接后，从两份 T8132 DCP 镜像解压检查。两者各有独�
 - 本机系统 launchd 清单 `com.apple.iomfb_fdr_loader` 将 `IOMFBLaunchFDRUserCal=true` 匹配为 `com.apple.fdrusercal.load` 事件，并配置 `/usr/bin/IOMFB_FDR_Loader`。也单列 `IOMFBLaunchFDR` 的普通加载事件。至此触发属性到用户态程序是由实际清单确认，不是程序名猜测。
 - 该程序的签名权限包含 FDR 访问及 `com.apple.private.iomfb.set-block`。在本机 arm64e 实现的正常 FDR 路径中，`AMFDRSealingMapCopyLocalData` 调用（`0x100003f58`）后，`AMFDRGetTrustError`（`0x100003f7c`）用返回空错误的分支进入取 CFData 的指针与长度并交给下一级（`0x10000431c–0x100004340`）。这是实际信任检查，不是把指针认证或面板身份匹配误认为验签。
 - 同一程序有真实 `IOMobileFramebufferSetBlock` 调用，以及 ADCL/BCAL 解析诊断。但尚未把「这次取出的某类记录」逐项追到「与 DCP `dcp_resource_set` 对应的那次提交」。权限存在与正常 FDR 读取的信任检查是已确认的两处边界；不等于所有校准记录都走同一段检查，也不等于已证明 DUCl 自身验签。未运行加载器、未发配置、未读逐屏资料。下一步核对受信任数据的分派以及 DCP 接收端对应的块。
+
+### 12 月 19 日 04:30（北京时间）｜确认原厂用户态解析器会提交 BCAL 块
+
+- 本机 Apple `IOMFB_FDR_Loader` arm64e 不是仅含 BCAL 日志：初始化实际把 `0x10000853c` 注册到解析器的写回调组（`0x100001a34–0x100001a5c`），而该回调实际调用 `IOMobileFramebufferSetBlock`（`0x100008588`）。BCAL 分支把解析结果交给这组回调并按返回值记录成功/失败（`0x10000d498–0x10000d4e4`）；其内部块类型和结构大小与此前 DCP 同类解析逻辑吻合。这是已确认的苹果特权程序写入分区偏移的代码路径，不是布尔开关。
+- 仍需区分两个加载阶段：用户态解析器主动提交解析后的 BCAL 块，和固件通过 `dcp_resource_set` 收到整份 ADCL 缓冲区；目前没有证明前者经过后者。另需确认 J604 实际加载的原厂记录含有 BCAL 才能说这块屏开机安装了分区表。未观察调用、未提交块、未读取逐屏 FDR 记录。
