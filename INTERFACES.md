@@ -14,3 +14,8 @@
 | CALayer / WindowServer | 公共同窗滤镜可做 RGB 乘法对照；私有 backdrop 两窗程序已编译、仅验证分区矩阵设置，尚未测试渲染 | 不是原生校准；仅本人在场才显示实验窗，不接触系统设置或持久项 | [Codex 本机试验](experiments/CODEX_OWN_WINDOW_HANDOFF.md)；通过后再分别检验跨进程、HDR、局部调光、截图和开销 |
 
 原始技术证据和按时记录保存在 [RESEARCH_STATE](RESEARCH_STATE.md)。相机实测的旧遮罩结果不是 RGB 空间校准；后续可用[四状态测试页](experiments/optical-rgb-factorial-sdr.html)先检验左右是否受彼此图像内容影响。
+
+### 分区系数的两种去向（外部原始设计对照，非 Apple 实装证据）
+- [Microsoft US10726801B2](https://patents.google.com/patent/US10726801B2/en#description)（图 6–8）明确把按区修正的背光表和调节 LCD 透光的补偿表分开。其例子先按区压低背光，再看哪些残余需调像素；假定光区之间串光较小，不能照抄此假定到 M4。
+- [US20120274669A1](https://patents.google.com/patent/US20120274669A1/en#description)（Source Calibration Tables 850）提供反例：表有真实 LED 索引，但系数是光场模型的一部分，最终只影响 LCD 像素补偿，不保证改变 LED 驱动。即使将来从 J604 找到空间索引，仍须追到系数究竟送往 LED 控制、像素修正，还是仅供估计光场。不能以索引形状单独判定。
+- 对 Liquid Retina XDR 的当前优先判断：现有 DCP 查表、同板型更新档和 DP855 节点都未闭合这一去向证据链。保留两种可能，不尝试写入。
