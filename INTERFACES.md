@@ -188,3 +188,8 @@ Mac 恢复连接后，从两份 T8132 DCP 镜像解压检查。两者各有独�
 
 - [Asahi m1n1 的 DCP IPC 定义，UnifiedPipeline2](https://github.com/AsahiLinux/m1n1/blob/main/proxyclient/m1n1/fw/dcp/ipc.py#L627-L659) 在 V13.5 及之后的分支，将 D103 记作无输入参数、无返回值的 `trigger_user_cal_loader` 回调；V13.5 之前该编号对应另一个属性回调。按源码类型，它是固件对宿主发信号的旧版参照，不是一条携带或上传校准数组的调用。此定义未把它与 `dcp_resource_set`、ADCL 或 BCAL 绑定，亦不外推该编号到 M4。
 - 判别下一步：若能在本机系统组件找到相应回调接收方，应沿它再找读取数据和提交资源的后续调用，而不以回调名称作为普通应用权限证据。执行环境服务报错，本轮没有接入 Mac 或做本机验证。
+
+### 12 月 19 日 04:10（北京时间）｜M4 主机内核确有 FDR 用户态校准触发路径
+
+- 两个本机 J604 `kernelcache.release.mac16g` 缓存的 Mach-O fileset 均在 `com.apple.driver.AppleMobileDispH16G-DCP` 中含 `UnifiedPipeline2::trigger_user_cal_loader()`。它不只是一个符号：两版函数有同结构的条件分支；其中一支把 `IOMFBLaunchFDRUserCal` 和值 1 交给对象的属性设置调用，然后转另一对象方法。另一支直接返回。新版、旧版缓存内的函数均已逐段核对，不能因此认定当前会话实际触发过。
+- 这证实旧版 Asahi 所记的宿主触发动作在这两份 M4 主机内核镜像中有对应实现，且给出了用户态接收方的可检索键。它本身不接收或发送 ADCL 数组，不能与 `dcp_resource_set` 直接画等号。下一步找该键的正常用户态观察者、FDR 数据获取以及后续资源提交三段，不改属性、不重载。仅在内存中读系统资产，没有保存/上传 kernelcache 或逐屏记录。
