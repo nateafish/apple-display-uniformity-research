@@ -45,3 +45,7 @@
 **26C60 本机只读补充：** 系统 Pro Display Calibrator 主程序的实际导入有 `Banyan.packBacklightPWMGains(curTaps:pwmTaps:pwmGains:timestamp:)`，参数是三组无符号整数，没有显式屏幕行列或 x/y；同一程序的 BLU 数据整理方法名为 `sanitizeAndSaveBLUCalDataToArray:`，并有“背光增益编码”和“提交用户校准”诊断文本。主程序与随附 XPC 都含 `ProDisplay_CommitUserCalibration` 和独立的 Studio Display 变体。后者目前是字符串证据，尚未证明与前述打包函数相连，也未证明 M4 的 Mini-LED 分支可达。不能据 `PWMGains` 猜成每分区增益；要看计算输出的数组长度由电流/PWM 档位还是由屏幕分区数决定，再确认提交的是哪一模型分支。未启动程序或服务。
 
 **跟进：该 PWM 打包路径不是已知的 BCAL 分区表。** 26C60 的 arm64e 主程序在调用 `Banyan.packBacklightPWMGains` 前，以三个固定上限依次构造数组：12 个 16-bit 电流采样点、16 个 32-bit PWM 采样点、192 个 16-bit 增益项（12×16），再按这个顺序传入。这里没有取屏幕分区行列，也没有把每个分区偏移当成参数。结合参数名，这段证据支持电流×PWM 的驱动响应表，而非屏幕 x×y 表；尚未独立验证 192 项的下游索引顺序。这只排除已见的 Banyan 打包调用，不能排除其他型号或其他校准提交路径。独立保留 `BCAL` 的出厂载入线与 ABG 的可见画面增益路线。未调用任何校准接口。
+
+### CAGainMapLayer：独立应用的跨平台边界
+
+[Jinwoo Kim 的独立示例](https://github.com/pookjw/GainMap/blob/main/GainMap/GainMapView.m) 不是在 SpringBoard 内改系统图层：它在独立 UIKit 应用中用 `CAGainMapLayer` 当视图底层，通过 [ViewController](https://github.com/pookjw/GainMap/blob/main/GainMap/ViewController.swift) 对比普通黑底圆角与两种增益模式。项目配置未发现自定义 entitlements 文件，代码只提供几何、模式和黑色背景，没有上传三通道系数。作者[记录](https://pookjw.github.io/Develop/About_CAGainMapLayer/article.html)称 iPhone 14 Pro 系列与模拟器可见效果，并指出其他设备黑屏；这既非 macOS 证明，也非已证实的真实 RGB 写入。不要试运行该项目或用相同方式在 M4 上直接提交。它把待查问题缩小为：macOS 上是否有常规窗口的受支持模式，以及是否有非几何、可由调用方提供的三通道数据。原定普通双窗实验与此互不替代。
