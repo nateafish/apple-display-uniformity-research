@@ -298,3 +298,8 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 ## 10:20 更新：J604 dven 内层有规律，但还不能解作分区表
 - 对同一个已和公开 OTA 摘要匹配的 13,960 字节载荷，只读统计：44.51% 字节为零，按字节的经验熵 4.189 bit；以零偏移切 8 字节，1,745 段中 352 种，至少有大量短字重复；切 64 字节的 218 段全不相同。没有长达 64 字节的全零段，最长对齐连续零 16 位字为 4 个。符合“有结构的数值序列”作为候选，不能凭重复率判定记录宽度、压缩与否或数值含义。
 - 挑了六组常见矩形作为弱反证测试（16×16、24×32、32×48、64×64、64×40、40×64）：在整体对齐的 16/32 位整数、大小端两种读法中没发现直接相邻维度字段。不以此推断 M4 的物理分区数，也不排除维度来自外部、近似布局或带头部/索引的其他格式。停止按尺寸因数猜网格；只在找到另一个已知板型载荷、实现代码的结构字段或面板控制器文档时升级。没有输出原始字节、设备身份或签名票据。
+
+## 11:00 更新：定位 dven 的正常暂存位置，不把它当当前显示管线输入
+- 10:10 那份已签名 J604 dven 位于更新卷的 `SFR/softwareupdate.[stage]/target/boot/Firmware/displaycalibration`，同属 `target/boot` 的 BuildManifest 报 26D5036g（当前本机运行 26C60）。独立子目录里只有一份 dven 的 IMG4，同目录无 DCP 或 TCON 图像。这证明系统更新目标启动包有独立的显示校准资源；不证明 Recovery、iBoot、DCP 或 DP855 中谁读取，更不证明现用屏幕加载了这个版本。不再把暂存期和当前运行期混在一起。
+- 本机 26C60 的 `DisplaysExt.EditPresetViewModel` 有 `_enableLocalDimming` 成员，与 [Apple 参考模式界面文档](https://support.apple.com/en-us/guide/mac-help/mchl50ecf3c4/mac)的开关相符。SkyLight 导出有 `SLSDisplaySetPresetData` / `SLSDisplaySetCustomPresetData`，但目前只有符号证据，尚未从这个成员追到 setter 或确定目标 M4 的界面条件。开关不是分区系数。没有启动设置界面、调用接口或修改用户配置。
+- 查 `install.log` 和既有 unified log 的四小时范围，只数 kernel、WindowServer、softwareupdated 等指定进程中关于 dven/补偿表/BLM 的精确键命中，未见记录（不包括历史冷启动或固件私有日志）。因此暂不重复扫日志。下一步优先寻找目标包在正常启动时的明确读者；或者取得另一个真实板型的 dven（先比相同面板技术，不拿大块固件无谓下载）。
