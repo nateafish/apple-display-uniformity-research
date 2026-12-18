@@ -97,3 +97,9 @@
 同一台 M4 上，以当前普通进程权限读取 `ioreg -a -l` 的 IODeviceTree 与 IOService 两个平面；用 XML 属性表递归遍历，不使用文本匹配。前者确认实际访问到 `chosen`、`product`、`dcp0-expert`、`disp0`，后者确认后三者。两平面均未枚举到前述五个键。对照：正常读到 `product-name`；IOService 另读到 `PCC2DEnable`（1 个对象）、`uniformity2D`、`IOMFBBrightnessCompensationEnable`、`IOMFBSupports2DBL`（各 3 个对象）。只记录名称和命中数，未输出任何值。
 
 可排除目标键在此轮通过普通 IORegistry 枚举公开发布；不能排除内核私有属性、DCP 本地产品属性或引导时处理后未保留在 Registry 的记录。因而将研究重心从继续扫 Registry 移至追溯正常初始化时的数据生产者，并保持独立的分区背光线。无签名绕过、无写入。
+
+#### 上游命中：两份 J604 iBoot 固件都含均匀度与背光校准描述符（23:20，北京）
+
+从两份本机 `iBoot.j604.RELEASE.im4p`（1,186,279 / 1,185,902 B）解析 IM4P、分别解压 LZFSE，均得到 3,108,104 B。静态模板与公开 Registry 未出现的 `twod-uc-compensation` 在两份解压固件各出现一次，均位于解压数据偏移 0x2ee0bc；前四字节是 `lCUD`（按小端解释的 FourCC `DUCl`）。它是间距均为 0x24 的记录之一，前后还有 `DPCl` 对应 primary-calibration-matrix、`GLCl` 对应 gamma-calibration-lut、`DBCl` 对应 display-backlight-compensation、`LBCl` 对应 backlight-calibration，以及 display-temp-compensation、vcom-uniformity-compensation 等。这里只证明类型与名称成对编入固件，不把这些记录先验等同于 DCP 的 BCAL 或同一份 EEPROM 数据。两份解压后的 iBootData（各 272 B）未命中上述网格键。
+
+证据把上游调查推进到正常 iBoot 显示校准流程：下一步只读追踪描述符表的引用及解析、发布位置，确认是读取、复制还是发布，以及公开 Registry 与 DCP 接收路径之间的差别。没有抓取面板数据；尚未观察运行时载入、验证成功或签名判据。Asahi 的[正常启动互操作记录](https://github.com/AsahiLinux/docs/blob/main/docs/platform/open-os-interop.md)说明 ADT 可承载启动时机器信息，但不能替代这台机器的发布证据。
