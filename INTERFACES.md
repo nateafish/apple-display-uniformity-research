@@ -79,3 +79,5 @@
 **21:40，EEPROM 补偿对象不是一张单用途均匀度图。** 在较新 T8132 固件，将 `display-eeprom-compensation-2` 的 `AppleDCPDisplayService.cpp` 属性分派连到了具体消费例程；该例程还会自己按键取已有对象，将头部按大端解释后走格式分支。代码交叉引用证实它会访问亮度比、首帧响应、电池电流类字段，以及分开的 `llc-red/green/blue`、`oracle-tc-*`、`oracle-sf-*` 字段；相邻旧路径还有 `ptuc-red/green/blue` 字段。多个按色分开的字段是真证据，但没有证明各字段按屏幕位置索引，不能称它们为用户 RGB 增益图。分派把属性标签交给重读取已有对象，不应视为通知附带的数据上传。与 BRC、DUCl 的数据关系仍待核实；没有读取实际 EEPROM 或运行消息。
 
 **21:50，逐屏二维图本身确认有面板身份匹配。** 较新 T8132 DCP 的 `UniformityCompensator.cpp` 中，`reload_2duc_calib` 先按 `twod-uc-compensation` 取已有数据并检验版本/长度。之后用**同一个内部属性提供对象**读取 `coverglass-serial-number`，并把校准数据里的身份字段和返回值比较；比较不匹配会转入 `panel id mismatch` 的拒绝路，不进入正常网格解析。核对到的是身份匹配，不是加密签名验证。它证明至少有这层逐屏关联，但仍不能断言上层签名范围、正在使用哪一版数据、或维修助手是否交付此对象。只看了固定代码和键名；没有读取真实序列号、逐屏图或更改内容。该加载器有两处固件内部直接调用，其中一处附近指向 `UPPipeDCP_H16GSC.cpp`；尚未认定属性对象的主机端发布者。
+
+**22:00，面板匹配在另一份本机 DCP 镜像也存在。** 较旧 T8132 镜像的同一二维加载例程也读取 `twod-uc-compensation` 和 `coverglass-serial-number`，比较失败指向同一 `panel id mismatch` 诊断。另有一处固件例程从内部对象分别取得 `coverglass-serial-number-key` 和 `coverglass-serial-number`，再成对组装到另一临时对象；这把上游搜索缩小到身份数据的映射，但还未查明这些键的提供者，也不能因存在 `-key` 后缀就称之为密码学钥匙或签名。没有取实际值，也没有发固件消息。
