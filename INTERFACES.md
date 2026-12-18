@@ -19,3 +19,7 @@
 - [Microsoft US10726801B2](https://patents.google.com/patent/US10726801B2/en#description)（图 6–8）明确把按区修正的背光表和调节 LCD 透光的补偿表分开。其例子先按区压低背光，再看哪些残余需调像素；假定光区之间串光较小，不能照抄此假定到 M4。
 - [US20120274669A1](https://patents.google.com/patent/US20120274669A1/en#description)（Source Calibration Tables 850）提供反例：表有真实 LED 索引，但系数是光场模型的一部分，最终只影响 LCD 像素补偿，不保证改变 LED 驱动。即使将来从 J604 找到空间索引，仍须追到系数究竟送往 LED 控制、像素修正，还是仅供估计光场。不能以索引形状单独判定。
 - 对 Liquid Retina XDR 的当前优先判断：现有 DCP 查表、同板型更新档和 DP855 节点都未闭合这一去向证据链。保留两种可能，不尝试写入。
+
+### Pro Display Calibrator 官方「完整校准」是可写的用户功能，不是已知分区入口
+- [Apple 支持：校准范围与恢复出厂](https://support.apple.com/en-au/guide/mac-help/mchlff4659b7/mac)明确把完整校准的可写范围描述为白点、三原色、亮度、Gamma，并提供 Reset All。这个功能不是只有读数；但文档没有位置选取、逐区采样或导入增益图。另份[官方验证文档](https://support.apple.com/en-us/105101)明确将参考测试仪器对准屏幕中央；这只证明**验证**是中央测量，不证明完整校准里没有未公开的空间处理。
+- [完整校准操作文档](https://support.apple.com/en-gb/guide/mac-help/mchl628f5edf/26/mac/26)记有暖机、仪器要求和中途黑屏，并提示 MacBook Pro 的各参考模式可再单独做微调。它不能用现有相机二维图直接代替输入，也不应启动来探测接口。以前读到的 Banyan 色彩矩阵与温度/帧时长 PRC 仍与这些可写色彩目标一致；要重新提高空间优先级须看到定位测量、独立的空间参数类型或实际下游调用。本轮未打开或修改校准。
