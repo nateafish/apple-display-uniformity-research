@@ -285,3 +285,7 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 - [iPhone 12 OLED 的公开设备树](https://gist.github.com/pwn0rz/74376e3984688b651fcb5183ed2d40c8)使用不带版本后缀的同类名称，指向 `syscfg/DBCl`。因此不仅 Mini-LED 场景会用近似命名，不能从名字猜索引、二维布局或来源。不同设备和带后缀的表不视为同一份。
 - 本机 M4、26C60 的已发布注册信息：IODeviceTree 457 节点；以 IOMobileFramebufferShim、AppleParadeDP855TCON 和 DCPAVServiceProxy 为根的三层 IOService 快照分别 11、7、1 个节点。仅按键名查找前述补偿表、DBCl、DPCD 及区域背光元数据，不回传值或原始快照，未命中。内屏现有能力标记不变。固件所指 registry 未必是这些宿主视图；负结果只覆盖所查节点和属性名。
 - 下一条关键证据是正常的初始化路径怎样提供该资源，或一个带有效位置维度的同类表。不要通过写入缺失键试探；不改固件或面板。本轮未发 AUX 命令或打开驱动客户端。
+
+## 10:00 更新：启动日志不能把补偿表归到 NVRAM
+- [M1 Max 原日志](https://gist.github.com/ah-/25eb6fba1000322de8e1675226487162)在 `UnifiedPipeline::start_ios_gated` 附近先记录找不到 Backlight 与 nvram 服务，再记录建立 AP 服务、刷新 RTP，随后是补偿表查找失败。可定位初始化阶段；不能根据行距判断表就是从 NVRAM 读取。另一个[标明 J316 的启动档案](https://gist.github.com/uzrgithub/540c427668b9aef0c34672450e9b1ad5)有相同相对顺序，不是表成功加载的样本。
+- [m1n1 接口表](https://github.com/AsahiLinux/m1n1/blob/1c6e5d8914628250709350418546f6bdc426f8cd/proxyclient/m1n1/fw/dcp/ipc.py#L610-L678)确实把 `create_nvram_service` 描述为无键值参数的回调，说明它不是直接按名装载目标表的调用；在同版本的 `manager.py` 与所查 Asahi Linux `iomfb_template.c` 也未见该服务的用途实现。此轮不升级 NVRAM 来源推测，不读写设备 NVRAM。改找正常 macOS 启动或驱动代码里有资源名、对象类型、查表轴至少一项的正证据。
