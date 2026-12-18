@@ -1,6 +1,6 @@
 # 接口索引：哪些能写、写的是什么
 
-截至 2026-12-18 08:30（北京时间）。以具体运行结果、驱动正常调用、接口定义三个层级区分证据。**没有已验证可写 M4 内屏空间 RGB 增益或位置相关灰阶 LUT 的接口。** 下文的“写入”是指某入口声明或已有正常用途，不指已在这台机器试写。
+截至 2026-12-18 17:30（北京时间）。以具体运行结果、驱动正常调用、接口定义三个层级区分证据。**本机内屏报告支持非合成增益图，宿主编码器已有三个独立通道的证据；还没有经验证的普通应用上传路径，也没有经验证的位置相关灰阶 LUT。** 下文的“写入”是指某入口声明或已有正常用途，不指已在这台机器试写。
 
 | 组件 / 接口 | 读写状态、参数及已证功能 | 权限与适用范围 | 后续如何验证 |
 |---|---|---|---|
@@ -11,14 +11,18 @@
 | `AppleParadeDP855TCON` / SPI | 本机实际绑定。内屏模块声明 EEPROM 和寄存器组件；公开恢复工具能在独立恢复流程中供给厂商 TCON 固件，不是校准上传 | 只读枚举；未开设备客户端或读写 EEPROM。生产写入需独立安全依据与授权 | [三类匹配](https://github.com/nateafish/apple-display-uniformity-research/blob/1d879d2005e2ce4378ef6ee8b7452dd9e7dc8f6d/RESEARCH_STATE.md)；找正常加载/消费链 |
 | `AppleSamsungIxoraTCON` / `tcon-epic` | 苹果系统安装清单有两类匹配；M4 当前都没有对应活动实例，OLED 的 Ixora 文件未验证实际消费者 | 仅清单、跨机器的 OTA 与源码对照 | 需要对应 OLED 机型正常运行时证据；[配置资产异同](https://github.com/nateafish/apple-display-uniformity-research/blob/596f0fe458dad49bcbb0e2236729ece874ffc139/RESEARCH_STATE.md) |
 | `HIDDisplaySetPreset` | 本机系统框架导出写预设和检查可写能力的符号，未找到对应内屏服务；外接正对照只有亮度 | 私有符号，M4 未开客户端或调用；权限和载荷均未知 | [本机筛选](https://github.com/nateafish/apple-display-uniformity-research/blob/597071c0a2f0946cf6859c9132ee705de347085c/RESEARCH_STATE.md)；除非找到匹配内屏的常规调用，否则暂停此路 |
-| CALayer / WindowServer | 公共同窗滤镜可做 RGB 乘法对照；私有 backdrop 两窗程序已编译、仅验证分区矩阵设置，尚未测试渲染 | 不是原生校准；仅本人在场才显示实验窗，不接触系统设置或持久项 | [Codex 本机试验](experiments/CODEX_OWN_WINDOW_HANDOFF.md)；通过后再分别检验跨进程、HDR、局部调光、截图和开销 |
+| `DUCl` 面板网格 | DCP 已识别既存面板坐标表，可触发重载；无普通应用提交系数证据 | 面板像素补偿候选，不能当背光分区系数；未读逐屏标识原值，未写入 | 只追工厂供数和普通读取路径，不绕过授权或签名 |
+| `BCAL` 背光分区表 | 内部回调真接收独立分区偏移，且在背光微控制器开启时拒绝该路径。机型共享 `dven` 不含 BCAL | 两份固件静态确认；不能当实时可写 API。单独 ADCL 可重读，但不是自定义表上传 | [电源门槛](https://github.com/nateafish/apple-display-uniformity-research/blob/960a2b0515d723b4959f331f0f9b2d184a7d550e/RESEARCH_STATE.md)；追出厂来源，保持只读 |
+| `ABGM` 与宿主非合成 gain map | DCP 有空间块及内部处理。QuartzCore 链接 IOMFB 行/游程编码，宿主量化三个独立系数；内屏的 WindowServer 能力位为“是” | 内屏查询时睡眠，未测试提交。能用的区域、正常应用资格、现有边缘处理是否优先均未知 | [本机能力只读查询](experiments/display-gainmap-capability.c)；找明确的正常内容生产者，不直接发显示命令 |
+| `CAGainMapLayer` 普通层内容 | 普通透明背景或 RGBA 位图在离屏实测只是叠色；不能靠挂一张图实现校准 | 仅自有离屏纹理；不能排除非合成提交路径 | [对照程序](experiments/carenderer-gainmap-layer.m)；不要继续重复尝试普通内容 |
+| CALayer 背景颜色矩阵 / 跨窗对照 | 自有图层中，三个二维 alpha 蒙版可分别改变底图 RGB；已测裁切、P3 换基与浮点高光 | 不是原生校准；跨独立窗口结果未知，仅用户在场选择后打开两窗，不录屏、不改系统设置 | [Codex 本机试验](experiments/CODEX_OWN_WINDOW_HANDOFF.md)；通过后再检验跨进程、HDR、局部调光、截图和开销 |
 
 原始技术证据和按时记录保存在 [RESEARCH_STATE](RESEARCH_STATE.md)。相机实测的旧遮罩结果不是 RGB 空间校准；后续可用[四状态测试页](experiments/optical-rgb-factorial-sdr.html)先检验左右是否受彼此图像内容影响。
 
 ### 分区系数的两种去向（外部原始设计对照，非 Apple 实装证据）
 - [Microsoft US10726801B2](https://patents.google.com/patent/US10726801B2/en#description)（图 6–8）明确把按区修正的背光表和调节 LCD 透光的补偿表分开。其例子先按区压低背光，再看哪些残余需调像素；假定光区之间串光较小，不能照抄此假定到 M4。
 - [US20120274669A1](https://patents.google.com/patent/US20120274669A1/en#description)（Source Calibration Tables 850）提供反例：表有真实 LED 索引，但系数是光场模型的一部分，最终只影响 LCD 像素补偿，不保证改变 LED 驱动。即使将来从 J604 找到空间索引，仍须追到系数究竟送往 LED 控制、像素修正，还是仅供估计光场。不能以索引形状单独判定。
-- 对 Liquid Retina XDR 的当前优先判断：现有 DCP 查表、同板型更新档和 DP855 节点都未闭合这一去向证据链。保留两种可能，不尝试写入。
+- 对 Liquid Retina XDR 的当前优先判断：BCAL 已定位到背光管理模块，DUCl 与 ABG 属于其他处理线。仍不能仅凭结果逆推出这块屏的出厂补偿来自哪一资产，或当前物理不均匀由哪个部件造成。
 
 ### Pro Display Calibrator 官方「完整校准」是可写的用户功能，不是已知分区入口
 - [Apple 支持：校准范围与恢复出厂](https://support.apple.com/en-au/guide/mac-help/mchlff4659b7/mac)明确把完整校准的可写范围描述为白点、三原色、亮度、Gamma，并提供 Reset All。这个功能不是只有读数；但文档没有位置选取、逐区采样或导入增益图。另份[官方验证文档](https://support.apple.com/en-us/105101)明确将参考测试仪器对准屏幕中央；这只证明**验证**是中央测量，不证明完整校准里没有未公开的空间处理。
