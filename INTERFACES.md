@@ -229,3 +229,8 @@ Mac 恢复连接后，从两份 T8132 DCP 镜像解压检查。两者各有独�
 
 - 较新 M4 主机内核的 `IOMobileGraphicsFamily-DCP` 内有独立的 `create_gain_map`、`create_gain_map_dcp`、`delete_gain_map` 和按客户端清理的 `remove_gain_maps`；共同函数名不能代表功能已接通，进一步反汇编确认 `create_gain_map_dcp` 确实把描述参数组成独立的 DCP 请求（`0xfffffe000ae7b5f4` 起），调用后将回复的图 ID 返给调用方。这不是设置 BCAL 的分块路径，也不是更换出厂 DUCl 表。
 - 这支持「按显示上下文创建、有生命周期的输出资源」，还未证明普通应用持有内屏输出所需的客户端身份、不经合成即可提交、或能作用于整个桌面。下一项先追创建图与 swap 所用图 ID 的关系以及正常持有者，用静态证据区分 Apple 系统合成器与一般应用。未调用内核方法，没有实机视觉或权限验证。
+
+### 12 月 19 日 05:40（北京时间）｜不要把 LACS 的 gain map 错认成系统合成增益图
+
+- 两版 T8132 中的 `IOMFB LACS_ERROR: setting gain map not allowed` 都有对应代码。较新版本在 `0x2d3ea4–0x2d3f64` 先查 LACS 内状态和输入长度，随后才进入按该对象所需数量读取 16 位数据的处理；相邻诊断是 LAC/LAH 的读写校验和历史合并，而非 QuartzCore 创建的增益图 ID。旧版同一诊断交叉引用也存在。此分支适合作为防止同名误判的反例，不充当运行时 RGB 路径的证据。
+- 主机 `create_gain_map_dcp` 返回资源 ID 的证据仍独立成立。暂未在两版固件字面量中找到该创建调用的同名回调标签；不能用 LACS 的拒绝日志去推断普通图层通过 WindowServer 的权限。接下来优先追正常创建者和 swap 对该 ID 的消费，不探索 LACS 测试模式或调用条件绕过。
