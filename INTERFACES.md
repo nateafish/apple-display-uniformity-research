@@ -91,3 +91,9 @@
 在 Mac16,1 本机只读检查两份 `DeviceTree.j604ap.im4p`，文件大小 55,504 / 55,497 B。解析 IM4P 容器、解压 LZFSE 后，递归遍历设备树，分别完整消耗 395,072 / 395,064 B。在两份模板的所有节点中均未找到 `twod-uc-compensation`、`display-eeprom-compensation`、`display-eeprom-compensation-2`、`display-data-adcl` 或 `coverglass-serial-number-key`。这是压缩解开、结构解析后的阴性结果，不是对压缩文件跑 strings。未输出属性值、路径中的设备标识或原始资产。
 
 因此可排除这两份静态模板直接内置网格；不能排除引导期间填充活动设备树，或由另一个组件向 DCP 商品属性提供者登记。该对照不能证明有签名限制，更不能定位验签者。下一步只读区分活动树与其他发布者，并保留独立于原厂网格的亮度区补偿研究；不修改签名、提交网格或试探写入。
+
+#### 活动设备树和服务属性对照（23:10，北京）
+
+同一台 M4 上，以当前普通进程权限读取 `ioreg -a -l` 的 IODeviceTree 与 IOService 两个平面；用 XML 属性表递归遍历，不使用文本匹配。前者确认实际访问到 `chosen`、`product`、`dcp0-expert`、`disp0`，后者确认后三者。两平面均未枚举到前述五个键。对照：正常读到 `product-name`；IOService 另读到 `PCC2DEnable`（1 个对象）、`uniformity2D`、`IOMFBBrightnessCompensationEnable`、`IOMFBSupports2DBL`（各 3 个对象）。只记录名称和命中数，未输出任何值。
+
+可排除目标键在此轮通过普通 IORegistry 枚举公开发布；不能排除内核私有属性、DCP 本地产品属性或引导时处理后未保留在 Registry 的记录。因而将研究重心从继续扫 Registry 移至追溯正常初始化时的数据生产者，并保持独立的分区背光线。无签名绕过、无写入。
