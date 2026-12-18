@@ -274,3 +274,8 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 - 当前目标是让某分区的亮度按一份固定系数修正，同时保留正常局部调光。单纯开关局部调光、全屏亮度、或逐帧亮度图的存在，都不等于能写入这样的校准表。能从公开接口可逆配置是首选；没有证据前不对本机写入。
 - **量产正对照：**[TI TLC69627-Q1](https://www.ti.com/product/TLC69627-Q1)把每通道的动态亮度 PWM（16 位）与校准峰值电流的 dot correction（7 位）分成两类独立参数。这是候选能力在真实芯片上的证据，不是 Apple 供应链或寄存器格式证据。Apple [Pro Display XDR 官方白皮书](https://images.apple.com/jp/pro-display-xdr/pdf/Pro_Display_White_Paper_Feb_2020.pdf#page=9)证实外接产品的 TCON 保存 576 个 LED 的个别出厂光学数据，不证明其是简单增益或能由应用修改，不外推为 M4 参数。
 - **M4 判断线：**已见 `IOMFBSupports2DBL`、`PCC2DEnable` 和正常匹配的 DP855，也已检查 Asahi 的全局背光写入；三者都没给出目标表、分区地址或写入调用。优先查 2DBL/PCC 与 TCON/LED 驱动之间的正式量产证据，寻找独立于动态 PWM 的标定系数；其次辨别 Banyan 的 PWM 曲线是在按工作点修正还是按空间序列编码。若只有逐帧命令，也须说明能否保留系统计算的调光，不将覆盖整个调光逻辑当成等价。
+
+## 09:40 更新：eDP 标准另有分区背光控制，未确认 M4 暴露
+- [VESA eDP 1.4 发布说明](https://vesa.org/featured-articles/vesa-improves-mobile-device-battery-life-and-display-performance-with-upcoming-release-of-embedded-displayport-edp-version-1-4/)确认有可选 regional backlight control。[Linux 上游 `drm_dp.h`](https://github.com/torvalds/linux/blob/master/include/drm/display/drm_dp.h#L966-L1013)把 X/Y 区域能力、动态背光使能、区域背光使能和区域亮度更新分开定义；相较之下，[上游 `drm_edp_backlight_set_level`](https://github.com/torvalds/linux/blob/master/drivers/gpu/drm/display/drm_dp_helper.c#L3919-L3965)的路径只写一个背光亮度或面板目标亮度，并不操作区域字段。这是可区分的标准接口，不是 M4 认识。
+- 与 M4 关联目前只到 DP855 驱动及显示传输路径；通用 AUX 符号不能断定面板宣告或开放此可选能力。即便读到区域字段，标准区域也不等于物理 Mini-LED 分区，更不证明用户系数能叠加于动态局部调光。下一步只检查已缓存、已公开可读的内屏能力元数据；没有正常读路径就停在未知，不试写 DPCD 或使用未知 selector。
+- 并行保存 [局部调光开/关 opt-in 对照](experiments/LOCAL_DIMMING_PRESET_AB.md)，用于测量暗斑的内容依赖，不用于证明写接口。
