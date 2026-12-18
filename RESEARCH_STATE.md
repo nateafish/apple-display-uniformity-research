@@ -239,3 +239,7 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 ## 08:00 更新：协议名为 setProperty 的一组入口其实是固件向主机通知
 - [m1n1 `ipc.py`](https://github.com/AsahiLinux/m1n1/blob/1c6e5d8914628250709350418546f6bdc426f8cd/proxyclient/m1n1/fw/dcp/ipc.py#L943-L952)中 `setProperty_dict/int/bool/str` 是 Callback，[对应 AP manager](https://github.com/AsahiLinux/m1n1/blob/1c6e5d8914628250709350418546f6bdc426f8cd/proxyclient/m1n1/fw/dcp/manager.py#L97-L106)仅写内部属性字典并记录。分块的 `setDCPAVPropStart/Chunk/End` [对应处理](https://github.com/AsahiLinux/m1n1/blob/1c6e5d8914628250709350418546f6bdc426f8cd/proxyclient/m1n1/fw/dcp/manager.py#L191-L211)也在主机侧组装属性。这至少排除了把这些“set”当作从应用向面板传递空间校准的候选。不是说所有 registry 属性都只读，也没有验证 M4 的 PCC2D 标志通过这些回调发布。
 - 内屏 HID 预设缺少实际服务匹配；外接真实 USB 校验只覆盖亮度。当前最有价值的原生证据仍是带实际 DP855/PCC 消费方的参数传递语义，不能用属性名、通用写接口或已知全局控制代替。
+
+## 08:10 更新：第三种空间灰阶实现是按区域选择 gamma 曲线
+- [Apple US12148370B2](https://patents.google.com/patent/US12148370B2/en)图 8 的 compensation maps 206 与 region-specific gamma LUTs 208 是不同对象：输入灰阶经按位置修正，仍可按区域选另一条灰度→驱动电压曲线；对相同灰阶，不同地区可输出不同电压。说明允许先后、并行部署；图 10 另给区域边界过渡示意。应用场景是带稀疏像素的透光窗口，如屏下传感区域，不是本机的物理刘海，也不证明 Mini-LED 使用、能读取或可写。
+- 这是对已有数值模型的具体补充：若未来正常资料出现短小的曲线列表和空间区域索引，应视为“区域索引 + 曲线码本”的候选证据，不必期待每个位置有独立完整灰阶表。它也与 07:10 背光逐帧重建、04:40 的全屏共享适配曲线是不同机制。没有观察到本机对应配置，不动设备。
