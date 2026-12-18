@@ -119,3 +119,7 @@
 #### SysCfg 同名记录对照（12 月 19 日 00:10，北京）
 
 公开的 [iPhone 12 d53gap 15.5 / 19F77 设备树转储](https://gist.github.com/pwn0rz/74376e3984688b651fcb5183ed2d40c8) 在 product 节点明确把 `display-backlight-compensation` 表为 `syscfg/DBCl`；同一节点的 `primary-calibration-matrix` 与 `display-temp-compensation` 分别指向 `syscfg/DPCl` 和 `syscfg/DTCl`。三组配对均与 J604 iBoot 描述符同名同类型。这里引用的是公开的实物转储（不是 Apple 官方规格），且 iPhone 12 不是 M4 Mini-LED。它证明在另一平台上 DBCl 是 SysCfg 记录引用，而不是 DCP BCAL 格式的同义词；不能据此判断 J604 当前记录一定从同一后端提供。同份转储没有找到 `syscfg/LBCl` 或 `syscfg/DUCl`，不能用它替这两项作证。Mac 本轮离线，未查实机存储。
+
+#### 两份 M4 DCP 固件均有同名背光属性日志（12 月 19 日 01:00，北京）
+
+Mac 恢复连接后，从两份 T8132 DCP 镜像解压检查。两者各有独立的 `display-backlight-compensation`、`backlight-calibration`、`OLED-backlight-calibration`（避免以子串把后两个合算），另各有 `dcpexpert-service`。前一背光键旁有具体的 `not found` 与 `length=%zu` 诊断文字；这把 J604 iBoot 的 DBCl 属性名对应到了 M4 DCP 的候选查表点。OLED 键单列，不把它混作 Mini-LED 的 LBCl。尚未验证这些日志对应哪个本机硬件分支，不能用字串确认消费端一定启用，更不能证明 DBCl/LBCl 就是分区偏移 BCAL。下一步追 DBCl 的读取函数、长度/维度解释，以及输出是否送到分区控制。未执行任何写入。
