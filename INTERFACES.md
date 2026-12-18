@@ -129,3 +129,7 @@ Mac 恢复连接后，从两份 T8132 DCP 镜像解压检查。两者各有独�
 在 4,162,461 B 的 T8132 DCP 镜像，从 `display-backlight-compensation` 的字符串引用回到 4 个直接调用点。两处先检查属性存在，再排入后续处理；另两处分别进入诊断名 `loadAndExportWhitepointCorrectionTable` / `loadAndExportWhitepointCorrectionTable2` 的读表流程。名称由实参指向的字符串回查确认。读取函数把属性长度转成 32 位字数、复制数据；两支均做字数低两位判定，读取首字第 4 字节作为日志中的 major。第一支的已确认路径会原样传递 major 1 的数据，对 major 2 的一条路径则逐字转换后再交下游。没有对逐屏数据采样。
 
 这一发现把 DBCl 从泛称“背光补偿”进一步收敛到白点校正表；目前所见校验是字数模式，不是分区的行乘列校验。尚未追到下游表字段或实际执行位置，不能断言白点表必然全屏统一，也不能把它计为 BCAL 分区增益或写入口。下一步先核对逐字转换函数是否是颜色/亮度标量转换，再看白点表的输出如何应用；并保留独立 BCAL 主线。
+
+#### 白点表的去向：两路统一发布给 DCPExpert（01:20，北京）
+
+同一镜像中，两套 loader 下游的 `exportWhitepointCorrectionTable` 与 `exportWhitepointCorrectionTable2` 都以 `display-backlight-compensation-v1` 创建属性名，将转换后的缓冲包装成数据对象，最后从同一个虚表槽调用；成功分支的确切诊断明确写 DCPExpert。第二路在导出前独立调用白点表处理；第一路除 major 2 外还处理 major 3，后者从每组读取 16 位量，经转换并截去负值后输出 16 位小数位的定点数，再归一为 major 1。没有发现行列或每区索引参与这条导出路径。版本规整和内部属性发布是真正发生在代码中的写数据动作，但源头仍然是已加载的属性，不是普通进程输入。另有 `enableWhitePointCorrection` 名称；尚未确认其调用权限，也不是自定义表的证据。未调用内部 setter，未修改屏幕。
