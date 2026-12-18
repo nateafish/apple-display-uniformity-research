@@ -1,5 +1,6 @@
 // Synthetic pixels into an app-owned RGBA16Float surface only.
-// Test whether runtime color operations follow the output color space.
+// Modes: 0 identity, 1 naive diagonal, 2 conjugated combined,
+// 3 separate conjugated, 4 separate with opacity masks, 5 matched combined.
 // Build: xcrun clang -fmodules -fobjc-arc -framework Foundation -framework QuartzCore -framework Metal -framework CoreGraphics -framework CoreImage experiments/carenderer-color-basis.m -o /tmp/carenderer-color-basis
 @import QuartzCore;
 @import Metal;
@@ -15,7 +16,7 @@ static CIFilter *matrix(double g0, double g1, double g2) {
     @"inputBVector":[CIVector vectorWithX:0 Y:0 Z:g2 W:0]}];
 }
 // Conversion matrices from https://www.w3.org/TR/css-color-4/#color-conversion-code
-static CIFilter *p3GainMatrix(void) {
+static CIFilter *p3GainMatrix(double r,double g,double b) {
   const double P[3][3]={{608311./1250200,189793./714400,198249./1000160},
       {35783./156275,247089./357200,198249./2500400},{0,32229./714400,5220557./5000800}};
   const double invP[3][3]={{446124./178915,-333277./357830,-72051./178915},
@@ -25,7 +26,7 @@ static CIFilter *p3GainMatrix(void) {
   const double invS[3][3]={{12831./3959,-329./214,-1974./3959},
       {-851781./878810,1648619./878810,36519./878810},{705./12673,-2585./12673,705./667}};
   double forward[3][3]={0}, back[3][3]={0}, m[3][3]={0};
-  const double d[3]={.90,1,.80};
+  const double d[3]={r,g,b};
   for(int i=0;i<3;i++)for(int j=0;j<3;j++)for(int k=0;k<3;k++){
     forward[i][j]+=invS[i][k]*P[k][j]; back[i][j]+=invP[i][k]*S[k][j];
   }
@@ -48,7 +49,7 @@ int main(void) { @autoreleasepool {
   if (!device || !cs) return 2;
   id<MTLCommandQueue> queue=[device newCommandQueue];
 
-  for (int mode=0;mode<3;mode++) {
+  for (int mode=0;mode<6;mode++) {
     MTLTextureDescriptor *desc=[MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatRGBA16Float width:W height:H mipmapped:NO];
     desc.storageMode=MTLStorageModeShared;
     desc.usage=MTLTextureUsageRenderTarget|MTLTextureUsageShaderRead|MTLTextureUsageShaderWrite;
@@ -68,10 +69,25 @@ int main(void) { @autoreleasepool {
       [root addSublayer:pane];
     }
     if (mode>0) {
-      CALayer *over=[CALayer layer];
-      over.frame=bounds;over.masksToBounds=YES;
-      over.backgroundFilters=@[mode==1?matrix(.90,1,.80):p3GainMatrix()];
-      [root addSublayer:over];
+      const bool split=(mode==3||mode==4);
+      for(int k=0;k<(split?2:1);k++){
+        CALayer *over=[CALayer layer];
+        over.frame=bounds;over.masksToBounds=YES;
+        over.backgroundFilters=@[
+            mode==1 ? matrix(.90,1,.80) :
+            mode==2 ? p3GainMatrix(.90,1,.80) :
+            mode==5 ? p3GainMatrix(.96,1,.84) :
+            k==0 ? p3GainMatrix(.90,1,1) : p3GainMatrix(1,1,.80)
+        ];
+        if(mode==4){
+          CALayer *alpha=[CALayer layer]; alpha.frame=over.bounds;
+          const CGFloat color[4]={0,0,0,k==0?.40:.80};
+          CGColorRef c=CGColorCreate(sourceP3,color);
+          alpha.backgroundColor=c;CGColorRelease(c);
+          over.mask=alpha;
+        }
+        [root addSublayer:over];
+      }
     }
     renderer.layer=root;renderer.bounds=bounds;
     [CATransaction commit];[CATransaction flush];
