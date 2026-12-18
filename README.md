@@ -2,7 +2,11 @@
 
 目标：在不改写出厂校准的前提下，查明 M4 MacBook Pro 的内屏空间补偿是否存在可调用路径。区分实机观察、已读源码、其他产品类比与未验证假设。
 
-先看 [接口索引](INTERFACES.md) 和 [当前研究日志](RESEARCH_STATE.md)：截至 12 月 18 日上午，已确认本机内屏实际绑定 DP855 SPI，但没有确认可写空间 RGB 或随位置变化的灰阶 LUT。
+先看 [当前接口索引](INTERFACES.md)；可复算的证据随 [研究日志](RESEARCH_STATE.md) 更新。**确认存在三系数增益图编码，并在目标内屏读到支持标记；尚未验证普通应用可在内屏写入自定义系数。**
+
+- **原生 RGB 路线**：`ABG` 与宿主非合成增益图，先核对[目标内屏能力](experiments/display-gainmap-capability.c)，再找正常系统内容的生产路径。不能把 `CAGainMapLayer.contents` 当数据上传；[离屏阴性对照](experiments/carenderer-gainmap-layer.m)显示普通位图仍是叠色。
+- **原生背光路线**：`BCAL` 分区表有真实接收器，但在背光微控制器开启时被拒绝，不是日常实时 setter。与面板的 `DUCl` 位置网格分开记录。
+- **可先验证的替代路线**：Core Animation 背景颜色矩阵已验证自有图层的 [二维 RGB 位图](experiments/carenderer-rgb-zones.m)、[P3 换基](experiments/carenderer-color-basis.m) 和浮点高光。尚未验证独立窗口；[小窗交接](experiments/CODEX_OWN_WINDOW_HANDOFF.md) 只在本人方便且选择启动时执行。
 
 ## 首个实机线索：`uniformity2D`
 
