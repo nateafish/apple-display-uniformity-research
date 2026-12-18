@@ -49,3 +49,5 @@
 ### CAGainMapLayer：独立应用的跨平台边界
 
 [Jinwoo Kim 的独立示例](https://github.com/pookjw/GainMap/blob/main/GainMap/GainMapView.m) 不是在 SpringBoard 内改系统图层：它在独立 UIKit 应用中用 `CAGainMapLayer` 当视图底层，通过 [ViewController](https://github.com/pookjw/GainMap/blob/main/GainMap/ViewController.swift) 对比普通黑底圆角与两种增益模式。项目配置未发现自定义 entitlements 文件，代码只提供几何、模式和黑色背景，没有上传三通道系数。作者[记录](https://pookjw.github.io/Develop/About_CAGainMapLayer/article.html)称 iPhone 14 Pro 系列与模拟器可见效果，并指出其他设备黑屏；这既非 macOS 证明，也非已证实的真实 RGB 写入。不要试运行该项目或用相同方式在 M4 上直接提交。它把待查问题缩小为：macOS 上是否有常规窗口的受支持模式，以及是否有非几何、可由调用方提供的三通道数据。原定普通双窗实验与此互不替代。
+
+**Asahi 运行时背光对照：** [`bl_update` 提交](https://github.com/AsahiLinux/m1n1/commit/5a7b7e411d9696e692862a048ca38556a4e5cc11)确认已识别的帧交换能触发普通背光更新；[已标注结构](https://github.com/AsahiLinux/m1n1/blob/5a7b7e411d9696e692862a048ca38556a4e5cc11/proxyclient/m1n1/fw/dcp/ipc.py#L462-L475)对应该帧的一项标量亮度及电源状态，而不是分区数组。证据只排除把这组已命名字段当作 BCAL 上传，未解释其余未知字段，也不证明此 ABI 适用于 M4。未执行调用。
