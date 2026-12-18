@@ -123,3 +123,9 @@
 #### 两份 M4 DCP 固件均有同名背光属性日志（12 月 19 日 01:00，北京）
 
 Mac 恢复连接后，从两份 T8132 DCP 镜像解压检查。两者各有独立的 `display-backlight-compensation`、`backlight-calibration`、`OLED-backlight-calibration`（避免以子串把后两个合算），另各有 `dcpexpert-service`。前一背光键旁有具体的 `not found` 与 `length=%zu` 诊断文字；这把 J604 iBoot 的 DBCl 属性名对应到了 M4 DCP 的候选查表点。OLED 键单列，不把它混作 Mini-LED 的 LBCl。尚未验证这些日志对应哪个本机硬件分支，不能用字串确认消费端一定启用，更不能证明 DBCl/LBCl 就是分区偏移 BCAL。下一步追 DBCl 的读取函数、长度/维度解释，以及输出是否送到分区控制。未执行任何写入。
+
+#### DBCl 消费者是两套白点校正表加载器（01:10，北京）
+
+在 4,162,461 B 的 T8132 DCP 镜像，从 `display-backlight-compensation` 的字符串引用回到 4 个直接调用点。两处先检查属性存在，再排入后续处理；另两处分别进入诊断名 `loadAndExportWhitepointCorrectionTable` / `loadAndExportWhitepointCorrectionTable2` 的读表流程。名称由实参指向的字符串回查确认。读取函数把属性长度转成 32 位字数、复制数据；两支均做字数低两位判定，读取首字第 4 字节作为日志中的 major。第一支的已确认路径会原样传递 major 1 的数据，对 major 2 的一条路径则逐字转换后再交下游。没有对逐屏数据采样。
+
+这一发现把 DBCl 从泛称“背光补偿”进一步收敛到白点校正表；目前所见校验是字数模式，不是分区的行乘列校验。尚未追到下游表字段或实际执行位置，不能断言白点表必然全屏统一，也不能把它计为 BCAL 分区增益或写入口。下一步先核对逐字转换函数是否是颜色/亮度标量转换，再看白点表的输出如何应用；并保留独立 BCAL 主线。
