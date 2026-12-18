@@ -251,3 +251,7 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 ## 08:30 更新：tcon-epic 是有明确匹配条件的独立服务，不是 M4 已用总线
 - [m1n1 AFK EPIC 公开实现](https://github.com/AsahiLinux/m1n1/blob/1c6e5d8914628250709350418546f6bdc426f8cd/proxyclient/m1n1/fw/afk/epic.py#L331-L351)对 DCP ANNOUNCE 优先取发布属性里的 `EPICName`，查已知服务并挂到相应通道，不匹配则记录未知服务。这解释了 AppleDCPTCON 为什么能通过 `EPICName=tcon-epic` 配对，未在所查开放代码中定位 TCON 专用消息实现，也未观察这台 M4 正常运行时注册该类。与本机 DP855 SPI 入口应分开跟踪，不能猜测命令或通过陌生入口发包。
 - 向后两条可升级证据：正常装载上下文中谁消费 DP855 的补偿元数据；找到与同代 OLED 的 Ixora 匹配后的正常读路径，再判断能否成为跨代正对照。没有新写入方案。
+
+## 08:50 更新：量产 Mini-LED 对照中，参考模式会重配 TCON 时间路径
+- [Studio Display XDR 原厂白皮书，印刷页 7–12](https://www.apple.com/studio-display-xdr/pdf/Studio_Display_XDR_Technology_Overview_White_Paper.pdf#page=8)明确这台外接 IPS Mini-LED 显示器的 TCON 校准包括像素和 2,304 个背光分区，不只是逐 LED，且默认模式与参考模式对帧时序的处理不同：可改显示控制器的处理路径，参考模式通过附加少量帧延时配合背光同步。引用 MacBook Pro 技术的句子说的是光学整形，不是同一 TCON 或相同像素校准机制。
+- 这给 M4 的光学验证限定了比较条件：固定参考预设、刷新率/HDR 状态，在测试图稳定后再曝光，不能将不同参考模式的结果合并当作同一屏幕响应。倘若之后实测需要检验模式依赖，必须用同图、固定亮度条件分层，不把换模式造成的差异归因于补偿写入。本轮不改模式也未拍摄。
