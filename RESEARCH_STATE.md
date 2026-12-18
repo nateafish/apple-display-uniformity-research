@@ -269,3 +269,8 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 - 在 M4 的 macOS 27.3 / 26C60 本机通过 `dyld_info -exports` 和 `swift-demangle` 只读核对 `ProDisplayLibrary`。`Banyan.packCalibrationTopLevel` 的显式子数据块是 info、像素路径 CCM、CT 路径 CCM、PRC 和背光 PWM gains。
 - `CalibrationCCMEntry.init(temperature:ccm:)` 接收温度与 `CCM`（公开符号的 `matrix` 类型是 `simd_double3x3`）；`PRCEntry.init(temperature:frameDuration:prc:)` 接收温度、帧时长，PRC 本身接收 RGB 各一条数列。两个可见记录类型没有 x/y 参数。两个 `PipelinePath` 枚举值是 `pixelPipe` 与 `ctPipe`，不能当屏幕分区。`packBacklightPWMGains` 的参数名为 `curTaps`、`pwmTaps`、`pwmGains`，没有公开位置类型；尚未确认打包体内部格式或这些数组如何索引。
 - 这比仅看到 `packPRC` 或闪写工具符号更强：当前确认的 CCM 与 PRC 数据结构不提供空间坐标，不能把这些函数当作给 J604 上传 RGB 图的捷径。没调用任何这些函数，也没打开本机驱动或用户客户端。旁查 `DisplayTransportServices` 可见导出主要是 DisplayPort、AUX/I²C 和 IOKit 包装，`EXDisplayPipe` 导出未见补偿 setter；仅限枚举结果，不作其实现的排除证明。
+
+## 09:28 调整优先级：先找硬件二维亮度分区补偿，再查 RGB
+- 当前目标是让某分区的亮度按一份固定系数修正，同时保留正常局部调光。单纯开关局部调光、全屏亮度、或逐帧亮度图的存在，都不等于能写入这样的校准表。能从公开接口可逆配置是首选；没有证据前不对本机写入。
+- **量产正对照：**[TI TLC69627-Q1](https://www.ti.com/product/TLC69627-Q1)把每通道的动态亮度 PWM（16 位）与校准峰值电流的 dot correction（7 位）分成两类独立参数。这是候选能力在真实芯片上的证据，不是 Apple 供应链或寄存器格式证据。Apple [Pro Display XDR 官方白皮书](https://images.apple.com/jp/pro-display-xdr/pdf/Pro_Display_White_Paper_Feb_2020.pdf#page=9)证实外接产品的 TCON 保存 576 个 LED 的个别出厂光学数据，不证明其是简单增益或能由应用修改，不外推为 M4 参数。
+- **M4 判断线：**已见 `IOMFBSupports2DBL`、`PCC2DEnable` 和正常匹配的 DP855，也已检查 Asahi 的全局背光写入；三者都没给出目标表、分区地址或写入调用。优先查 2DBL/PCC 与 TCON/LED 驱动之间的正式量产证据，寻找独立于动态 PWM 的标定系数；其次辨别 Banyan 的 PWM 曲线是在按工作点修正还是按空间序列编码。若只有逐帧命令，也须说明能否保留系统计算的调光，不将覆盖整个调光逻辑当成等价。
