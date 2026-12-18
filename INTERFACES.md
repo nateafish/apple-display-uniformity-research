@@ -71,3 +71,5 @@
 **20:50，校正选择条件的表述：** 沿 `psf_setup` 里原以为像选择位的那个字节继续追，实际跳入含 `__cxa_guard_acquire` / `__cxa_guard_release` 的例程，只保护一个局部静态量的初始化，两条路最后都回到容量判断。它不是面板配置开关，也不选择“内置 vs. 外部”；函数被调用且容量检查通过才复制内置数据。入口在当前镜像未发现直接 `B/BL` 交叉引用，下一步查实际调用关系。这个修正不影响已确认的内置数据哈希，也不改变 `set_brc_calib_data` 独立的点亮拒绝检查。
 
 **21:00，`psf_setup` 不是没有引用：** 按 [Apple 公布的 Mach-O 链式重定位格式](https://github.com/apple-oss-distributions/dyld/blob/main/include/mach-o/fixup-chains.h)只读解析 T8132 DCP 的 `__chain_starts`，确认一条重定位确实指向 `psf_setup` 函数开头。它在只读函数表里，前后多项均指向同一 BRC 实现代码，因此间接分派比继续搜直接 `B/BL` 更符合证据。未在已解析的链中找到 `set_brc_calib_data` 函数开头的对应目标；这是有界负结果，不足以断言没有上游。现已证明内置数据初始化例程进入固件函数表，还没证明这块内屏开机走到该项，也未观察到普通应用能送入校准数据。没有执行任何固件消息。
+
+**21:10，官方维修链证据精化：** [14 英寸 2024 M4 的显示模组手册](https://support.apple.com/en-us/120767)明确建议换屏后完成 Repair Assistant，且换显示模组要求同时替换盖板角度传感器。[维修助手机型表](https://support.apple.com/en-us/123128)把 2024 显示模组列为适用；另述的“两天内转移显示配置”只明确应用于 PROLED XDR。这说明目标型号存在官方维修供数机会，但不能把一次维修会话出现的所有校准都归于面板或 BRC，因为同次也有另一类需处理的部件。[Apple 平台安全资料](https://support.apple.com/en-euro/guide/security/seca500d4f2b/web)确认外设处理器固件的验证设计，描述对象是固件，不足以把 BRC、BCAL 或 DUCl 的每份数据判成同一种签名对象。没有运行维修助手。
