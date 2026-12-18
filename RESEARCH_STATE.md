@@ -243,3 +243,7 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 ## 08:10 更新：第三种空间灰阶实现是按区域选择 gamma 曲线
 - [Apple US12148370B2](https://patents.google.com/patent/US12148370B2/en)图 8 的 compensation maps 206 与 region-specific gamma LUTs 208 是不同对象：输入灰阶经按位置修正，仍可按区域选另一条灰度→驱动电压曲线；对相同灰阶，不同地区可输出不同电压。说明允许先后、并行部署；图 10 另给区域边界过渡示意。应用场景是带稀疏像素的透光窗口，如屏下传感区域，不是本机的物理刘海，也不证明 Mini-LED 使用、能读取或可写。
 - 这是对已有数值模型的具体补充：若未来正常资料出现短小的曲线列表和空间区域索引，应视为“区域索引 + 曲线码本”的候选证据，不必期待每个位置有独立完整灰阶表。它也与 07:10 背光逐帧重建、04:40 的全屏共享适配曲线是不同机制。没有观察到本机对应配置，不动设备。
+
+## 08:20 更新：在 M4 系统中找到 Ixora 与 DP855 的确切驱动匹配
+- 本机 M4 `26C60` 的 `AppleDPDisplayTCON.kext` 安装清单将 `AppleSamsungIxoraTCON` 匹配到 `AppleARMSPIDevice`、`samsung,IXORA`；将 `AppleParadeDP855TCON` 匹配到 `parade,DP855`，列有 SPI 与 I²C 两个入口。同一清单还有独立 `AppleDCPTCON`，匹配 `AFKEndpointInterface` 及 `EPICName=tcon-epic`。这是苹果安装驱动中的配对规则，给之前 OLED OTA 的 Ixora 资产补上一个同名的明确控制器候选；还没有直接验证那份 plist 被哪个函数加载，也不能据此判定整块面板由谁供应。
+- 本机当前的只读 IOService 枚举：`AppleParadeDP855TCON` 1，`AppleSamsungIxoraTCON` 0，`AppleDCPTCON` 0；之前证实这一个 DP855 的实际连接是 SPI。说明安装了同一个多控制器 kext 不意味着 M4 绑定 Ixora 或 tcon-epic，后续可从明确匹配的 DP855 路径继续。没有连 IOKit client、读 EEPROM 或写设备。
