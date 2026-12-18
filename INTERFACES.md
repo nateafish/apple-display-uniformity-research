@@ -209,3 +209,8 @@ Mac 恢复连接后，从两份 T8132 DCP 镜像解压检查。两者各有独�
 
 - 在本机两份 M4 主机内核缓存中，`IOMobileFramebufferUserClient` 都有具名的 `s_set_block`、`isSetBlockEnumAllowed` 和 `detectSetBlockClientType`；较新镜像经反汇编确认入口先校验输入、调用 `isSetBlockEnumAllowed`，该调用返回否时不进入成功分派。权限分类函数在两个版本都直接引用 `com.apple.private.iomfb.set-block-client-profile`，同一权限键也在原厂加载器的签名权限中。不能因为函数可被链接就认为应用能写入任意类型。
 - 内核中另外定位到 `IOMobileFramebufferAP::set_block_dcp` 和 H16G 的 `IOMFB::UPPipe2::set_block_dcp`，尚未验证本次解析出的 BCAL 在两分支中具体走哪条，亦未采集该屏运行态确认。结论限于：除了 FDR 数据信任检查，Apple 这条写入入口还有独立的客户端授权检查。未调用、未试权限、未修改设备；不探索绕开签名或权限检查。
+
+### 12 月 19 日 05:00（北京时间）｜把主机的分块提交定位到两个 DCP 消息标签
+
+- 只读解析较新的主机内核：`IOMobileFramebufferAP::set_block_dcp` 与 `IOMFB::UPPipe2::set_block_dcp` 都先组装参数块数据及索引再经调用提交。前者提交标签为 `A491`，后者为 `A119`，不是相同消息。两版 T8132 DCP 固件都含两标签的唯一字面量，可用来查找接收分派。尚未把某次 BCAL 提交映射到其中一个标签；标签存在本身不代表设备实际接收。
+- 下一步只读核对接收分派及 BCAL 的最终处理是否与此前验证的背光状态限制一致。尝试读取已经存在的校准日志，仅拟输出合计，因扫描无及时返回已停止；不把它当作「从未加载」。无试写、无运行时状态变更。
