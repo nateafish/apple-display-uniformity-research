@@ -247,3 +247,7 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 ## 08:20 更新：在 M4 系统中找到 Ixora 与 DP855 的确切驱动匹配
 - 本机 M4 `26C60` 的 `AppleDPDisplayTCON.kext` 安装清单将 `AppleSamsungIxoraTCON` 匹配到 `AppleARMSPIDevice`、`samsung,IXORA`；将 `AppleParadeDP855TCON` 匹配到 `parade,DP855`，列有 SPI 与 I²C 两个入口。同一清单还有独立 `AppleDCPTCON`，匹配 `AFKEndpointInterface` 及 `EPICName=tcon-epic`。这是苹果安装驱动中的配对规则，给之前 OLED OTA 的 Ixora 资产补上一个同名的明确控制器候选；还没有直接验证那份 plist 被哪个函数加载，也不能据此判定整块面板由谁供应。
 - 本机当前的只读 IOService 枚举：`AppleParadeDP855TCON` 1，`AppleSamsungIxoraTCON` 0，`AppleDCPTCON` 0；之前证实这一个 DP855 的实际连接是 SPI。说明安装了同一个多控制器 kext 不意味着 M4 绑定 Ixora 或 tcon-epic，后续可从明确匹配的 DP855 路径继续。没有连 IOKit client、读 EEPROM 或写设备。
+
+## 08:30 更新：tcon-epic 是有明确匹配条件的独立服务，不是 M4 已用总线
+- [m1n1 AFK EPIC 公开实现](https://github.com/AsahiLinux/m1n1/blob/1c6e5d8914628250709350418546f6bdc426f8cd/proxyclient/m1n1/fw/afk/epic.py#L331-L351)对 DCP ANNOUNCE 优先取发布属性里的 `EPICName`，查已知服务并挂到相应通道，不匹配则记录未知服务。这解释了 AppleDCPTCON 为什么能通过 `EPICName=tcon-epic` 配对，未在所查开放代码中定位 TCON 专用消息实现，也未观察这台 M4 正常运行时注册该类。与本机 DP855 SPI 入口应分开跟踪，不能猜测命令或通过陌生入口发包。
+- 向后两条可升级证据：正常装载上下文中谁消费 DP855 的补偿元数据；找到与同代 OLED 的 Ixora 匹配后的正常读路径，再判断能否成为跨代正对照。没有新写入方案。
