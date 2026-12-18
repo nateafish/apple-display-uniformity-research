@@ -279,3 +279,9 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 - [VESA eDP 1.4 发布说明](https://vesa.org/featured-articles/vesa-improves-mobile-device-battery-life-and-display-performance-with-upcoming-release-of-embedded-displayport-edp-version-1-4/)确认有可选 regional backlight control。[Linux 上游 `drm_dp.h`](https://github.com/torvalds/linux/blob/master/include/drm/display/drm_dp.h#L966-L1013)把 X/Y 区域能力、动态背光使能、区域背光使能和区域亮度更新分开定义；相较之下，[上游 `drm_edp_backlight_set_level`](https://github.com/torvalds/linux/blob/master/drivers/gpu/drm/display/drm_dp_helper.c#L3919-L3965)的路径只写一个背光亮度或面板目标亮度，并不操作区域字段。这是可区分的标准接口，不是 M4 认识。
 - 与 M4 关联目前只到 DP855 驱动及显示传输路径；通用 AUX 符号不能断定面板宣告或开放此可选能力。即便读到区域字段，标准区域也不等于物理 Mini-LED 分区，更不证明用户系数能叠加于动态局部调光。下一步只检查已缓存、已公开可读的内屏能力元数据；没有正常读路径就停在未知，不试写 DPCD 或使用未知 selector。
 - 并行保存 [局部调光开/关 opt-in 对照](experiments/LOCAL_DIMMING_PRESET_AB.md)，用于测量暗斑的内容依赖，不用于证明写接口。
+
+## 09:42 更新：找到量产 Mini-LED 笔电的背光补偿查表日志
+- 两份公开 Asahi 启动日志（[16 英寸 M1 Pro](https://gist.github.com/ElSamhaa/a0108da2683c411f0e0b54c893477cf7)、[M1 Max](https://gist.github.com/ah-/25eb6fba1000322de8e1675226487162)）里，内屏 DCP 的 `IOMFB setup_table` 尝试查找 `display-backlight-compensation-v1`，未找到后回退默认表。这是量产机器运行固件的查找行为，不是专利推断；两份日志都没有展示查找成功或表结构。M1 Pro 日志的 `PCC2DBlm` 是另一个统计诊断，不能据此合并两者。
+- [iPhone 12 OLED 的公开设备树](https://gist.github.com/pwn0rz/74376e3984688b651fcb5183ed2d40c8)使用不带版本后缀的同类名称，指向 `syscfg/DBCl`。因此不仅 Mini-LED 场景会用近似命名，不能从名字猜索引、二维布局或来源。不同设备和带后缀的表不视为同一份。
+- 本机 M4、26C60 的已发布注册信息：IODeviceTree 457 节点；以 IOMobileFramebufferShim、AppleParadeDP855TCON 和 DCPAVServiceProxy 为根的三层 IOService 快照分别 11、7、1 个节点。仅按键名查找前述补偿表、DBCl、DPCD 及区域背光元数据，不回传值或原始快照，未命中。内屏现有能力标记不变。固件所指 registry 未必是这些宿主视图；负结果只覆盖所查节点和属性名。
+- 下一条关键证据是正常的初始化路径怎样提供该资源，或一个带有效位置维度的同类表。不要通过写入缺失键试探；不改固件或面板。本轮未发 AUX 命令或打开驱动客户端。
