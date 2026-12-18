@@ -334,3 +334,8 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 - [Apple 平台安全指南](https://support.apple.com/guide/security/boot-process-for-a-mac-with-apple-silicon-secac71d5623/web)明确显示控制器的系统配对固件会在启动阶段做签名核验；本机更新暂存的 dven 也有单独的签名清单封装。该资料不描述 DUCl 的运行时发布策略，不能外推至所有校准数据，更不应尝试修改 IMG4 或改变启动安全设置。
 - 在较新 J604 固件静态跟到 `AppleDCPDisplayService.cpp` 的消息分派：它将收到的属性对象的名字与 `twod-uc-compensation` 比较，进入“重新加载二维均匀度校准”分支。**它没有把通知里的任意系数缓冲交给解析器**：分支只从管线取既有对象，交给内部重载包装，二维解析器再按键向属性提供方单独请求指针和长度。另有 ADCl FDR、Gamma 等独立重载分支。不知道这些属性最初由谁发布或在哪层核验，不能称为未签名输入、任意数据注入或可对外调用的 setter。
 - 下一条证据应来自正常路径的属性发布者，例如原厂校准或驱动看起来如何获得已批准资产，并确定能否让用户提供自定义数据；已证明“重载通知”等同“上传系数”的假设不成立。未改变安全设置、未写系统或硬件、未发消息给设备。
+
+## 11:50 更新：原厂维修数据有独立的信任流程，但尚未连到 DUCl
+- [Apple Parts & Service](https://support.apple.com/en-us/123123)说明合格零件的逐件校准数据在制造时上传，由维修流程取回；[Repair Assistant](https://support.apple.com/en-us/123128)把 2024 款 MacBook Pro 的显示组件列入支持范围。其“显示配置文件转移”的特别说明仅针对 PROLED XDR。不能把旧 M4 的维修支持当作它也有同样的转移机制，或当作可以上传用户系数。
+- 只读检查本机 26C60 的 `CoreRepairCore` 导入，确实调用体系上依赖 `libFDR` 的密封数据校验、清单和信任对象读取符号（导入不保证每条分支都经过）。它的常量还含 `ADCL`；但 scoped 常量检查在 CoreRepairCore、MobileSoftwareUpdate、ProDisplayLibrary 与 libFDR 未命中精确 `DUCl` 或 `twod-uc-compensation`，也未把 `ADCL` 与 DCP 的均匀度重载连到同一路径。不能从 FDR 存在推定目标表一定由服务器下发或它的校验位置。
+- 确认正常维修路径能处理受信校准，不用程序试调用、不开维修会话；当前没有找到 M4 二维网格的正常发布者。优先从固件的属性提供对象反向追，而不是用密封 API 做写入实验。
