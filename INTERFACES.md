@@ -1,0 +1,16 @@
+# 接口索引：哪些能写、写的是什么
+
+截至 2026-12-18 08:30（北京时间）。以具体运行结果、驱动正常调用、接口定义三个层级区分证据。**没有已验证可写 M4 内屏空间 RGB 增益或位置相关灰阶 LUT 的接口。** 下文的“写入”是指某入口声明或已有正常用途，不指已在这台机器试写。
+
+| 组件 / 接口 | 读写状态、参数及已证功能 | 权限与适用范围 | 后续如何验证 |
+|---|---|---|---|
+| CoreGraphics transfer table + ColorSync ICC | 本机读取：1024 个 RGB 曲线样点；ICC 的 vcgt 为公式。公开全局曲线 setter 无坐标 | M4 本机只读实测；不是扫描输出或光学响应 | 不再作为空间接口追；[实测记录](https://github.com/nateafish/apple-display-uniformity-research/blob/25571164ae297d2aba560931e8b6258d2f62548a/RESEARCH_STATE.md) |
+| DisplayServices / Asahi backlight | 擅长设置整屏亮度，参数是全局标量，而非分区系数 | 不把 Linux 支持直接外推到本机 macOS | [实际驱动](https://github.com/AsahiLinux/linux/blob/201be96df5654336bdcbe1da2103f193d7a0b940/drivers/gpu/drm/apple/dcp_backlight.c#L202)；不作为空间接口追 |
+| DCP `set_matrix` / gamma | 驱动正常用全局 3×3 CTM；版本化协议还列 gamma 表、独立帧交换矩阵。未见空间位置参数 | 已见 Linux 正常调用，M4 实机未发 RPC；通用块职责不明，不试发 | [调用点和协议区别](https://github.com/nateafish/apple-display-uniformity-research/blob/c420c945fb032f15cd66fd5d43212cbf7c389f9d/RESEARCH_STATE.md) |
+| M4 `uniformity2D` / `PCC2DEnable` | 本机内屏属性已见；布尔或标量，未见 XY/RGB 载荷。其他项目写布尔标志，不代表加载地图 | 未在本机修改；不确定 DCP 或 TCON 哪一层应用系数 | 顺正常调用找载荷消费者；勿把固件→主机属性回调当作入口 |
+| `AppleParadeDP855TCON` / SPI | 本机实际绑定。内屏模块声明 EEPROM 和寄存器组件；公开恢复工具能在独立恢复流程中供给厂商 TCON 固件，不是校准上传 | 只读枚举；未开设备客户端或读写 EEPROM。生产写入需独立安全依据与授权 | [三类匹配](https://github.com/nateafish/apple-display-uniformity-research/blob/1d879d2005e2ce4378ef6ee8b7452dd9e7dc8f6d/RESEARCH_STATE.md)；找正常加载/消费链 |
+| `AppleSamsungIxoraTCON` / `tcon-epic` | 苹果系统安装清单有两类匹配；M4 当前都没有对应活动实例，OLED 的 Ixora 文件未验证实际消费者 | 仅清单、跨机器的 OTA 与源码对照 | 需要对应 OLED 机型正常运行时证据；[配置资产异同](https://github.com/nateafish/apple-display-uniformity-research/blob/596f0fe458dad49bcbb0e2236729ece874ffc139/RESEARCH_STATE.md) |
+| `HIDDisplaySetPreset` | 本机系统框架导出写预设和检查可写能力的符号，未找到对应内屏服务；外接正对照只有亮度 | 私有符号，M4 未开客户端或调用；权限和载荷均未知 | [本机筛选](https://github.com/nateafish/apple-display-uniformity-research/blob/597071c0a2f0946cf6859c9132ee705de347085c/RESEARCH_STATE.md)；除非找到匹配内屏的常规调用，否则暂停此路 |
+| CALayer / WindowServer | 公共同窗滤镜可做 RGB 乘法对照；私有 backdrop 两窗程序已编译、仅验证分区矩阵设置，尚未测试渲染 | 不是原生校准；仅本人在场才显示实验窗，不接触系统设置或持久项 | [Codex 本机试验](experiments/CODEX_OWN_WINDOW_HANDOFF.md)；通过后再分别检验跨进程、HDR、局部调光、截图和开销 |
+
+原始技术证据和按时记录保存在 [RESEARCH_STATE](RESEARCH_STATE.md)。相机实测的旧遮罩结果不是 RGB 空间校准；后续可用[四状态测试页](experiments/optical-rgb-factorial-sdr.html)先检验左右是否受彼此图像内容影响。
