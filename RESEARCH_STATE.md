@@ -289,3 +289,8 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 ## 10:00 更新：启动日志不能把补偿表归到 NVRAM
 - [M1 Max 原日志](https://gist.github.com/ah-/25eb6fba1000322de8e1675226487162)在 `UnifiedPipeline::start_ios_gated` 附近先记录找不到 Backlight 与 nvram 服务，再记录建立 AP 服务、刷新 RTP，随后是补偿表查找失败。可定位初始化阶段；不能根据行距判断表就是从 NVRAM 读取。另一个[标明 J316 的启动档案](https://gist.github.com/uzrgithub/540c427668b9aef0c34672450e9b1ad5)有相同相对顺序，不是表成功加载的样本。
 - [m1n1 接口表](https://github.com/AsahiLinux/m1n1/blob/1c6e5d8914628250709350418546f6bdc426f8cd/proxyclient/m1n1/fw/dcp/ipc.py#L610-L678)确实把 `create_nvram_service` 描述为无键值参数的回调，说明它不是直接按名装载目标表的调用；在同版本的 `manager.py` 与所查 Asahi Linux `iomfb_template.c` 也未见该服务的用途实现。此轮不升级 NVRAM 来源推测，不读写设备 NVRAM。改找正常 macOS 启动或驱动代码里有资源名、对象类型、查表轴至少一项的正证据。
+
+## 10:10 更新：本机更新暂存的签名包没有把板级 dven 内容换成逐机表
+- 在 M4 的系统更新暂存区只读找到与 J604 对应的 `Ap,DisplayVendorCalibration_J604-dven.img4` 一份，26,223 字节。只解析 DER 结构，确认外层 `IMG4`、13,983 字节 `IM4P`、12,230 字节带包装的 `IM4M`（结构术语参照 [blacktop/ipsw IMG4 文档](https://github.com/blacktop/ipsw/blob/master/www/docs/guides/img4.md)）。
+- 计算内层 **完整 IM4P** 的 SHA-384，在本机比对 26D5036g 同一 J604 板型目标清单：一致。此前已验证这一个清单摘要和多板型公共 dven 共享内容。因此至少这份签名封装并未替换内层参数为本机独有表。没有验证 IM4M 签名、不解析设备字段、没有上传摘要或二进制。暂存不是已经应用或当前屏幕读取的证据。
+- 内层 13,960 字节只观察公开标记的位置：`LCDA` 在 0、`HALB` 在 12；没有明文 `DBCl`、`display-backlight-compensation-v1` 或 `PCC2D`。标记缺失不排除二进制里有分区数据或下游别名。下一步区分 dven 的板型通用系数与运行期额外的屏幕个体参数，不把有签名误读成逐屏补偿。
