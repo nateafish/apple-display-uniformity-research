@@ -204,3 +204,8 @@ Mac 恢复连接后，从两份 T8132 DCP 镜像解压检查。两者各有独�
 
 - 本机 Apple `IOMFB_FDR_Loader` arm64e 不是仅含 BCAL 日志：初始化实际把 `0x10000853c` 注册到解析器的写回调组（`0x100001a34–0x100001a5c`），而该回调实际调用 `IOMobileFramebufferSetBlock`（`0x100008588`）。BCAL 分支把解析结果交给这组回调并按返回值记录成功/失败（`0x10000d498–0x10000d4e4`）；其内部块类型和结构大小与此前 DCP 同类解析逻辑吻合。这是已确认的苹果特权程序写入分区偏移的代码路径，不是布尔开关。
 - 仍需区分两个加载阶段：用户态解析器主动提交解析后的 BCAL 块，和固件通过 `dcp_resource_set` 收到整份 ADCL 缓冲区；目前没有证明前者经过后者。另需确认 J604 实际加载的原厂记录含有 BCAL 才能说这块屏开机安装了分区表。未观察调用、未提交块、未读取逐屏 FDR 记录。
+
+### 12 月 19 日 04:50（北京时间）｜内核接收 BCAL 写入所经通用入口会先做授权判定
+
+- 在本机两份 M4 主机内核缓存中，`IOMobileFramebufferUserClient` 都有具名的 `s_set_block`、`isSetBlockEnumAllowed` 和 `detectSetBlockClientType`；较新镜像经反汇编确认入口先校验输入、调用 `isSetBlockEnumAllowed`，该调用返回否时不进入成功分派。权限分类函数在两个版本都直接引用 `com.apple.private.iomfb.set-block-client-profile`，同一权限键也在原厂加载器的签名权限中。不能因为函数可被链接就认为应用能写入任意类型。
+- 内核中另外定位到 `IOMobileFramebufferAP::set_block_dcp` 和 H16G 的 `IOMFB::UPPipe2::set_block_dcp`，尚未验证本次解析出的 BCAL 在两分支中具体走哪条，亦未采集该屏运行态确认。结论限于：除了 FDR 数据信任检查，Apple 这条写入入口还有独立的客户端授权检查。未调用、未试权限、未修改设备；不探索绕开签名或权限检查。
