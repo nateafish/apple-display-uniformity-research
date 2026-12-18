@@ -244,3 +244,8 @@ Mac 恢复连接后，从两份 T8132 DCP 镜像解压检查。两者各有独�
 
 - 在本机 QuartzCore 的实际反汇编中，`CA::WindowServer::IOMFBDisplay::finish_update` 会在写显示 headroom、HDR 元数据后，以同一份 `Render::Update` 调用 `IOMFBDisplay::swap_gain_map`（缓存地址 `0x18E299BA4`）。后者实际调用两种 `GainMapGenerator::run` 实例，处理的还有显示内容交叠与排除矩形。前半段 `CAGainMapLayer::_copyRenderLayer` 则构造 `CA::Render::GainMapLayer`。因此逐帧增益确实属于物理显示更新线程路径，而不只是一份色彩描述或一个只对应用离屏图有效的函数。
 - 尚未证明普通窗口提交的 gain-map 图层会进入这个物理显示的生成分支；应用创建渲染层和 WindowServer 完成显示帧是两个不同证据点。下一步看 Render::Update 的图层收集器会排除哪些窗口、层或覆盖区域。HDR 元数据调用相邻不能当作 HDR 处理正确的视觉证明。在本轮没有打开窗口、设置增益或读取用户画面。
+
+### 12 月 19 日 06:30（北京时间）｜普通渲染树遍历与硬件增益图共享同一份图层列表
+
+- 本机 QuartzCore 的 `CA::Render::Updater::prepare_layer` 在符合图层标记条件时调用 `Render::Update::add_gain_map_layer`，传递实际层和已合成的坐标变换（`0x18E0BAE08–0x18E0BAE1C`）。收集器明确检查子类型与状态，符合条件后将图层引用及变换放入同一帧的更新列表（`0x18E0BF49C–0x18E0BF5F8`）。`IOMFBDisplay::swap_gain_map` 在硬件能力检查通过后实际读取该列表（`0x18E29E520–0x18E29E544`），而非另一份单独的出厂表。
+- 同一遍历还会收集一个独立的排除层列表，说明不能把一个窗口的 gain layer 等同于无条件覆盖整个桌面。此前只知道应用侧能构造 `Render::GainMapLayer`、输出侧能生成逐帧增益；本轮把中间的列表接通。剩余分界是一般应用的窗口如何被这份物理显示更新收录、哪些内容会被裁掉或排除。未操作窗口、未写驱动，也未把静态路径当成已实现全屏校准。
