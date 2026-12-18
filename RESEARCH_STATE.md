@@ -307,3 +307,8 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 ## 11:10 更新：早于 Mini‑LED 的 iPad 已有同名查表机制
 - [公开 A12X/T8027 启动记录，约 465–483 行](https://gist.github.com/networkextension/44d8b9d12b66a18f3f1475a822f12c3d)中，旧 `UPPipe_H11P` 显示管线运行 `IOMFB setup_table`，找不到 **无后缀** `display-backlight-compensation` 时同样回退。与此前 OLED 设备树仅有键名不同，这是旧硬件上可观察到的查找行为。[Apple 原厂对照](https://support.apple.com/en-la/102255)区分旧款 iPad Pro 的侧入光与后来 Liquid Retina XDR 的二维直下式分区。
 - 结论限于：`setup_table` 和通用表名不足以把 M1 的 **v1** 定为 Mini-LED 分区表。不同后缀可能对应该代独立格式，既不能排除其存在位置索引，也无证据它等同旧款或 M4 的 dven。继续追 v1 需要一条只在 Mini‑LED 出现且带分区语义的证据，例如真实结构读取或可验证的消费调用；不再按同名搜索大量回退日志。
+
+## 11:20 更新：在 J604 的真实 DCP 固件中找到补偿更新线索
+- 从现有更新暂存区和 Preboot 只读检查五份 `t8132dcp`（两种不同压缩载荷）。它们用 [LZFSE 的 bvx2 格式](https://github.com/lzfse/lzfse/blob/master/src/lzfse_internal.h)；在内存中分别还原为 12,173,312 字节的 Mach-O。暂存新版本和其中一份 Preboot 载荷一致；另一份 Preboot 与之不同，还未把后者独立归属到当前运行 build。本轮未装载或执行固件。
+- 两个不同载荷均包含精确键 `display-backlight-compensation-v1` 与无后缀键；更重要的是，两者均包含明确的候选成功日志模板：`display-backlight-compensation-v1 was successfully updated in DCPExpert`。无后缀键附近同时有读到长度、未找到、DBV 转 nits 的日志。单凭字符串邻接不能证明从苹果的哪个上游接口更新，也不能证明这个表按位置索引或真的改变驱动。
+- 同一固件中还有一组可区分的词：`twod-uc-compensation`、`UPBlock_PCC2DBlm_v5.cpp`、`PCC2DLedAccelOut`、`BypassPCC2DLed`；已在本机注册信息独立看到后一个开关。应分别追通用亮度曲线和二维补偿的消费函数，不把它们凭名字合并；这两个 DCP 内层未见 `LCDA`、`HALB`、`J604-dven` 明文，并不能排除外来二进制资源。下一步沿日志字符串的静态代码引用定位调用方与参数，不执行或尝试未知接口。
