@@ -27,3 +27,7 @@
 ### Pro Display Calibrator 官方「完整校准」是可写的用户功能，不是已知分区入口
 - [Apple 支持：校准范围与恢复出厂](https://support.apple.com/en-au/guide/mac-help/mchlff4659b7/mac)明确把完整校准的可写范围描述为白点、三原色、亮度、Gamma，并提供 Reset All。这个功能不是只有读数；但文档没有位置选取、逐区采样或导入增益图。另份[官方验证文档](https://support.apple.com/en-us/105101)明确将参考测试仪器对准屏幕中央；这只证明**验证**是中央测量，不证明完整校准里没有未公开的空间处理。
 - [完整校准操作文档](https://support.apple.com/en-gb/guide/mac-help/mchl628f5edf/26/mac/26)记有暖机、仪器要求和中途黑屏，并提示 MacBook Pro 的各参考模式可再单独做微调。它不能用现有相机二维图直接代替输入，也不应启动来探测接口。以前读到的 Banyan 色彩矩阵与温度/帧时长 PRC 仍与这些可写色彩目标一致；要重新提高空间优先级须看到定位测量、独立的空间参数类型或实际下游调用。本轮未打开或修改校准。
+
+### 动态增益图的版本对照
+
+[Asahi m1n1 的 DCP 版本化协议源码](https://github.com/AsahiLinux/m1n1/blob/main/proxyclient/m1n1/fw/dcp/ipc.py#L830-L874)在部分 macOS 14 固件分支中识别了 `remove_gain_maps`，以 `IOMobileFramebufferUserClient` 为参数。可将它作为较早版本存在动态增益图清理机制的旁证；不能仅从参数推断所有权或允许第三方调用，也不能把该版本的消息移植到本机 26C60。源码没有在这组相邻定义里给出对应上传契约，所以不把「有清理」写成「找到提交」。与静态校准表改写分开看。
