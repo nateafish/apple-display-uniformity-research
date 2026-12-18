@@ -452,3 +452,9 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 
 - 继续追 `UPBlock_ABG_Base_ABG` 的注册回调和 `program_regs`。属性变化回调核验消息类型，读取一个小标志，标记硬件需更新并通知显示流程；实际 `program_regs` 再取布尔配置决定走哪一支。这里没有传入增益表字节。不能把这条可变控制路线等同为上传自制空间表。
 - 与此同时，`ABGM` 解析器确实接收结构化数据并复制其地图，但还没把这条路径从初始化/资源配置连到任意应用有权发起的运行时加载。下一步应找正常资源生产者或公开可验证调用，而非继续枚举只在固件里出现的旗标。若没有可追的加载契约，保留 ABG 为硬件研究结论，实际产品优先验证已准备好的跨窗 RGB 叠层。
+
+### 2026-12-18 16:20 CST · macOS 主机端发现 gain-map 图层与显示交换链
+
+- 本机 26C60 的 QuartzCore 导出 `CAGainMapLayer` / `CAGainMapExclusionLayer`、区域交叠和收集增益图的渲染更新函数，以及 `GainBorder` / `GainFill` / `GainBorderRenderFill` 模式。它还实际导入 IOMobileFramebuffer 的 `IOMobileFramebufferSwapSetGainMap`；后者另导出 `IOMFBGainMapCapSetBuffer`。SkyLight 则有按显示器查询 *non-compositing gain-map mode* 和按窗口标记支持的导出。这是一条从合成器往显示提交追的真实线索，和原厂静态校准路径不一样。
+- 只读 Objective-C 元数据确认两种图层都是真实 `CALayer` 子类。GainMap 层有 `renderMode`、`intersectsContents`、`maskableByExclusionLayers` 等，排除层有 `exclusionMode` 与采样阈值。没有公开的 RGB 系数属性，也未确认是通过父类内容、系统内部缓冲还是其他方式填数据。
+- 未证实类、提交函数和 ABG 固件在这台机器上构成一条实际调用链；还不能区分该路径的窗口边缘控制、HDR/内容增益和真正可用于全屏校准的能力。下一步优先查苹果正常客户端如何生成这些 layer 的有效负载及支持范围，只做静态核对。没有创建私有图层、调用显示交换接口或修改机器。
