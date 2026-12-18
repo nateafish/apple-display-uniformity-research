@@ -193,3 +193,9 @@ Mac 恢复连接后，从两份 T8132 DCP 镜像解压检查。两者各有独�
 
 - 两个本机 J604 `kernelcache.release.mac16g` 缓存的 Mach-O fileset 均在 `com.apple.driver.AppleMobileDispH16G-DCP` 中含 `UnifiedPipeline2::trigger_user_cal_loader()`。它不只是一个符号：两版函数有同结构的条件分支；其中一支把 `IOMFBLaunchFDRUserCal` 和值 1 交给对象的属性设置调用，然后转另一对象方法。另一支直接返回。新版、旧版缓存内的函数均已逐段核对，不能因此认定当前会话实际触发过。
 - 这证实旧版 Asahi 所记的宿主触发动作在这两份 M4 主机内核镜像中有对应实现，且给出了用户态接收方的可检索键。它本身不接收或发送 ADCL 数组，不能与 `dcp_resource_set` 直接画等号。下一步找该键的正常用户态观察者、FDR 数据获取以及后续资源提交三段，不改属性、不重载。仅在内存中读系统资产，没有保存/上传 kernelcache 或逐屏记录。
+
+### 12 月 19 日 04:20（北京时间）｜定位到 macOS 原厂校准加载程序与信任检查
+
+- 本机系统 launchd 清单 `com.apple.iomfb_fdr_loader` 将 `IOMFBLaunchFDRUserCal=true` 匹配为 `com.apple.fdrusercal.load` 事件，并配置 `/usr/bin/IOMFB_FDR_Loader`。也单列 `IOMFBLaunchFDR` 的普通加载事件。至此触发属性到用户态程序是由实际清单确认，不是程序名猜测。
+- 该程序的签名权限包含 FDR 访问及 `com.apple.private.iomfb.set-block`。在本机 arm64e 实现的正常 FDR 路径中，`AMFDRSealingMapCopyLocalData` 调用（`0x100003f58`）后，`AMFDRGetTrustError`（`0x100003f7c`）用返回空错误的分支进入取 CFData 的指针与长度并交给下一级（`0x10000431c–0x100004340`）。这是实际信任检查，不是把指针认证或面板身份匹配误认为验签。
+- 同一程序有真实 `IOMobileFramebufferSetBlock` 调用，以及 ADCL/BCAL 解析诊断。但尚未把「这次取出的某类记录」逐项追到「与 DCP `dcp_resource_set` 对应的那次提交」。权限存在与正常 FDR 读取的信任检查是已确认的两处边界；不等于所有校准记录都走同一段检查，也不等于已证明 DUCl 自身验签。未运行加载器、未发配置、未读逐屏资料。下一步核对受信任数据的分派以及 DCP 接收端对应的块。
