@@ -103,3 +103,7 @@
 从两份本机 `iBoot.j604.RELEASE.im4p`（1,186,279 / 1,185,902 B）解析 IM4P、分别解压 LZFSE，均得到 3,108,104 B。静态模板与公开 Registry 未出现的 `twod-uc-compensation` 在两份解压固件各出现一次，均位于解压数据偏移 0x2ee0bc；前四字节是 `lCUD`（按小端解释的 FourCC `DUCl`）。它是间距均为 0x24 的记录之一，前后还有 `DPCl` 对应 primary-calibration-matrix、`GLCl` 对应 gamma-calibration-lut、`DBCl` 对应 display-backlight-compensation、`LBCl` 对应 backlight-calibration，以及 display-temp-compensation、vcom-uniformity-compensation 等。这里只证明类型与名称成对编入固件，不把这些记录先验等同于 DCP 的 BCAL 或同一份 EEPROM 数据。两份解压后的 iBootData（各 272 B）未命中上述网格键。
 
 证据把上游调查推进到正常 iBoot 显示校准流程：下一步只读追踪描述符表的引用及解析、发布位置，确认是读取、复制还是发布，以及公开 Registry 与 DCP 接收路径之间的差别。没有抓取面板数据；尚未观察运行时载入、验证成功或签名判据。Asahi 的[正常启动互操作记录](https://github.com/AsahiLinux/docs/blob/main/docs/platform/open-os-interop.md)说明 ADT 可承载启动时机器信息，但不能替代这台机器的发布证据。
+
+#### 确认不是孤立字符串：iBoot 初始化会复制校准描述符（23:30，北京）
+
+在其中一份 J604 iBoot 静态反汇编中，定位到函数主动取描述符表的起始地址（表名列从 0x2ee028 开始；首条类型字段在其前 4 字节），按分组读取并经过分组条件后，把 0x550 字节的整组描述符复制到固件运行时表，递增条目组计数；有一次性初始化标志和直接调用的包装器。本轮证据从“二进制有名称”推进到“可达初始化代码使用这些描述符”。0x550 是描述符数组组拷贝长度，不能当作 DUCl 网格长度。未证明本机实际选中哪个分组，也未找到任何读取逐屏记录、验签或把数据交给 DCP 的直接证据。下一步追初始化产物的消费者，标明查到的是正常校准记录读取还是向下游发布。仍为只读分析。
