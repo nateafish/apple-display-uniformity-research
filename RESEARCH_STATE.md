@@ -436,3 +436,9 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 - J604/T8132 暂存固件实际执行的 `DisplayDataBlockParser.cpp` 分支解析 `ABGM`：它复制一段增益图数据再交给内部块回调，字段有 `width/height/start_x/start_y`、边缘增益模式、位数、位置数与游程数。固件也保留 `UPBlock_ABG_Base_ABG::program_regs`，以及独立的 `enableABGDynamicMap` / `selectABGDynamicMap` 运行时属性名。图块解析明确存在，动态属性名不证明可上传新图，也尚未证实 J604 面板正在启用这个模块。
 - 对照 Apple 自己的 [Dynamic arbitrary border gain 专利](https://patents.google.com/patent/US20240078949A1/en)：ABG 指用于显示边缘抗锯齿的空间增益，描述了可按子像素颜色与位置变化的基础图与动态图。这里是专利给出的用途，与固件名称、边缘与坐标字段吻合；没有证据把它等同于出厂色度校准，也没有证据确认已覆盖刘海下方目标区域或能由第三方写入。
 - 相邻的 LACS 路径同样出现 gain map，但属于另一套处理。先不把其测试模式提示当作 ABG 的权限。下一步追 `selectABGDynamicMap` 语义究竟是选已有图、改变动态图位置，还是正常支持加载新图；同时先确认 J604 实例是否真的配置此硬件。只读，不试私有调用。
+
+### 2026-12-18 15:40 CST · ABG 是机型配置相关模块，不能把固件里有代码当成内屏启用
+
+- 追到 `UPBlock_ABG_Base.cpp` 的 `did_boot`：ABG 路径读入底层配置后，有在参数缺失或不匹配时明确禁用自己的分支。另一处 `program_regs` 按实际画面尺寸继续处理，获取不到尺寸则走错误分支。二进制里存在解析器和属性表，本身不回答该机器当前路径是否开启。
+- 本机只读遍历三棵 framebuffer 根节点与 IODeviceTree 的属性名，未找到 ABG/边缘增益的可见同名项；没有读取或传出逐屏原始值。这是公开可见范围内未观测到，不是模块不存在。已完整解析的 J604 共享 `dven` 里也无 ABGM 独立块，不能排除它由别的配置供给。
+- [Apple 的 ABG 专利](https://patents.google.com/patent/US20240078949A1/en) 举例：静态边缘图与动态增益图在重叠时可以分优先级，不一定相乘。若日后找到受支持的动态入口，确认不破坏原厂刘海与屏幕边缘处理是单独验收项。现阶段继续找正常系统调用证据，不把属性名称当可写接口。
