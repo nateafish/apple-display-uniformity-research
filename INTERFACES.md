@@ -51,3 +51,9 @@
 [Jinwoo Kim 的独立示例](https://github.com/pookjw/GainMap/blob/main/GainMap/GainMapView.m) 不是在 SpringBoard 内改系统图层：它在独立 UIKit 应用中用 `CAGainMapLayer` 当视图底层，通过 [ViewController](https://github.com/pookjw/GainMap/blob/main/GainMap/ViewController.swift) 对比普通黑底圆角与两种增益模式。项目配置未发现自定义 entitlements 文件，代码只提供几何、模式和黑色背景，没有上传三通道系数。作者[记录](https://pookjw.github.io/Develop/About_CAGainMapLayer/article.html)称 iPhone 14 Pro 系列与模拟器可见效果，并指出其他设备黑屏；这既非 macOS 证明，也非已证实的真实 RGB 写入。不要试运行该项目或用相同方式在 M4 上直接提交。它把待查问题缩小为：macOS 上是否有常规窗口的受支持模式，以及是否有非几何、可由调用方提供的三通道数据。原定普通双窗实验与此互不替代。
 
 **Asahi 运行时背光对照：** [`bl_update` 提交](https://github.com/AsahiLinux/m1n1/commit/5a7b7e411d9696e692862a048ca38556a4e5cc11)确认已识别的帧交换能触发普通背光更新；[已标注结构](https://github.com/AsahiLinux/m1n1/blob/5a7b7e411d9696e692862a048ca38556a4e5cc11/proxyclient/m1n1/fw/dcp/ipc.py#L462-L475)对应该帧的一项标量亮度及电源状态，而不是分区数组。证据只排除把这组已命名字段当作 BCAL 上传，未解释其余未知字段，也不证明此 ABI 适用于 M4。未执行调用。
+
+### PCC 的另一类空间补偿：重建背光后改液晶像素
+
+苹果 [WO2022046569A1](https://patents.google.com/patent/WO2022046569A1/en) 图 7 把 BRC（背光重建）放进 PCC；图 9–10 把重建网格点与实际 LED 位置分离。算法以各发光元件的亮度估计和光扩散权重重建每个网格点收到的光，系数可由局部内存中的 SVD 参数形成；色度路径另加 X/Y 与 Z/Y 项，转到线性 RGB，随后按目标光色与重建光色计算 RGB 增益。它处理的是亮灯方式造成的光学分布，并能调整面板像素；不同于写入 BCAL 的每分区偏移，也不同于固定的 DUCl 面板图。
+
+本机 26C60 的内屏 IORegistry `disp0` 已见 `DisablePCC2DBrc` 和 `BypassPCC2DLed` 布尔属性，外部显示节点没有同样的组合。这只是专利术语与实机命名吻合，不能断言该算法在当前屏幕完整启用、找到其参数所在处，或存在公开可写入口。具体后续判据：若目标灰块的 RGB 码值和画面的全局直方图都不变，移换邻近亮块后目标出现可重复色变，则固定校准图不足以描述该条件；不能仅凭这一试验确认是 BRC，光学扩散和别的局部调光环节也会造成变化。可用私库已有的 `optical-surround-sdr.html` 做这一区分。未运行显示写入。
