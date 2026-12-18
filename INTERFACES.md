@@ -43,3 +43,5 @@
 - 最优先区分 Pro Display Calibrator 里的两条数据线：随测试画面切换的预置亮度图，和校准结束后的结果交付链。先追后者的数据类型与消费方；只有证据表明它包含二维坐标或分区系数，才值得继续查它与原厂网格的关系。未启动校准、未改变设置。
 
 **26C60 本机只读补充：** 系统 Pro Display Calibrator 主程序的实际导入有 `Banyan.packBacklightPWMGains(curTaps:pwmTaps:pwmGains:timestamp:)`，参数是三组无符号整数，没有显式屏幕行列或 x/y；同一程序的 BLU 数据整理方法名为 `sanitizeAndSaveBLUCalDataToArray:`，并有“背光增益编码”和“提交用户校准”诊断文本。主程序与随附 XPC 都含 `ProDisplay_CommitUserCalibration` 和独立的 Studio Display 变体。后者目前是字符串证据，尚未证明与前述打包函数相连，也未证明 M4 的 Mini-LED 分支可达。不能据 `PWMGains` 猜成每分区增益；要看计算输出的数组长度由电流/PWM 档位还是由屏幕分区数决定，再确认提交的是哪一模型分支。未启动程序或服务。
+
+**跟进：该 PWM 打包路径不是已知的 BCAL 分区表。** 26C60 的 arm64e 主程序在调用 `Banyan.packBacklightPWMGains` 前，以三个固定上限依次构造数组：12 个 16-bit 电流采样点、16 个 32-bit PWM 采样点、192 个 16-bit 增益项（12×16），再按这个顺序传入。这里没有取屏幕分区行列，也没有把每个分区偏移当成参数。结合参数名，这段证据支持电流×PWM 的驱动响应表，而非屏幕 x×y 表；尚未独立验证 192 项的下游索引顺序。这只排除已见的 Banyan 打包调用，不能排除其他型号或其他校准提交路径。独立保留 `BCAL` 的出厂载入线与 ABG 的可见画面增益路线。未调用任何校准接口。
