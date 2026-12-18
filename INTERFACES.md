@@ -133,3 +133,7 @@ Mac 恢复连接后，从两份 T8132 DCP 镜像解压检查。两者各有独�
 #### 白点表的去向：两路统一发布给 DCPExpert（01:20，北京）
 
 同一镜像中，两套 loader 下游的 `exportWhitepointCorrectionTable` 与 `exportWhitepointCorrectionTable2` 都以 `display-backlight-compensation-v1` 创建属性名，将转换后的缓冲包装成数据对象，最后从同一个虚表槽调用；成功分支的确切诊断明确写 DCPExpert。第二路在导出前独立调用白点表处理；第一路除 major 2 外还处理 major 3，后者从每组读取 16 位量，经转换并截去负值后输出 16 位小数位的定点数，再归一为 major 1。没有发现行列或每区索引参与这条导出路径。版本规整和内部属性发布是真正发生在代码中的写数据动作，但源头仍然是已加载的属性，不是普通进程输入。另有 `enableWhitePointCorrection` 名称；尚未确认其调用权限，也不是自定义表的证据。未调用内部 setter，未修改屏幕。
+
+#### BCAL 后续：区别白点属性更新与 ADCl 工厂校准重读（01:30，北京）
+
+确认 M4 DCP 中 `display-backlight-compensation-v1` 旁的重载日志为 “reloading KSF compensation”；`display-data-adcl` 对应的是独立的 “reloading ADCl FDR data” 日志，而 `twod-uc-compensation` 有另一条二维均匀度重载日志。ADCl 解析器还分别诊断厂商专用/全局校准数据的选择，以及 BCAL 块是否设置成功。这些名称与既有代码分析结合，优先指向“已加载工厂校准数据 → 选取数据 → 解析 BCAL → 交给背光模块”，而不是“DBCl 白点表 → BCAL”。仍缺本机可观测的 BCAL 实际来源、有效块内容和配置入口。日志用词 FDR 不证明特定密封格式、验签位置或厂商维修端可提交自定义数据。未操作系统设置或写入。
