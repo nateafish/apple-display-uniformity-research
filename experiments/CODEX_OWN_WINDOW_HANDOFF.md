@@ -57,3 +57,10 @@ SDR 跨窗通过后才做此项。按 [Apple 的 Metal EDR 指南](https://devel
 ### 10:30 补充：常数矩阵通过后，再识别作用域的传递曲线
 
 当前 `PatchView` 的 .25/.55/.80 是 sRGB 编码值，不是三档线性光。若通道系数 .8 在编码值上相乘、然后按 sRGB 解码，三档相对于未处理的物理线性光应约为 .651/.618/.608；若在线性 sRGB 光上乘 .8，则是 .8/.8/.8。系数 .9 对应的编码域预测约 .814/.796/.790，而线性域仍为 .9/.9/.9。这里用的是理想 sRGB 与相同原色基底，不是本机实测；真实的本机色域、系统转换、背光与相机通道响应都可能改变观测值。黑不抬起只能排除加性染色，不能证明矩阵作用在相机拟合所需的线性光。在候选实测中先用相同画面和开关相邻拍摄看相对亮度，确证后再决定如何换算 C106 以外的 RGB 系数。没有启动窗口或读取屏幕。
+
+
+### 2026-12-19 16:00：独立实现支持“替换背景滤镜”这一步，尚不支持 RGB 结论
+
+[BlurFocusPoC 的 Sources/main.swift](https://github.com/manobendro/BlurFocusPoC/blob/main/Sources/main.swift) 并非只调用 AppKit 预置效果：`BackdropView` 创建 `.behindWindow` 视觉效果视图，等系统背景层出现后，`crankBackdrop` 以应用构建的 Gaussian blur / saturation 替换 `backdrop.filters`。作者演示的是修改其他窗口的可见背景效果，而代码不读取这些窗口的像素。它独立支持当前测试夹具选用系统视图托管并替换滤镜的路线；没有测试单独的 RGB 对角矩阵、目标 M4/macOS 27.3、EDR、截图行为，或平滑二维增益。不是原生背光写入。
+
+[Zed #64284](https://github.com/zed-industries/zed/issues/64284) 在 macOS 27.0 观察到 `.selection` 不再产生背景层，`.underWindowBackground` 仍产生（自带 sdrNormalize）。目前夹具已经用后者并先确认实际层存在；不换成 `.selection`，不把默认预设导致的 HDR 变化归给单矩阵。先测常量 SDR、黑电平和两个灰阶。从未启动本机窗口，仍待用户方便。
