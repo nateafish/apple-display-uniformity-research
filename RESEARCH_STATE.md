@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 20 日 03:10，北京时间）
+## 当前结论与恢复点（12 月 20 日 03:20，北京时间）
 
-**最新一轮：** 03:10 [核对了两端同名线索](evidence/bcal-downstream-consumers.md#12-月-20-日-0310同名-iomfb_driver-不是已证实的传输端点)。`iomfb_driver` 在 AP 的实际用途是命名 work loop，不是已证实的传输接口；`disp0-epic` 描述挂在另一个固件端点对象，不能把它当作启动时保存的 Provider。后续继续追具体对象挂接和属性容器，未发现新的自定义分区写入口。
+**最新一轮：** 03:20 [核对通用固件启动的实际键](evidence/bcal-downstream-consumers.md#12-月-20-日-0320通用固件启动读到的是工作循环和电源标记)：`create-workloop`、`use-workloop-thread`、`regPowerEnable` 是执行和电源配置。启动缓存的执行对象和属性查询读取的容器是不同成员。下一轮直接从属性容器的构造/赋值和显示服务挂接追供数，停止沿工作循环找校准。没有实机应用或新写入入口证据。
+
+- 03:10 [核对了两端同名线索](evidence/bcal-downstream-consumers.md#12-月-20-日-0310同名-iomfb_driver-不是已证实的传输端点)。`iomfb_driver` 在 AP 的实际用途是命名 work loop，不是已证实的传输接口；`disp0-epic` 描述挂在另一个固件端点对象，不能把它当作启动时保存的 Provider。后续继续追具体对象挂接和属性容器，未发现新的自定义分区写入口。
 
 - 03:00 [区分固件端点描述和 ADCL 取数](evidence/bcal-downstream-consumers.md#12-月-20-日-0300区分固件服务描述与-adcl-查询)。AppleDCPDisplayService 初始化描述里找到 `disp0-epic`，描述中无 ADCL；另一条查询确实从 Provider 返回的数据对象取长度和字节。通用服务的同位方法查对象内属性容器，实际 Provider 类型尚待钉住。下一轮追正常启动调用传入的具体对象；仍未证实实机加载或找到自定义区表入口。
 
