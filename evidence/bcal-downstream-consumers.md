@@ -101,3 +101,13 @@
 
 - 在完整解压的 26D5036g T8132 DCP 副本中，`display-data-adcl` 字面串只有一个。检查直接 ADR 指令、ADRP + ADD 地址构造（同寄存器、16 条指令以内），以及常量与数据的对齐引用，得到已知的两个直接代码引用：`0x2fca30` 查询、`0x338668` 以名称分发重读；未见同名串的对齐数据引用。用已知 `twod-uc-compensation` 作对照，同规则重现其查询和重读；`primary-calibration-matrix` 找到三个直接调用点。扫描并不排除动态构造、另一镜像或上游字典传递，但不支持同一副本里有第三处用这个字面量直接发布 ADCL，停止重复搜这条。
 - AP 侧标准只读模块清单显示 `AppleDCP`、`AppleDCPDPTXProxy`、`IOMobileGraphicsFamily`、`IOMobileGraphicsFamily-DCP` 已加载。所查磁盘 bundle 有可执行名但没有相应独立可读二进制；不能把查不到独立文件写成没有驱动。它只定位到跨边界的下一处候选。后续优先用可公开获取的对应镜像静态查正常属性交接；不改系统、不提权，不从已加载模块推断它具体发布了校准。
+
+## 12 月 20 日 02:20：同构建 AP 内核集合
+
+对 [Apple 公开恢复包](https://updates.cdn-apple.com/2026WinterSeed/06090ef8-24f2-4eb8-8120-a45843c0d857/UniversalMac_27.4_26D5036g_Restore.ipsw) 读取 ZIP 索引和 J604 的指定成员，不下载整个包。26D5036g 的 J604 三个构建身份均指向 `kernelcache.release.mac16g`；成员 33,946,919 字节并匹配三个公开 manifest 的内容摘要。普通 LZFSE 解封装得到 127,877,120 字节的 Mach-O fileset；只读取镜像成员索引和字符串段，未写设备系统或固件。
+
+- `dcpexpert-service` 的单个完整字面串位于 `com.apple.driver.AppleDCP` 的 `__cstring`。这把服务线索归到了 AP 组件，不只是本机 IORegistry 同名。尚未从字面串追到属性发布。
+- 完整 `display-data-adcl`、`display-data-vdcl`、`twod-uc-compensation` 字面串在该 AP 集合各 0 次。只排除完全同名的固定 C 字符串，不排除字典透传、动态构造和其他镜像。
+- `backlight-calibration-parameters` 分别出现在 `AppleARMPlatform` 和 `AppleMobileDispH16G-DCP` 的 `__cstring`。前者同段也有 `lMinPanel`、`lMaxPanel`，后者同段有 `lMaxPanel`。结合先前 DCP 对全局亮度/脉宽参数的读取，现阶段不能把这条属性认作空间区表；需检查 AP 实际调用才能确定范围。
+
+下一步从 `AppleDCP` 中该服务名的实际调用区分创建、查找或转发，再查看普通属性字典是否有从平台侧整体传入的链路。此轮不证明本机加载 BCAL，也未找到自定义分区写接口。没有上传二进制。
