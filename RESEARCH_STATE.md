@@ -1,8 +1,8 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 20 日 00:40，北京时间）
+## 当前结论与恢复点（12 月 20 日 00:46，北京时间）
 
-**最新一轮：** 00:40 M4 仍离线，最后实机核对为 12 月 19 日 23:00（同一次启动，原厂加载器累计一次）。无新 BCAL 证据。连上后只在自然启动或服务运行次数增加时检查相应日志窗口，不主动触发。
+**最新一轮：** 00:46 M4 已自然更新启动到 26D5036g。[首次读到有效启动窗口](evidence/m4-fdr-loader-observed.md#12-月-20-日-0045-后26d5036g-自然更新启动首次有可见的启动窗口)：57 条原厂加载器事件，两条同等级 FFR 回退日志，但未见 BCAL 专用提交成功或失败。新版本加载器反汇编确认 BCAL 回调后仍会记录这两种消息。此次看见解析器却没看见 BCAL 分支，不等于机器没有 BCAL。后续静态追踪挂到已有的背光初始化与正常供数分支，不再用在线检查替代研究。
 
 - 接口对照（23:30）：[AMD Vulkan 局部调光接口](https://docs.vulkan.org/refpages/latest/refpages/source/vkSetLocalDimmingAMD.html)：它允许应用对交换链切换局部调光，参数只有开／关，不接受分区位置、增益或工作点数组。这是可写运行模式的对照，不是可编程分区校准，也不指向 M4 的写入能力。
 
@@ -18,7 +18,7 @@
 
 | 路径 | 最强证据 | 尚缺什么 |
 | --- | --- | --- |
-| BCAL，Mini-LED 背光区 | [26C60 原厂加载器](evidence/m4-fdr-loader-observed.md)存在本地 ADCL 字典 → 内存流 → BCAL 块 → 软件提交的明确路径；两版固件另有分区数检查、多工作点偏移与背光应用。[固件与公开资产证据](evidence/bcal-downstream-consumers.md)中的两份共享 dven 不含独立 BCAL 块。 | 本机仅有一次常规服务退出；退出码 0 与单块结果独立。未证实本机记录含 BCAL、提交成功或硬件应用，也未找到普通 App 可用的自定义表入口。 |
+| BCAL，Mini-LED 背光区 | [26C60 原厂加载器](evidence/m4-fdr-loader-observed.md)存在本地 ADCL 字典 → 内存流 → BCAL 块 → 软件提交的明确路径；两版固件另有分区数检查、多工作点偏移与背光应用。[固件与公开资产证据](evidence/bcal-downstream-consumers.md)中的两份共享 dven 不含独立 BCAL 块。 | 本机已看到 26D5036g 自然启动的解析日志，未看到 BCAL 专用分支；退出码 0 与单块结果独立。未证实本机记录含 BCAL、提交成功或硬件应用，也未找到普通 App 可用的自定义表入口。 |
 | DUCl，LCD 面板坐标网格 | 读表、网格插值和面板身份匹配有静态证据；它不是物理 LED 分区表。 | 面板身份匹配不是签名验证。DUCl 正常数据提供方和上游授权仍未闭合。 |
 | 原生 RGB 增益图 | WindowServer 至 DCP 的增益图路径存在；已确认的 R/G/B 系数来自屏幕边缘的子像素几何，不是 App 的测量位图。[证据](https://github.com/nateafish/apple-display-uniformity-research/blob/2d12fb057e1e0f63cd1b13f8ca9bf4966f579a32/INTERFACES.md) | 未确认普通 App 可提交自定义三通道图，也没有活动面板的端到端光学证据。 |
 | 背景 RGB 矩阵 | QuartzCore 单矩阵分支确实在渲染时分别使用 R/G/B 系数，区别于普通着色遮罩。[证据](https://github.com/nateafish/apple-display-uniformity-research/blob/cef00a5aea9ddcdfa02fd2f8dbe658527961094d/INTERFACES.md) | [双窗测试](experiments/CODEX_OWN_WINDOW_HANDOFF.md) 未上屏；先验证常量 SDR，才测重叠、平滑空间场、其他 App 和 HDR。 |
