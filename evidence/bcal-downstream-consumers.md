@@ -194,3 +194,9 @@
 读取本机已存在的三项 `IOMobileFramebufferAP` 属性字典，仅记录候选键的值类型，未保存或输出数值、设备标识或原始属性。三项均有整数 `brightnessCorrection`、`brightnessCorrectionB`、`calibrationType` 和布尔 `IOMFBBrightnessCompensationEnable`；其中一项有单个整数 `ModeBlm`、`BLMPLimitCfg` 及布尔 `BLMAHStatsLogEnable`。检查到的 `AppleDCPExpert` 和 `AFKEPInterfaceKextV2` 节点没有同一筛选口径下的键。不把 “校准类型” 的整数或“补偿启用”布尔视为 BCAL 记录提交或已下发。
 
 从同构建固件核对，`brightnessCorrection*` 和 `calibrationType` 的部分字面匹配是 `iomfb_RuntimeProperty_*` 的后缀，不能把匹配次数当调用次数；`BLMAHStatsLogEnable` 只是名字上像统计日志开关，未读写或开启它。对实际区表消费例程 `0x2c8da0–0x2c99d8` 的静态检查未见直接日志调用。下一轮仅核对哪些现有状态字段的正常赋值与接收或应用有关，优先比对正常只读记录。不重扫原启动，不作硬件或设置写入。
+
+## 12 月 20 日 05:10：两项候选状态确有独立的标量配置分支
+
+使用前后字符串边界分开属性名与 `iomfb_RuntimeProperty_*` 前缀项。普通 `brightnessCorrection`、`calibrationType`、`IOMFBBrightnessCompensationEnable`、`ModeBlm` 有独立的属性名表项。前两项的带前缀名称在固件属性分支分别由 `0x282314`、`0x28235c` 选取，均汇到 `0x281c48`，其成功路径读取 4 字节值并用标量和枚举项交给通用运行时配置；不传 BCAL 地址、长度或区号。这里仅说明它们有独立的标量取值路径，尚未穷尽其他产生原因，也没确认本机值由哪个分支产生。不能用它们作为已应用的旁证。没有更改参数。
+
+下一步转看正常图像处理端是否存在明确可观察的空间状态（区图或网格，而不是开关与亮度标量）。如仍无可见量，记录不可观察边界并继续查相邻的正常空间场处理，避免逐个名称重复审计。
