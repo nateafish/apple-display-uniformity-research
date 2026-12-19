@@ -35,3 +35,9 @@
 - 用户的 M4 离线。改用 [Apple CDN 的 26C60 UniversalMac 恢复包](https://updates.cdn-apple.com/2026FallFCS/1952b6a6-a97f-474e-882d-26dd7e2b32a8/UniversalMac_27.3_26C60_Restore.ipsw)（仅公开归档的 HTTP Range 读取；没有下载整包、执行恢复或运行任何本机写入）。ZIP 目录、清单和目标公开文件总共读取 2,567,038 字节。清单 ProductBuildVersion 为 26C60，三条 j604ap 身份中两条明确声明 Ap,DisplayVendorCalibration，均指向 Firmware/displaycalibration/J604-dven.im4p。13,983 B 的公开 IM4P 文件与清单两条 SHA-384 摘要均匹配；这只核对公开资产对应关系，不说明运行机器的配置状态。
 - 验证 IM4P 外层 OCTET 字节数，按已识别的 ADCL 格式逐块解析：FourCC 反序、块长以四字节计，要求块长不小于 12 字节且不超总长。13,960 B 内层恰好由 12 B 头、1×316 B BLAH、260×52 B BLSP、1×112 B BLTS 覆盖，**没有独立 BCAL 块**。这和 26D5036g 暂存 OTA 中 J604 dven 的块类型、数量和长度一致。未比较两文件全字节一致性；260 是块数，不是 LED 分区数。
 - 因此当前系统对应的公开恢复版与暂存 OTA 所观察的同名板级资产都不是直接按 BCAL 类型装入的分区表。这排除的是一份明确命名的资产及其直接供数方式，不排除其他包件、运行期数据、同一资产其他字段间接影响背光或 BCAL 在这台机器实际生效。下一步连接 26C60 后区分原厂加载器实际采用的正常记录类型与板级的基线路径，不从诊断成功或服务正常退出推定已提交。
+
+### 18:50 复核：两个公开恢复包里的板级资产逐字节相同
+
+按同样的 ZIP Range 方法读取 [26D5036g 的 Apple CDN 恢复包](https://updates.cdn-apple.com/2026WinterSeed/06090ef8-24f2-4eb8-8120-a45843c0d857/UniversalMac_27.4_26D5036g_Restore.ipsw)，与 [26C60 恢复包](https://updates.cdn-apple.com/2026FallFCS/1952b6a6-a97f-474e-882d-26dd7e2b32a8/UniversalMac_27.3_26C60_Restore.ipsw)比较。两者的目标条目分别与各自 J604 清单所列摘要匹配；两份外层 IM4P 的 13,983 B 完全相同，内层 13,960 B 差异 0 B，完整块表仍无 BCAL。两个清单还分别显示七个不同的 DeviceClass 共享同一条目摘要：j604ap、j614cap、j614sap、j704ap、j714cap、j714sap、j804ap。共享关系按清单统计，不是逐台机器取样。
+
+结论是这两份**公开恢复包**提供的是跨板型共享配置，不是逐块物理面板独有的偏移表。26D5036g 机器本地暂存 OTA 此前确认的是结构相同；本轮未重连做 OTA 与恢复包的全字节比对。未运行恢复、读取逐屏校准数据或验证该资产正在本机使用。
