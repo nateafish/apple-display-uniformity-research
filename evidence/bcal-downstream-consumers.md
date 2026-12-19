@@ -120,3 +120,9 @@
 - **AppleMobileDispH16G-DCP：** `backlight-calibration-parameters` 的两个引用各自先取外层对象，再读取数值。第一条读取 `lMaxPanel`，读不到有效非零值时退到 `lMaxProduct`；第二条读 `lMaxReachable`（邻近诊断指定最大用户可达亮度）。实看调用支持这两条是全屏亮度上限读取，不是二维校准。AppleARMPlatform 也有该属性直接引用，但未据此概括它所处理的整个字典。
 
 下一步从 AppleDCP 服务对象的普通调用跟到属性传递。不要再把显示驱动的亮度上限读取误列为分区入口。没有写固件、读取逐屏数据或上传二进制。
+
+## 12 月 20 日 02:40：确认 AppleDCP 在等待服务匹配
+
+用同一 AP 集合 AppleDCP 成员的间接符号表解析前轮直接调用。实际链是 `IOService::nameMatching("dcpexpert-service", nullptr)` → `IOService::propertyMatching(..., matchingDictionary)` → `IOService::addMatchingNotification(..., matchingDictionary, 0, block)`。驱动实例在注册调用后保存的是通知对象（`+0x2e8`）；此前相邻的 `+0x310` 是 `IOLockAlloc` 结果，不是保存匹配到的服务。另一个相邻分支使用 `OSSerializer::forTarget` 注册的属性名确认是 `DebugState`，与区表未建立关系。
+
+因此 AP 此处是监听另一个服务出现，并非直接注册校准供数服务，也不是提交数据。回调入口已定位（`0xfffffe0009349580`），下一步确认匹配回调建立的对象如何与普通显示属性入口关联。尚无证据认定哪个服务是逐屏校准的原始来源，或本机已应用 BCAL。没有执行任何硬件写入。
