@@ -134,3 +134,9 @@
 `_epiTimerTimeoutGated` 把待接对象同步至 `+0x2f8`，通过标准 `IORegistryEntry::getRegistryEntryID` 取其注册表 ID，使用 `dcpexpert-epi` 键发布该 ID，随后调用明确带符号的 `_setDCPExpertPowerState`。此处公开到 registry 的是服务对象标识，不是 ADCL 内容。跟查范围是匹配、定时及终止相关方法，不排除同一组件其他路径能处理显示数据。将这条监听支路降级；不把 `dcpexpert-epi` 当作逐屏记录或可写区表的线索。
 
 恢复点：回到 DCP 中确实取出 ADCL 字节的属性 Provider，从正常 Provider 的消息族和 AP 对端匹配，而不是再跟电源状态。未得 BCAL 应用或自定义写入证据；无设备写入。
+
+## 12 月 20 日 03:00：区分固件服务描述与 ADCL 查询
+
+返回 26D5036g T8132。确认创建 `AppleDCPDisplayService` 对象的方法表设置在初始化段 `0x387ae4–0x387b0c`。紧接着 `0x387b18–0x387ba0` 组装的 4 项描述字段实际是 `ep-if-properties`（其中有 `interface-id`）、`endpoint`、`name = disp0-epic` 和 `AAPL,phandle`，并非 ADCL 数据。把 `disp0-epic` 当作找正常端点的线索，不等同逐屏校准 Provider。
+
+调用者 `0x259514` 则由启动传入的 Provider 按键取对象，经数据对象的长度（`0x18ad78`）和字节地址（`0x18ad4c → 0x384688`）读取 ADCL。三份已定位的通用服务方法表在这个属性方法对应项均指向 `0x192840`，后者对对象内的 `+0x28` 容器调用 `0x18b98c` 读键。这给出“固件侧属性容器”的待验证模型；**尚未确定启动时这个 Provider 的具体类型**，不能把通用实现当成本机实测。下一步从显示服务的正常启动调用钉住 Provider，检查属性容器从哪里初始化。未改设备。
