@@ -1,14 +1,14 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 19 日 22:20，北京时间）
+## 当前结论与恢复点（12 月 19 日 22:30，北京时间）
 
-**最新一轮：** 22:20 M4 已重新连上。只读复核仍为 26C60、同次自然启动、加载器累计运行 1 次且退出码为 0；重连没有带来新的加载记录。未重扫已失去覆盖的启动日志，也未启动服务。继续等自然启动或运行次数增加，再查 BCAL 块级提交结果。
+**最新一轮：** 22:30 M4 在线，只读复核未见新启动或加载器再次运行。已校正档案里过时的恢复步骤：26C60 与 26D5036g 的公开恢复包比较已完成，不再重复取包；下一步是用[只读脚本](scripts/observe-natural-bcal-boot.py)在自然启动后检查逐块提交日志。提交成功、硬件写入和光学效果仍分开记录。
 
 - 通用接口对照（22:10）：[Linux DRM/KMS](https://docs.kernel.org/next/gpu/drm-kms.html#colorop-abstraction) 的平面增益是标量；[Android HWC DisplayCommand](https://android.googlesource.com/platform/hardware/interfaces/+/refs/heads/master/graphics/composer/aidl/android/hardware/graphics/composer3/DisplayCommand.aidl) 的合成后色彩变换是固定矩阵。两者都没有位置轴，不构成二维补偿接口，也不排除厂商专用模块。
 
 - 量产对照（22:01）：[Studio Display XDR 白皮书，第 8、10 页](https://www.apple.com/studio-display-xdr/pdf/Studio_Display_XDR_Technology_Overview_White_Paper.pdf#page=8)明确把像素校准和 2,304 个 LED 分区的光学特性分别交给 TCON 存储和应用。它证明苹果确有分区校准量产实现，但不能识别 M4 的 FDR 记录、执行位置或格式。M4 公共重校准已见的 Banyan 12×16 表仍按电流/PWM 分档；不因另一产品有分区校准就把它提升为可写空间入口。
 
-- 上一轮证据边界：苹果的[显示故障流程](https://support.apple.com/en-us/117310)和[诊断套件说明](https://support.apple.com/en-us/102488)：亮度或背光不均是报修症状，但 Display Anomalies 是交互式图样检查，公开说明未提供 BCAL 记录、提交或生效读数；不把诊断通过作为 BCAL 的证据，也不为此重启。恢复后先对比 26C60 与暂存更新的 dven，再追原厂加载器的正常输入记录。
+- 上一轮证据边界：苹果的[显示故障流程](https://support.apple.com/en-us/117310)和[诊断套件说明](https://support.apple.com/en-us/102488)：亮度或背光不均是报修症状，但 Display Anomalies 是交互式图样检查，公开说明未提供 BCAL 记录、提交或生效读数；不把诊断通过作为 BCAL 的证据，也不为此重启。26C60 与 26D5036g 的公开恢复包已对照：[复现脚本](scripts/compare-public-j604-dven.py)均未发现独立 BCAL 块；这个阴性结果只适用于板型共享资产，不适用于本机 FDR 数据。
 
 - 上一轮架构对照：[Dell U-LUT](https://patents.google.com/patent/US11651744B2/en) 先测独立背光区输出再求校正值，可由 TCON 或 LED 控制器执行；这是区表测量的参考，不是 Apple 生产证据。
 
