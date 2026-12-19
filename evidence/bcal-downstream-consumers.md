@@ -188,3 +188,9 @@
 在 DCP 内部链表的插入点 `0x322660–0x3226b8`，实际被挂入的是 BLM/PCC 对象的 `+0x30` 次级接口。核对其方法表 `0x87b5b8`：第一个回调 `0x2c5730` 仅保存传入的上层对象引用；紧接着的 `0x2c5720` 只更新另外两项状态标记（并未置 BCAL 的待应用位），两者都未调用区表消费函数。这条链表不再作为“发现 BCAL 应用触发”的证据。不能因此排除上层通过别的主要接口调到 `0x2cf178`。
 
 下轮改查能把 BCAL 接收、缓存、应用对应到实机观察的正常证据：区分启动日志或现有可见只读计数的正对照；不再重复查已扫过的同次启动，也不改设备。若没有能区分两阶段的可见字段，就记录限制并继续追下一个独立组件。
+
+## 12 月 20 日 05:00：从只读 Registry 中筛可观测量
+
+读取本机已存在的三项 `IOMobileFramebufferAP` 属性字典，仅记录候选键的值类型，未保存或输出数值、设备标识或原始属性。三项均有整数 `brightnessCorrection`、`brightnessCorrectionB`、`calibrationType` 和布尔 `IOMFBBrightnessCompensationEnable`；其中一项有单个整数 `ModeBlm`、`BLMPLimitCfg` 及布尔 `BLMAHStatsLogEnable`。检查到的 `AppleDCPExpert` 和 `AFKEPInterfaceKextV2` 节点没有同一筛选口径下的键。不把 “校准类型” 的整数或“补偿启用”布尔视为 BCAL 记录提交或已下发。
+
+从同构建固件核对，`brightnessCorrection*` 和 `calibrationType` 的部分字面匹配是 `iomfb_RuntimeProperty_*` 的后缀，不能把匹配次数当调用次数；`BLMAHStatsLogEnable` 只是名字上像统计日志开关，未读写或开启它。对实际区表消费例程 `0x2c8da0–0x2c99d8` 的静态检查未见直接日志调用。下一轮仅核对哪些现有状态字段的正常赋值与接收或应用有关，优先比对正常只读记录。不重扫原启动，不作硬件或设置写入。
