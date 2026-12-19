@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 20 日 01:00，北京时间）
+## 当前结论与恢复点（12 月 20 日 01:11，北京时间）
 
-**最新一轮：** 01:00 [26D5036g DCP 反汇编](evidence/bcal-downstream-consumers.md)确认：固件自身从 `display-data-adcl` 取数据并分块解析，BCAL 有独立于 macOS 加载器的固件回调和诊断。用户空间 BCAL 消息缺失不能排除固件路径。固件是否从本机收到了带 BCAL 的这份属性仍未知。下一步追正常属性生产方与可见诊断，不读取逐屏记录。
+**最新一轮：** 01:11 [硬件路径证据](evidence/bcal-downstream-consumers.md)：DCP 的 ADCL 与 DUCl 重读是同一服务中的两个独立分支。用新识别的固件诊断查本次启动窗口，有 DCP 相关主机日志，但未见该固件分支的正对照，不据此排除加载。不再扫这次启动。继续找 `display-data-adcl` 属性字典的正常生产方；公开板型 iBoot 仅有组件名，字面串未能连上。
+
+- DCP 的分块处理（保留）：01:00 [26D5036g DCP 反汇编](evidence/bcal-downstream-consumers.md)确认：固件自身从 `display-data-adcl` 取数据并分块解析，BCAL 有独立于 macOS 加载器的固件回调和诊断。用户空间 BCAL 消息缺失不能排除固件路径。固件是否从本机收到了带 BCAL 的这份属性仍未知。下一步追正常属性生产方与可见诊断，不读取逐屏记录。
 
 - 背光初始化（保留）：00:51 从 [26D5036g Preboot DCP 静态码](evidence/bcal-downstream-consumers.md)确认，背光先完成基本配置，再检查 BCAL 有效标记并决定是否写区表。无有效标记时可走另一套固定驱动参数；正常亮屏或局部调光不能证明加载了 BCAL。按同模块直接存取迄今只看到 BCAL 接收例程置有效，完整上游仍待追踪。
 
