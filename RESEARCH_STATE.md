@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 20 日 01:41，北京时间）
+## 当前结论与恢复点（12 月 20 日 01:51，北京时间）
 
-**最新一轮：** 01:41 [DCP 数据源再往上一步](evidence/bcal-downstream-consumers.md)：普通 PROD 查询取的是显示服务在启动时由框架传入的 Provider 对象。没有证据表明 PROD 就是文件或 EEPROM 区。下一步追 Provider 的框架创建和属性发布；仍未证实本机加载 BCAL 或发现普通 App 可写入口。
+**最新一轮：** 01:51 [DCP 数据源跟进](evidence/bcal-downstream-consumers.md)：普通 PROD 查询所用的上游对象，确认由 AFK 框架在启动显示服务时传入。最初是谁向该对象发布 `display-data-adcl` 仍未知；下一步限定具体注册路径及其字典来源。未发现普通 App 可用写入路径。
+
+- Provider 边界（保留）：01:41 [DCP 数据源再往上一步](evidence/bcal-downstream-consumers.md)：普通 PROD 查询取的是显示服务在启动时由框架传入的 Provider 对象。没有证据表明 PROD 就是文件或 EEPROM 区。下一步追 Provider 的框架创建和属性发布；仍未证实本机加载 BCAL 或发现普通 App 可写入口。
 
 - 中间取数层（保留）：01:31 [解析对象方法表后确认](evidence/bcal-downstream-consumers.md)：DCP 的正常重读确实连到 ADCL 容器解析，实际数据经 **PROD 属性提供者**按 `display-data-adcl` 查询后返回。已定位到中间供数层，未证实最初生产者或本机表内容。下一步追框架属性对象的正常注册与构建，不尝试写入。
 
