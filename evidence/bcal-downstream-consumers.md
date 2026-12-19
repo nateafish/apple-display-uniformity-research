@@ -111,3 +111,12 @@
 - `backlight-calibration-parameters` 分别出现在 `AppleARMPlatform` 和 `AppleMobileDispH16G-DCP` 的 `__cstring`。前者同段也有 `lMinPanel`、`lMaxPanel`，后者同段有 `lMaxPanel`。结合先前 DCP 对全局亮度/脉宽参数的读取，现阶段不能把这条属性认作空间区表；需检查 AP 实际调用才能确定范围。
 
 下一步从 `AppleDCP` 中该服务名的实际调用区分创建、查找或转发，再查看普通属性字典是否有从平台侧整体传入的链路。此轮不证明本机加载 BCAL，也未找到自定义分区写接口。没有上传二进制。
+
+## 12 月 20 日 02:30：AP 实际调用点
+
+继续用 26D5036g 的 J604 AP 集合和 `LC_FILESET_ENTRY` 定位模块代码段。按 ARM64 的 ADR / ADRP+ADD 找引用，再将窄范围的原始指令交给 llvm-objdump 验证，只分析普通数据流。
+
+- **AppleDCP：** `dcpexpert-service` 在本模块有一个直接引用（VA `0xfffffe0009347f3c`）。名称作为第一个参数，第二个参数为零；随后检查返回对象，送进另一个接收三项对象参数的调用链，最终把返回对象保存在驱动实例中。可确认这是准备并保存服务相关对象的初始化路径。这个引用点未见 ADCL 缓冲或长度；未解析普通调用名称前，不能认定是注册、查找还是打开。
+- **AppleMobileDispH16G-DCP：** `backlight-calibration-parameters` 的两个引用各自先取外层对象，再读取数值。第一条读取 `lMaxPanel`，读不到有效非零值时退到 `lMaxProduct`；第二条读 `lMaxReachable`（邻近诊断指定最大用户可达亮度）。实看调用支持这两条是全屏亮度上限读取，不是二维校准。AppleARMPlatform 也有该属性直接引用，但未据此概括它所处理的整个字典。
+
+下一步从 AppleDCP 服务对象的普通调用跟到属性传递。不要再把显示驱动的亮度上限读取误列为分区入口。没有写固件、读取逐屏数据或上传二进制。
