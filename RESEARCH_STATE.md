@@ -624,3 +624,9 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 ### 12 月 19 日 11:00（北京时间）｜原厂诊断可排除桌面 App，不会导出补偿表
 
 J604 的 [Apple 官方维修手册](https://support.apple.com/en-us/120922) 将亮度／颜色不均列入[显示故障排查](https://support.apple.com/en-us/117310)，并指向 [Display Anomalies](https://support.apple.com/en-us/102488)。文档描述的是诊断环境下的色块和图案观察，并非显示分区测量、校准表导出或校准写入。若真实残差在启动或诊断中也出现，可排除它只由常规桌面 App 或所用的补偿窗产生；仍不能区分 LCD、背光、DCP 或预启动阶段已经加载的原厂补偿。若诊断未看见，也不能排除只在特定灰阶、亮度或画面条件下的色斑。该诊断需关机进入，不在未授权时执行；当前优先级仍是保持现有工作状态、先做已准备的光学对照。
+
+### 12 月 19 日 11:40（北京时间）｜Aurora 提供了独立于 Asahi 主线的 J604 对照
+
+- [Aurora issue #1704 的 J604 实机报告](https://github.com/aurora-silicon/linux/issues/1704)记录过 T8132 DCP 驱动 3024×1964@120 内屏。先前 Asahi 支持表的 TBA 只适用于该项目，不能外推为没有 Linux 项目驱动 J604。这是公开贡献者的特定版本报告，不是本机测试，也不建议安装、改启动设置或试写。
+- Aurora [dcp-prc-cal.c](https://github.com/aurora-silicon/linux/blob/HEAD/drivers/gpu/drm/apple/dcp-prc-cal.c)（blob `6e322a7cebb156801895c8b996eb0446a4a917d0`）确实从 ADCL 取校准块，但检查的是 PRC 标签；查表轴为温度、亮度、帧时长和极性，没有 x/y 或背光分区轴。主驱动 [dcp.c](https://github.com/aurora-silicon/linux/blob/HEAD/drivers/gpu/drm/apple/dcp.c)（blob `56429edb40e186d3af9ff77e941efb667356942d`）有正常的 PRC 装载和上传调用。不能把这条 PRC 通路或 ADCL 容器名登记成 BCAL 可写证据，也未确认这条 PRC 上传已在报告的 J604 上触发。
+- 下一轮优先追 Aurora 的 J604 面板元数据与实际传给内屏的背光字段，分开普通 nits、PRC 和原厂 BCAL。Mac 仍离线，未运行 Linux、调整启动或写设备。
