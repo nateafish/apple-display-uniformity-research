@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 19 日 23:30，北京时间）
+## 当前结论与恢复点（12 月 19 日 23:40，北京时间）
 
-**最新一轮：** 23:30 M4 仍离线，最后一次实机核对为 23:00。补查了 [AMD Vulkan 局部调光接口](https://docs.vulkan.org/refpages/latest/refpages/source/vkSetLocalDimmingAMD.html)：它允许应用对交换链切换局部调光，参数只有开／关，不接受分区位置、增益或工作点数组。这是可写运行模式的对照，不是可编程分区校准，也不指向 M4 的写入能力。本机仍以自然开机后的[块级提交观察](scripts/observe-natural-bcal-boot.py)为下一证据。
+**最新一轮：** 23:40 M4 仍离线，最后实机核对为 23:00（同一次启动，原厂加载器累计一次）。无新 BCAL 证据。连上后只在自然启动或服务运行次数增加时检查相应日志窗口，不主动触发。
+
+- 接口对照（23:30）：[AMD Vulkan 局部调光接口](https://docs.vulkan.org/refpages/latest/refpages/source/vkSetLocalDimmingAMD.html)：它允许应用对交换链切换局部调光，参数只有开／关，不接受分区位置、增益或工作点数组。这是可写运行模式的对照，不是可编程分区校准，也不指向 M4 的写入能力。
 
 - 通用接口对照（22:10）：[Linux DRM/KMS](https://docs.kernel.org/next/gpu/drm-kms.html#colorop-abstraction) 的平面增益是标量；[Android HWC DisplayCommand](https://android.googlesource.com/platform/hardware/interfaces/+/refs/heads/master/graphics/composer/aidl/android/hardware/graphics/composer3/DisplayCommand.aidl) 的合成后色彩变换是固定矩阵。两者都没有位置轴，不构成二维补偿接口，也不排除厂商专用模块。
 
