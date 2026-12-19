@@ -140,3 +140,9 @@
 返回 26D5036g T8132。确认创建 `AppleDCPDisplayService` 对象的方法表设置在初始化段 `0x387ae4–0x387b0c`。紧接着 `0x387b18–0x387ba0` 组装的 4 项描述字段实际是 `ep-if-properties`（其中有 `interface-id`）、`endpoint`、`name = disp0-epic` 和 `AAPL,phandle`，并非 ADCL 数据。把 `disp0-epic` 当作找正常端点的线索，不等同逐屏校准 Provider。
 
 调用者 `0x259514` 则由启动传入的 Provider 按键取对象，经数据对象的长度（`0x18ad78`）和字节地址（`0x18ad4c → 0x384688`）读取 ADCL。三份已定位的通用服务方法表在这个属性方法对应项均指向 `0x192840`，后者对对象内的 `+0x28` 容器调用 `0x18b98c` 读键。这给出“固件侧属性容器”的待验证模型；**尚未确定启动时这个 Provider 的具体类型**，不能把通用实现当成本机实测。下一步从显示服务的正常启动调用钉住 Provider，检查属性容器从哪里初始化。未改设备。
+
+## 12 月 20 日 03:10：同名 iomfb_driver 不是已证实的传输端点
+
+同构建 AP 集合没有 `disp0-epic` 或 `ep-if-properties` 完整字面串，不能据字符串将固件端点与 AP 组件强行配对。对照之下，`iomfb_driver` 在 AP 侧只在 `IOMobileGraphicsFamily-DCP` 出现一次，唯一直接引用位于 `IOMobileFramebufferAP::init(OSDictionary*)`（`0xfffffe000ae63a7c`）。所示分支按此名创建 work loop，再把此前建立的 command gate 附加进去，失败日志逐项区分。固件显示服务启动也用此名创建执行对象（`0x336e38–54`），但仅名称相同，不构成跨端的属性发送证据。
+
+另一方面，固件初始化中 `disp0-epic` 的四项描述字典存入的是另一个端点对象（`0x387ba4–0x387bac → 0x1c478 → 0x194b90`），不是 `AppleDCPDisplayService::start` 保存的实参本身。仍需查正常启动的挂接/调用关系，不能跳步骤。下一步从真正的 Provider 容器与启动挂接找身份，停用同名线程/端点推断。无设备写入。
