@@ -1,8 +1,8 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 20 日 01:51，北京时间）
+## 当前结论与恢复点（12 月 20 日 02:00，北京时间）
 
-**最新一轮：** 01:51 [DCP 数据源跟进](evidence/bcal-downstream-consumers.md)：普通 PROD 查询所用的上游对象，确认由 AFK 框架在启动显示服务时传入。最初是谁向该对象发布 `display-data-adcl` 仍未知；下一步限定具体注册路径及其字典来源。未发现普通 App 可用写入路径。
+**最新一轮：** 02:00 [同构建 DCP 的有界交叉引用](evidence/bcal-downstream-consumers.md)只发现 ADCL 键的读取和重读分发，没有第三处直接同名发布。已确认本机 AP 载有 AppleDCP 和 IOMobileGraphicsFamily 相关模块，查到的 bundle 无独立可读二进制。后续优先定位公开对应镜像中的 AP→DCP 正常属性交接；动态键或间接传递仍未排除。不再重复扫同一固件字面串。
 
 - Provider 边界（保留）：01:41 [DCP 数据源再往上一步](evidence/bcal-downstream-consumers.md)：普通 PROD 查询取的是显示服务在启动时由框架传入的 Provider 对象。没有证据表明 PROD 就是文件或 EEPROM 区。下一步追 Provider 的框架创建和属性发布；仍未证实本机加载 BCAL 或发现普通 App 可写入口。
 
