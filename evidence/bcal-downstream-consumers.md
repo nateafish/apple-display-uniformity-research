@@ -200,3 +200,9 @@
 使用前后字符串边界分开属性名与 `iomfb_RuntimeProperty_*` 前缀项。普通 `brightnessCorrection`、`calibrationType`、`IOMFBBrightnessCompensationEnable`、`ModeBlm` 有独立的属性名表项。前两项的带前缀名称在固件属性分支分别由 `0x282314`、`0x28235c` 选取，均汇到 `0x281c48`，其成功路径读取 4 字节值并用标量和枚举项交给通用运行时配置；不传 BCAL 地址、长度或区号。这里仅说明它们有独立的标量取值路径，尚未穷尽其他产生原因，也没确认本机值由哪个分支产生。不能用它们作为已应用的旁证。没有更改参数。
 
 下一步转看正常图像处理端是否存在明确可观察的空间状态（区图或网格，而不是开关与亮度标量）。如仍无可见量，记录不可观察边界并继续查相邻的正常空间场处理，避免逐个名称重复审计。
+
+## 12 月 20 日 05:20：本机这些可见空间相关属性不是空间数据
+
+在三个 `IOMobileFramebufferAP` 根条目，只记录按 zone / BLM / PCC / BRC / grid / uniformity / matrix / LUT 等筛出的键与类型。命中 24 种属性名，均为整数或布尔，没有数组、数据块或字典。特别是 `PCCCabalEnable`（保持系统原拼写）和 `uniformity2D` 为布尔，`PCC2DLedAccelOut`、`PCC2DLedAccelLog` 是整数；未记录值。固件中 `PCC2DLedAccelOut`、`uniformity2D` 的带前缀条目亦分别接入 `0x282164`、`0x282b78` 选择标准运行时标量配置，并非传输像素或分区表。
+
+该负结果只限这些已观察节点、命名筛选和配置支路，不能排除另有系统服务或硬件拥有网格。先收束通过公开 Registry 确认 BCAL 已应用的办法，不继续逐项猜开关。恢复点转正常 PCC/BRC 空间数据生产与消费：先追内置光学 PSF 在哪被读取、与区驱动或 LCD 像素补偿哪边连接。没有硬件改动。
