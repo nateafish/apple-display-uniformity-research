@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 20 日 02:50，北京时间）
+## 当前结论与恢复点（12 月 20 日 03:00，北京时间）
 
-**最新一轮：** 02:50 [跟完匹配回调和定时路径](evidence/bcal-downstream-consumers.md#12-月-20-日-0250服务匹配回调通往电源状态管理)：`AppleDCPExpert` 发布的是匹配服务的注册表 ID（`dcpexpert-epi`），然后更新电源状态，不是校准记录。本支降级；下一轮回到真正返回 ADCL 字节的 DCP Provider，查普通消息类型与 AP 对端。尚未证实实机应用 BCAL 或找到自定义分区写入接口。
+**最新一轮：** 03:00 [区分固件端点描述和 ADCL 取数](evidence/bcal-downstream-consumers.md#12-月-20-日-0300区分固件服务描述与-adcl-查询)。AppleDCPDisplayService 初始化描述里找到 `disp0-epic`，描述中无 ADCL；另一条查询确实从 Provider 返回的数据对象取长度和字节。通用服务的同位方法查对象内属性容器，实际 Provider 类型尚待钉住。下一轮追正常启动调用传入的具体对象；仍未证实实机加载或找到自定义区表入口。
+
+- 02:50 [跟完匹配回调和定时路径](evidence/bcal-downstream-consumers.md#12-月-20-日-0250服务匹配回调通往电源状态管理)：`AppleDCPExpert` 发布的是匹配服务的注册表 ID（`dcpexpert-epi`），然后更新电源状态，不是校准记录。本支降级；下一轮回到真正返回 ADCL 字节的 DCP Provider，查普通消息类型与 AP 对端。尚未证实实机应用 BCAL 或找到自定义分区写入接口。
 
 - 02:40 [从间接符号表确认](evidence/bcal-downstream-consumers.md#12-月-20-日-0240确认-appledcp-在等待服务匹配)，AP 的 `AppleDCP` 对 `dcpexpert-service` 做匹配并注册通知，保存的是通知与锁，不是服务提供的数据。旁边的序列化属性只有 `DebugState`，不列为校准入口。下一步看匹配回调获得的显示服务对象与普通属性交接的关系；未确认实机 BCAL 生效或自定义写入口。
 
