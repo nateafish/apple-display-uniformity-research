@@ -630,3 +630,9 @@ J604 的 [Apple 官方维修手册](https://support.apple.com/en-us/120922) 将�
 - [Aurora issue #1704 的 J604 实机报告](https://github.com/aurora-silicon/linux/issues/1704)记录过 T8132 DCP 驱动 3024×1964@120 内屏。先前 Asahi 支持表的 TBA 只适用于该项目，不能外推为没有 Linux 项目驱动 J604。这是公开贡献者的特定版本报告，不是本机测试，也不建议安装、改启动设置或试写。
 - Aurora [dcp-prc-cal.c](https://github.com/aurora-silicon/linux/blob/HEAD/drivers/gpu/drm/apple/dcp-prc-cal.c)（blob `6e322a7cebb156801895c8b996eb0446a4a917d0`）确实从 ADCL 取校准块，但检查的是 PRC 标签；查表轴为温度、亮度、帧时长和极性，没有 x/y 或背光分区轴。主驱动 [dcp.c](https://github.com/aurora-silicon/linux/blob/HEAD/drivers/gpu/drm/apple/dcp.c)（blob `56429edb40e186d3af9ff77e941efb667356942d`）有正常的 PRC 装载和上传调用。不能把这条 PRC 通路或 ADCL 容器名登记成 BCAL 可写证据，也未确认这条 PRC 上传已在报告的 J604 上触发。
 - 下一轮优先追 Aurora 的 J604 面板元数据与实际传给内屏的背光字段，分开普通 nits、PRC 和原厂 BCAL。Mac 仍离线，未运行 Linux、调整启动或写设备。
+
+### 12 月 19 日 11:50（北京时间）｜Aurora 的 M4 内屏写入是 nits 标量和全局矩阵
+
+- [iomfb_m4.c 的内屏交换](https://github.com/aurora-silicon/linux/blob/HEAD/drivers/gpu/drm/apple/iomfb_m4.c#L4073)（blob `deef33eea701cfb214123625391217106a4f3d72`）从 backlight state 取 `present.nits`，传给 `dcp_m4_runtime_swap_brightness`，再进入实际 swap 构造。内屏 EDR 另填亮度、scale、headroom 和 limit，仍无数组或分区 xy 参数。不能把帧亮度和 EDR 能力当成 BCAL 写入。
+- 同文件 [色彩矩阵](https://github.com/aurora-silicon/linux/blob/HEAD/drivers/gpu/drm/apple/iomfb_m4.c#L4139) 把 CRTC CTM 和白点适配合成一个 3×3 定点矩阵，通过原有面板配置接口发送；矩阵只有九个系数，没有位置参数。启动注释另点明 J604 一类 Mini-LED 面板会加载面板端固件，该线索不能证明 Linux 修改了其逐屏区表。
+- 下一项：只读核对该项目是否在面板元数据/启动过程中明确传递原厂校准块，或者只是沿用已经可用的屏端状态。Mac 仍离线；未运行或安装内核。
