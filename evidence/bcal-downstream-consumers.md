@@ -126,3 +126,11 @@
 用同一 AP 集合 AppleDCP 成员的间接符号表解析前轮直接调用。实际链是 `IOService::nameMatching("dcpexpert-service", nullptr)` → `IOService::propertyMatching(..., matchingDictionary)` → `IOService::addMatchingNotification(..., matchingDictionary, 0, block)`。驱动实例在注册调用后保存的是通知对象（`+0x2e8`）；此前相邻的 `+0x310` 是 `IOLockAlloc` 结果，不是保存匹配到的服务。另一个相邻分支使用 `OSSerializer::forTarget` 注册的属性名确认是 `DebugState`，与区表未建立关系。
 
 因此 AP 此处是监听另一个服务出现，并非直接注册校准供数服务，也不是提交数据。回调入口已定位（`0xfffffe0009349580`），下一步确认匹配回调建立的对象如何与普通显示属性入口关联。尚无证据认定哪个服务是逐屏校准的原始来源，或本机已应用 BCAL。没有执行任何硬件写入。
+
+## 12 月 20 日 02:50：服务匹配回调通往电源状态管理
+
+同一 AP 集合的符号将匹配 block 精确归到 `AppleDCPExpert::start`。block 先对匹配对象做 `safeMetaCast`，将对象保存在实例 `+0x300`，挂上终止通知并启动定时处理。匹配时分配的锁保护这段切换。终止路径 `_epiTerminateNotification` 移除通知并清掉对象。
+
+`_epiTimerTimeoutGated` 把待接对象同步至 `+0x2f8`，通过标准 `IORegistryEntry::getRegistryEntryID` 取其注册表 ID，使用 `dcpexpert-epi` 键发布该 ID，随后调用明确带符号的 `_setDCPExpertPowerState`。此处公开到 registry 的是服务对象标识，不是 ADCL 内容。跟查范围是匹配、定时及终止相关方法，不排除同一组件其他路径能处理显示数据。将这条监听支路降级；不把 `dcpexpert-epi` 当作逐屏记录或可写区表的线索。
+
+恢复点：回到 DCP 中确实取出 ADCL 字节的属性 Provider，从正常 Provider 的消息族和 AP 对端匹配，而不是再跟电源状态。未得 BCAL 应用或自定义写入证据；无设备写入。
