@@ -567,3 +567,7 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 - 官方 [设备列表](https://asahilinux.org/docs/hw/devices/device-list/) 明确 Mac16,1 为 J604AP/T8132，官方 [M4 支持表](https://asahilinux.org/docs/platform/feature-support/m4/) 仍将 DCP 标为 TBA；不能把 M1/M2 可用驱动当作本机支持。
 - 查看 `asahi` 分支实际实现：[dcp_backlight.c，112–137、203–218](https://github.com/AsahiLinux/linux/blob/asahi/drivers/gpu/drm/apple/dcp_backlight.c#L203) 将一个亮度标量映射成一个 DAC 数值（blob `8531b51ac550adcb52c764ccd165b3501f959f53`）；[iomfb_template.c，1414–1422](https://github.com/AsahiLinux/linux/blob/asahi/drivers/gpu/drm/apple/iomfb_template.c#L1414) 把它写进每帧交换的单个 `bl_value`（blob `983f16b834b826ed592489ad79ee4ddbfdeaf797`）。这条已知源码链没有二维数组字段。它也解释了为什么看见整屏亮度 setter 或按帧提交，不能将其登记为 BCAL 可替代入口；不等于证明 DCP 整体没有其他本机分区能力。
 - Mac 离线；未运行 Linux、未修改亮度或系统设置。
+
+### 12 月 19 日 09:30（北京时间）｜Asahi 图层的颜色字段不是空间乘法
+
+实际 [plane.c，305–355](https://github.com/AsahiLinux/linux/blob/asahi/drivers/gpu/drm/apple/plane.c#L305)（blob `be169045808a0e09414200b5e14540187bd48452`）由每个 framebuffer 构造 surface，设置源/目标矩形、预乘 alpha、格式、传递函数和色域。这里的空间参数只决定 surface 放在哪里；颜色参数解释该 surface 自身的像素。所核对的构造没有接收一张作用于底层画面的 RGB 乘法图。和上一轮的标量背光是两条不同的已排除路径，不能据此否定 Apple 的其他私有输出资源。Mac 仍离线，未改动设备。
