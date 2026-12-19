@@ -1,8 +1,8 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 19 日 22:40，北京时间）
+## 当前结论与恢复点（12 月 19 日 22:50，北京时间）
 
-**最新一轮：** 22:40 M4 显示在线但未能连入，不能确认其后的运行状态。最后可核实的是 22:30 的同次启动、原厂加载器累计运行一次。公开恢复包对照已完成，不再重复取包；下次成功连入先查是否自然启动或加载器运行次数新增，再用[只读脚本](scripts/observe-natural-bcal-boot.py)查块级提交证据。未观察到的环节不写成未发生。
+**最新一轮：** 22:50 已恢复连接，实机仍为 26C60、同次启动，原厂加载器累计一次。22:40 的连接失败没有对应一次新启动。下次自然开机用[只读脚本](scripts/observe-natural-bcal-boot.py)看启动窗口的块级提交；若不重启但加载器运行次数增加，则只查新增运行对应的时间窗，不误用启动脚本。不主动触发加载。
 
 - 通用接口对照（22:10）：[Linux DRM/KMS](https://docs.kernel.org/next/gpu/drm-kms.html#colorop-abstraction) 的平面增益是标量；[Android HWC DisplayCommand](https://android.googlesource.com/platform/hardware/interfaces/+/refs/heads/master/graphics/composer/aidl/android/hardware/graphics/composer3/DisplayCommand.aidl) 的合成后色彩变换是固定矩阵。两者都没有位置轴，不构成二维补偿接口，也不排除厂商专用模块。
 
