@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 19 日 22:10，北京时间）
+## 当前结论与恢复点（12 月 19 日 22:20，北京时间）
 
-**最新一轮：** 22:10 M4 仍离线，未产生新的 BCAL 实机证据。补查通用显示接口：[Linux DRM/KMS](https://docs.kernel.org/next/gpu/drm-kms.html#colorop-abstraction) 的平面增益是单个标量；[Android HWC DisplayCommand](https://android.googlesource.com/platform/hardware/interfaces/+/refs/heads/master/graphics/composer/aidl/android/hardware/graphics/composer3/DisplayCommand.aidl) 的合成后色彩变换是整屏共用的固定矩阵。两者在已查接口中都没有位置轴，不是可用的二维补偿替代，也不排除厂商专用模块。主线仍等 M4 自然启动或加载服务的新一轮运行。
+**最新一轮：** 22:20 M4 已重新连上。只读复核仍为 26C60、同次自然启动、加载器累计运行 1 次且退出码为 0；重连没有带来新的加载记录。未重扫已失去覆盖的启动日志，也未启动服务。继续等自然启动或运行次数增加，再查 BCAL 块级提交结果。
+
+- 通用接口对照（22:10）：[Linux DRM/KMS](https://docs.kernel.org/next/gpu/drm-kms.html#colorop-abstraction) 的平面增益是标量；[Android HWC DisplayCommand](https://android.googlesource.com/platform/hardware/interfaces/+/refs/heads/master/graphics/composer/aidl/android/hardware/graphics/composer3/DisplayCommand.aidl) 的合成后色彩变换是固定矩阵。两者都没有位置轴，不构成二维补偿接口，也不排除厂商专用模块。
 
 - 量产对照（22:01）：[Studio Display XDR 白皮书，第 8、10 页](https://www.apple.com/studio-display-xdr/pdf/Studio_Display_XDR_Technology_Overview_White_Paper.pdf#page=8)明确把像素校准和 2,304 个 LED 分区的光学特性分别交给 TCON 存储和应用。它证明苹果确有分区校准量产实现，但不能识别 M4 的 FDR 记录、执行位置或格式。M4 公共重校准已见的 Banyan 12×16 表仍按电流/PWM 分档；不因另一产品有分区校准就把它提升为可写空间入口。
 
