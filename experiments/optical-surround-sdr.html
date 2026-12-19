@@ -2,13 +2,15 @@
 <style>html,body{margin:0;background:#505050;height:100%;overflow:hidden}canvas{width:100%;height:100%;display:block}</style>
 <canvas id="c" aria-label="两组对称固定灰阶块和一组可平移的亮区"></canvas>
 <script>
+const notch=new URLSearchParams(location.search).get("region")==="notch";
 function scene(w,h,level,near) {
  const rect=(label,cx,cy,rw,rh,v)=>({label,x:Math.round(cx*w)-Math.floor(rw/2),y:Math.round(cy*h)-Math.floor(rh/2),w:rw,h:rh,v});
- const s=Math.max(8,Math.round(Math.min(w,h)*.11)), b=Math.max(8,Math.round(Math.min(w,h)*.18));
- const cy=near?.47:.75;
+ const s=Math.max(8,Math.round(Math.min(w,h)*(notch?.065:.11))), b=Math.max(8,Math.round(Math.min(w,h)*(notch?.12:.18)));
+ const cy=near?(notch?.26:.47):.75;
+ const lx=notch?.40:.32, rx=1-lx, ty=notch?.115:.29;
  return [
-  rect("left-target",.32,.29,s,s,level),rect("right-target",.68,.29,s,s,level),
-  rect("left-surround",.32,cy,b,b,234),rect("right-surround",.68,cy,b,b,234),
+  rect("left-target",lx,ty,s,s,level),rect("right-target",rx,ty,s,s,level),
+  rect("left-surround",lx,cy,b,b,234),rect("right-surround",rx,cy,b,b,234),
   ...[[.05,.08],[.95,.08],[.05,.92],[.95,.92]].map(([x,y],i)=>rect("fiducial-"+i,x,y,12,12,176))
  ];
 }
@@ -21,7 +23,7 @@ function render() {
  const [g,near]=steps[step], w=canvas.width,h=canvas.height;
  context.fillStyle=gray(80);context.fillRect(0,0,w,h);
  for(const a of scene(w,h,g,near)){context.fillStyle=gray(a.v);context.fillRect(a.x,a.y,a.w,a.h);}
- document.title=(step+1)+"/"+steps.length+"｜"+g+"｜"+(near?"近":"远");
+ document.title=(step+1)+"/"+steps.length+"｜"+g+"｜"+(near?"近":"远")+"｜"+(notch?"刘海下":"主体");
  console.info("stimulus",step+1,g,near?"near":"far",w,h);
 }
 document.addEventListener("keydown",ev=>{
