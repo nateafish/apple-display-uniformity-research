@@ -254,3 +254,9 @@
 苹果 [Studio Display XDR 技术白皮书，p.8、10](https://www.apple.com/studio-display-xdr/pdf/Studio_Display_XDR_Technology_Overview_White_Paper.pdf#page=8) 明确把 LCD 像素校准与 2304 个 LED 分区的各自光学特性列为 TCON 保存并应用的数据；说明这种双路径不是只有专利设想。对照 [Pro Display XDR 技术白皮书，p.9](https://www.apple.com/pro-display-xdr/pdf/Pro_Display_White_Paper_Feb_2020.pdf#page=9)，较早文档也点名 TCON 保存 576 颗 LED 的逐颗出厂光学特性。Studio 白皮书还说抗光晕用的若干光学设计来自 MacBook Pro，但该句不说明 TCON 相同或校准数据放置相同。比较的价值是：MacBook DCP 确认有 BLM 与 BRC 逻辑，也不能据此排除显示模组内部持有另一套像素或分区数据。
 
 另核 [Apple 的 MacBook 校准测量说明](https://support.apple.com/en-gb/105101)：公开验证流程让探头对准屏幕中心，核对亮度、色度等目标。它的通过与否不回答刘海下方左右是否均匀；也不能把公开 Full Calibration 当作出厂二维表的用户编辑器。下一轮仍以 M4 的正常数据链为主：光学记录实际接收对象、其数据与面板端正常配置是否相连。资料对照没有发现 M4 的新可写口，没有进行本机改动。
+
+## 12 月 20 日 07:00｜BRC 确实注册了光学校准接收器
+
+本机已恢复连接，使用已有 26D5036g T8132 副本只读复核。之前只知道 PSFM、PSFA 发出同类型的内部显示调度请求。现在从 BRC 端反向确认：正常初始化创建了相同记录类别、相同请求尺寸的接收对象，明确绑定 `set_brc_calib_data` 与当前 BRC 实例，再交给 `IOMFBBlockManager` 注册。该管理器不是广播：查找按记录类别和操作能力筛选；同类别同操作的重复处理器会被忽略。注册对象对应操作能力由实际绑定的处理函数决定，不只是名义上占一个编号。
+
+尚未证实发送侧、接收侧分别经上层对象获得的管理器引用在用户这条显示流水线上是同一个实例。现有静态证据因此支持“BRC 有与两种光学记录相匹配的正常接收器”，还不能升级为“看到了这块屏成功加载特定模型”。下一轮核对两处管理器引用如何初始化和关联；再区分默认 PSF 与实际面板数据，无写入或授权变更。
