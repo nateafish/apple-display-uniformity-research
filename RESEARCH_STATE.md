@@ -597,3 +597,9 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 ### 12 月 19 日 10:10（北京时间）｜普通镜像不能省掉处理帧的那一段
 
 对照 [Apple Quartz Display Services 的镜像定义](https://developer.apple.com/library/archive/documentation/GraphicsImaging/Conceptual/QuartzDisplayServicesConceptual/Articles/Overview.html)，硬件镜像复用一份 framebuffer，软件镜像把相同内容绘制到各 framebuffer；公开的镜像配置不能指定仅作用于物理接收端的空间 RGB 滤镜。因此单独创建虚拟屏再打开系统镜像，并不等于在虚拟源和物理屏之间插入 LUT。此前验证过文档的另一条路径是 [ScreenCaptureKit 交付帧给 App](https://developer.apple.com/documentation/screencapturekit/capturing-screen-content-in-macos) 再另行绘制：有读取帧和权限边界，不是透明的末级补偿。二者保持分开，不将捕获、处理、再显示的桥接登记为原生写入；未采集屏幕或更改镜像配置。
+
+### 12 月 19 日 10:20（北京时间）｜平滑 RGB 要先通过重叠测试
+
+如果常量背景矩阵的双窗验证通过，下一步不是直接铺网格，而是在同一区域叠两张带覆盖率的单通道矩阵，一层只减 R，另一层只减 G。若后一层对已经处理的背景取样，两层重叠仍同时保留 R/G 的衰减，交换前后次序也不会改变目标结果。若二者取样同一份更早的背景，后一层的重绘会拉回前一层的颜色；单层看起来正常仍不能实现独立的平滑空间场。[公开 CALayer mask 文档](https://developer.apple.com/documentation/quartzcore/calayer/mask)描述的是常规蒙版，不保证该蒙版被传进跨窗背景矩阵的快路径。
+
+已运行线性算术验算：输入 (0.63, 0.51, 0.74)，三个矩阵的目标通道系数 (0.82, 0.86, 0.76)，覆盖率 (0.65, 0.40, 0.82)。逐层取样应输出 (0.55629, 0.48144, 0.59437)；用同一原始背景重复作源得到 (0.62204, 0.50486, 0.59437)，只保住最后的蓝通道。它们是两个待区分的渲染模型，并非 macOS 实测。若重叠测试失败，不继续堆三张透明层；改判独立区域或单次带空间参数执行是否可能。未启动窗口。
