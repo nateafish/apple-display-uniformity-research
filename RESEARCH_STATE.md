@@ -628,16 +628,20 @@ J604 的 [Apple 官方维修手册](https://support.apple.com/en-us/120922) 将�
 ### 12 月 19 日 11:40（北京时间）｜Aurora 提供了独立于 Asahi 主线的 J604 对照
 
 - [Aurora issue #1704 的 J604 实机报告](https://github.com/aurora-silicon/linux/issues/1704)记录过 T8132 DCP 驱动 3024×1964@120 内屏。先前 Asahi 支持表的 TBA 只适用于该项目，不能外推为没有 Linux 项目驱动 J604。这是公开贡献者的特定版本报告，不是本机测试，也不建议安装、改启动设置或试写。
-- Aurora [dcp-prc-cal.c](https://github.com/aurora-silicon/linux/blob/HEAD/drivers/gpu/drm/apple/dcp-prc-cal.c)（blob `6e322a7cebb156801895c8b996eb0446a4a917d0`）确实从 ADCL 取校准块，但检查的是 PRC 标签；查表轴为温度、亮度、帧时长和极性，没有 x/y 或背光分区轴。主驱动 [dcp.c](https://github.com/aurora-silicon/linux/blob/HEAD/drivers/gpu/drm/apple/dcp.c)（blob `56429edb40e186d3af9ff77e941efb667356942d`）有正常的 PRC 装载和上传调用。不能把这条 PRC 通路或 ADCL 容器名登记成 BCAL 可写证据，也未确认这条 PRC 上传已在报告的 J604 上触发。
+- Aurora [dcp-prc-cal.c](https://github.com/aurora-silicon/linux/blob/main/drivers/gpu/drm/apple/dcp-prc-cal.c)（blob `6e322a7cebb156801895c8b996eb0446a4a917d0`）确实从 ADCL 取校准块，但检查的是 PRC 标签；查表轴为温度、亮度、帧时长和极性，没有 x/y 或背光分区轴。主驱动 [dcp.c](https://github.com/aurora-silicon/linux/blob/main/drivers/gpu/drm/apple/dcp.c)（blob `56429edb40e186d3af9ff77e941efb667356942d`）有正常的 PRC 装载和上传调用。不能把这条 PRC 通路或 ADCL 容器名登记成 BCAL 可写证据，也未确认这条 PRC 上传已在报告的 J604 上触发。
 - 下一轮优先追 Aurora 的 J604 面板元数据与实际传给内屏的背光字段，分开普通 nits、PRC 和原厂 BCAL。Mac 仍离线，未运行 Linux、调整启动或写设备。
 
 ### 12 月 19 日 11:50（北京时间）｜Aurora 的 M4 内屏写入是 nits 标量和全局矩阵
 
-- [iomfb_m4.c 的内屏交换](https://github.com/aurora-silicon/linux/blob/HEAD/drivers/gpu/drm/apple/iomfb_m4.c#L4073)（blob `deef33eea701cfb214123625391217106a4f3d72`）从 backlight state 取 `present.nits`，传给 `dcp_m4_runtime_swap_brightness`，再进入实际 swap 构造。内屏 EDR 另填亮度、scale、headroom 和 limit，仍无数组或分区 xy 参数。不能把帧亮度和 EDR 能力当成 BCAL 写入。
-- 同文件 [色彩矩阵](https://github.com/aurora-silicon/linux/blob/HEAD/drivers/gpu/drm/apple/iomfb_m4.c#L4139) 把 CRTC CTM 和白点适配合成一个 3×3 定点矩阵，通过原有面板配置接口发送；矩阵只有九个系数，没有位置参数。启动注释另点明 J604 一类 Mini-LED 面板会加载面板端固件，该线索不能证明 Linux 修改了其逐屏区表。
+- [iomfb_m4.c 的内屏交换](https://github.com/aurora-silicon/linux/blob/main/drivers/gpu/drm/apple/iomfb_m4.c#L4073)（blob `deef33eea701cfb214123625391217106a4f3d72`）从 backlight state 取 `present.nits`，传给 `dcp_m4_runtime_swap_brightness`，再进入实际 swap 构造。内屏 EDR 另填亮度、scale、headroom 和 limit，仍无数组或分区 xy 参数。不能把帧亮度和 EDR 能力当成 BCAL 写入。
+- 同文件 [色彩矩阵](https://github.com/aurora-silicon/linux/blob/main/drivers/gpu/drm/apple/iomfb_m4.c#L4139) 把 CRTC CTM 和白点适配合成一个 3×3 定点矩阵，通过原有面板配置接口发送；矩阵只有九个系数，没有位置参数。启动注释另点明 J604 一类 Mini-LED 面板会加载面板端固件，该线索不能证明 Linux 修改了其逐屏区表。
 - 下一项：只读核对该项目是否在面板元数据/启动过程中明确传递原厂校准块，或者只是沿用已经可用的屏端状态。Mac 仍离线；未运行或安装内核。
 
 ### 12 月 19 日 12:00（北京时间）｜Aurora 只用原厂主色矩阵验证面板色域，不在这条路径重送它
 
-- [dcp.c 的 dcp_panel_read_adt](https://github.com/aurora-silicon/linux/blob/HEAD/drivers/gpu/drm/apple/dcp.c#L1715)读入启动时已经保留的 ADT 快照，拿到物理尺寸、标识、色域和 EDR 能力。[dcp-panel-adt.c](https://github.com/aurora-silicon/linux/blob/HEAD/drivers/gpu/drm/apple/dcp-panel-adt.c#L22)（blob `12a92019549ab38acebe0b9247beddb07765fda9`）对 `primary-calibration-matrix` 验证 40 字节、版本和九个定点值，只用成功与否决定面板色域标签，不保留系数、更不将它当作 DRM CTM 再提交。维护者注释将原始矩阵归于 DCP 消费的另一个位置；当前只核实了 Linux 的消费边界，未在本机独立验证固件实际应用。
+- [dcp.c 的 dcp_panel_read_adt](https://github.com/aurora-silicon/linux/blob/main/drivers/gpu/drm/apple/dcp.c#L1715)读入启动时已经保留的 ADT 快照，拿到物理尺寸、标识、色域和 EDR 能力。[dcp-panel-adt.c](https://github.com/aurora-silicon/linux/blob/main/drivers/gpu/drm/apple/dcp-panel-adt.c#L22)（blob `12a92019549ab38acebe0b9247beddb07765fda9`）对 `primary-calibration-matrix` 验证 40 字节、版本和九个定点值，只用成功与否决定面板色域标签，不保留系数、更不将它当作 DRM CTM 再提交。维护者注释将原始矩阵归于 DCP 消费的另一个位置；当前只核实了 Linux 的消费边界，未在本机独立验证固件实际应用。
 - 这把四个对象分开：启动 ADT 中的原厂全局主色矩阵、Linux 运行时另提交的全局白点/CTM、PRC 的工况 LUT、BCAL 的物理分区偏移。此处解析到 `EDRPotentialHeadroom` 和 `LmaxProduct` 也只是上限，不能作为分区坐标或校准系数。未从 Linux 这条元数据流找到用户可写分区表；不排除固件内部独立加载。没有读取用户的逐屏原始 ADT 或标识。
+
+### 12 月 19 日 12:10（北京时间）｜Aurora 的 PRC 上传存在，但有明确的版本与启动时机边界
+
+[Aurora iomfb_template.c 6218–6276](https://github.com/aurora-silicon/linux/blob/main/drivers/gpu/drm/apple/iomfb_template.c#L6218)（blob `5b41f2420880183245ab9c3fe99337da61db33a8`）不仅声明上传函数：它在启动分支先校验 `dcp_v27_prc_cal_needed`、解析结果、工作缓冲与 v27 方法，经现有 PRC 配置发送，再逐表推进完成回调。内核状态注释把它限定在 firmware 27 的部分 mini-LED 面板并在显示上电前加载。此前贡献者确认 J604 内屏输出的记录是 26.6.2；两者不能合并为「J604 已通过 Linux 成功上传 PRC」，更不能外推为 BCAL 已开放。该实现的价值在于提供了相邻类型的正常启动加载正对照，缩小后续只读核查的版本和阶段。未尝试替换块、修改启动或写设备。
