@@ -41,3 +41,5 @@
 按同样的 ZIP Range 方法读取 [26D5036g 的 Apple CDN 恢复包](https://updates.cdn-apple.com/2026WinterSeed/06090ef8-24f2-4eb8-8120-a45843c0d857/UniversalMac_27.4_26D5036g_Restore.ipsw)，与 [26C60 恢复包](https://updates.cdn-apple.com/2026FallFCS/1952b6a6-a97f-474e-882d-26dd7e2b32a8/UniversalMac_27.3_26C60_Restore.ipsw)比较。两者的目标条目分别与各自 J604 清单所列摘要匹配；两份外层 IM4P 的 13,983 B 完全相同，内层 13,960 B 差异 0 B，完整块表仍无 BCAL。两个清单还分别显示七个不同的 DeviceClass 共享同一条目摘要：j604ap、j614cap、j614sap、j704ap、j714cap、j714sap、j804ap。共享关系按清单统计，不是逐台机器取样。
 
 结论是这两份**公开恢复包**提供的是跨板型共享配置，不是逐块物理面板独有的偏移表。26D5036g 机器本地暂存 OTA 此前确认的是结构相同；本轮未重连做 OTA 与恢复包的全字节比对。未运行恢复、读取逐屏校准数据或验证该资产正在本机使用。
+
+复算：运行 [`scripts/compare-public-j604-dven.py`](../scripts/compare-public-j604-dven.py)。只按 HTTP Range 读取公开 ZIP 目录、清单与 J604 dven，限制读取量，不落盘、不访问本机设备。
