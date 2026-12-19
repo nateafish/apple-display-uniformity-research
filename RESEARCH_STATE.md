@@ -636,3 +636,8 @@ J604 的 [Apple 官方维修手册](https://support.apple.com/en-us/120922) 将�
 - [iomfb_m4.c 的内屏交换](https://github.com/aurora-silicon/linux/blob/HEAD/drivers/gpu/drm/apple/iomfb_m4.c#L4073)（blob `deef33eea701cfb214123625391217106a4f3d72`）从 backlight state 取 `present.nits`，传给 `dcp_m4_runtime_swap_brightness`，再进入实际 swap 构造。内屏 EDR 另填亮度、scale、headroom 和 limit，仍无数组或分区 xy 参数。不能把帧亮度和 EDR 能力当成 BCAL 写入。
 - 同文件 [色彩矩阵](https://github.com/aurora-silicon/linux/blob/HEAD/drivers/gpu/drm/apple/iomfb_m4.c#L4139) 把 CRTC CTM 和白点适配合成一个 3×3 定点矩阵，通过原有面板配置接口发送；矩阵只有九个系数，没有位置参数。启动注释另点明 J604 一类 Mini-LED 面板会加载面板端固件，该线索不能证明 Linux 修改了其逐屏区表。
 - 下一项：只读核对该项目是否在面板元数据/启动过程中明确传递原厂校准块，或者只是沿用已经可用的屏端状态。Mac 仍离线；未运行或安装内核。
+
+### 12 月 19 日 12:00（北京时间）｜Aurora 只用原厂主色矩阵验证面板色域，不在这条路径重送它
+
+- [dcp.c 的 dcp_panel_read_adt](https://github.com/aurora-silicon/linux/blob/HEAD/drivers/gpu/drm/apple/dcp.c#L1715)读入启动时已经保留的 ADT 快照，拿到物理尺寸、标识、色域和 EDR 能力。[dcp-panel-adt.c](https://github.com/aurora-silicon/linux/blob/HEAD/drivers/gpu/drm/apple/dcp-panel-adt.c#L22)（blob `12a92019549ab38acebe0b9247beddb07765fda9`）对 `primary-calibration-matrix` 验证 40 字节、版本和九个定点值，只用成功与否决定面板色域标签，不保留系数、更不将它当作 DRM CTM 再提交。维护者注释将原始矩阵归于 DCP 消费的另一个位置；当前只核实了 Linux 的消费边界，未在本机独立验证固件实际应用。
+- 这把四个对象分开：启动 ADT 中的原厂全局主色矩阵、Linux 运行时另提交的全局白点/CTM、PRC 的工况 LUT、BCAL 的物理分区偏移。此处解析到 `EDRPotentialHeadroom` 和 `LmaxProduct` 也只是上限，不能作为分区坐标或校准系数。未从 Linux 这条元数据流找到用户可写分区表；不排除固件内部独立加载。没有读取用户的逐屏原始 ADT 或标识。
