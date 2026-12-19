@@ -593,3 +593,7 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 [可独立控制的背光源校准参考，US8471807B2](https://patents.google.com/patent/US8471807B2/en) 将单个背光源的强度校准定义为对该光源进行相对独立的测量并调整驱动；这不是 M4 量产实现证据。与本项目实际限制对照：全屏灰阶的相机亮度测的是背光经过扩散与面板透光后的结果。扣掉加性杂散光后，单点读数仍可以写成「有效背光 × 透光率」。例如左右读数 0.36／0.40，既可由背光 0.90／1.00、两侧透光均 0.40 得到，也可由背光完全一致、透光 0.36／0.40 得到。两者需要不同类型的校正；测到二维图形不等于读到了分区驱动数据。
 
 因此即使未来找到正常分区提交接口，也不能直接把 C106/C107 的相机面亮度图按物理分区取平均作为输入。在当前授权下，亮块位置对照可检验不对称是否随场景变化，不能把某个变化直接归给 BCAL；如果最终只能接触普通 App 的输出处理，目标应限定为补偿可见输出，而不是复刻原厂背光校准。Mac 离线，本轮无设备实验。
+
+### 12 月 19 日 10:10（北京时间）｜普通镜像不能省掉处理帧的那一段
+
+对照 [Apple Quartz Display Services 的镜像定义](https://developer.apple.com/library/archive/documentation/GraphicsImaging/Conceptual/QuartzDisplayServicesConceptual/Articles/Overview.html)，硬件镜像复用一份 framebuffer，软件镜像把相同内容绘制到各 framebuffer；公开的镜像配置不能指定仅作用于物理接收端的空间 RGB 滤镜。因此单独创建虚拟屏再打开系统镜像，并不等于在虚拟源和物理屏之间插入 LUT。此前验证过文档的另一条路径是 [ScreenCaptureKit 交付帧给 App](https://developer.apple.com/documentation/screencapturekit/capturing-screen-content-in-macos) 再另行绘制：有读取帧和权限边界，不是透明的末级补偿。二者保持分开，不将捕获、处理、再显示的桥接登记为原生写入；未采集屏幕或更改镜像配置。
