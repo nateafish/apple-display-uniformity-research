@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 20 日 05:00，北京时间）
+## 当前结论与恢复点（12 月 20 日 05:10，北京时间）
 
-**最新一轮：** 05:00 [只读检查现有显示属性](evidence/bcal-downstream-consumers.md#12-月-20-日-0500从只读-registry-中筛可观测量)。`brightnessCorrection`、`calibrationType` 只看到标量，`IOMFBBrightnessCompensationEnable` 是布尔；另有统计日志开关名，未启用。不能把它们当作 BCAL 已应用的证据，实际区表消费例程也未看到直接日志调用。下一轮核对这些字段的正常赋值；不重扫本次启动和不改设置。
+**最新一轮：** 05:10 [核实两项实机可见候选的固件分支](evidence/bcal-downstream-consumers.md#12-月-20-日-0510两项候选状态确有独立的标量配置分支)。`brightnessCorrection` 和 `calibrationType` 的正常配置成功分支共用四字节标量路径，不带区号或 BCAL 地址/长度。不能用 Registry 里这两个键认定已下发。下一轮查是否能只读观察到真正的空间状态；无的话转正常图像处理中的空间场，不逐个猜名称。未发现自定义写接口，未改设置。
+
+- 05:00 [只读检查现有显示属性](evidence/bcal-downstream-consumers.md#12-月-20-日-0500从只读-registry-中筛可观测量)。`brightnessCorrection`、`calibrationType` 只看到标量，`IOMFBBrightnessCompensationEnable` 是布尔；另有统计日志开关名，未启用。不能把它们当作 BCAL 已应用的证据，实际区表消费例程也未看到直接日志调用。下一轮核对这些字段的正常赋值；不重扫本次启动和不改设置。
 
 - 04:50 [核对挂入内部链表的实际回调](evidence/bcal-downstream-consumers.md#12-月-20-日-0450排除注册链表的两个邻接方法)：一个只保存上层对象引用，另一个只置了不同的两个状态位，均不提交 BCAL。不再把链表监听当应用触发。下一轮查能区分“接收”和“应用”的实机只读证据或其他正常组件；不会重扫同一次启动，也未发现自定义区表入口。
 
