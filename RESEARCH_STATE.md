@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 20 日 02:30，北京时间）
+## 当前结论与恢复点（12 月 20 日 02:40，北京时间）
 
-**最新一轮：** 02:30 [跟到 AP 实际调用](evidence/bcal-downstream-consumers.md#12-月-20-日-0230ap-实际调用点)。AppleDCP 把 `dcpexpert-service` 用于初始化并保存服务相关对象，这个调用点还不是区表传输。另一支 AppleMobileDisp 驱动从 `backlight-calibration-parameters` 取的是全屏亮度上限（`lMaxPanel` → `lMaxProduct`，以及 `lMaxReachable`），不是二维分区控制。下一步追服务对象的普通属性交接；未确认 BCAL 实机生效或自定义写入口。
+**最新一轮：** 02:40 [从间接符号表确认](evidence/bcal-downstream-consumers.md#12-月-20-日-0240确认-appledcp-在等待服务匹配)，AP 的 `AppleDCP` 对 `dcpexpert-service` 做匹配并注册通知，保存的是通知与锁，不是服务提供的数据。旁边的序列化属性只有 `DebugState`，不列为校准入口。下一步看匹配回调获得的显示服务对象与普通属性交接的关系；未确认实机 BCAL 生效或自定义写入口。
+
+- 02:30 [跟到 AP 实际调用](evidence/bcal-downstream-consumers.md#12-月-20-日-0230ap-实际调用点)。AppleDCP 把 `dcpexpert-service` 用于初始化并保存服务相关对象，这个调用点还不是区表传输。另一支 AppleMobileDisp 驱动从 `backlight-calibration-parameters` 取的是全屏亮度上限（`lMaxPanel` → `lMaxProduct`，以及 `lMaxReachable`），不是二维分区控制。下一步追服务对象的普通属性交接；未确认 BCAL 实机生效或自定义写入口。
 
 - 02:20 [取得并拆开同构建 J604 的 AP 内核集合](evidence/bcal-downstream-consumers.md#12-月-20-日-0220同构建-ap-内核集合)。`dcpexpert-service` 字面串确属 AP 的 `AppleDCP`，不是只在 IORegistry 看到同名服务；整个集合没有完整 ADCL 键字面串。单独的 `backlight-calibration-parameters` 出现在平台驱动及显示驱动，尚无空间区表依据。下一轮追服务实际调用和普通属性字典交接；本轮未确认逐屏 BCAL 已加载或发现自定义写入口。
 
