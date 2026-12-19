@@ -645,3 +645,7 @@ J604 的 [Apple 官方维修手册](https://support.apple.com/en-us/120922) 将�
 ### 12 月 19 日 12:10（北京时间）｜Aurora 的 PRC 上传存在，但有明确的版本与启动时机边界
 
 [Aurora iomfb_template.c 6218–6276](https://github.com/aurora-silicon/linux/blob/main/drivers/gpu/drm/apple/iomfb_template.c#L6218)（blob `5b41f2420880183245ab9c3fe99337da61db33a8`）不仅声明上传函数：它在启动分支先校验 `dcp_v27_prc_cal_needed`、解析结果、工作缓冲与 v27 方法，经现有 PRC 配置发送，再逐表推进完成回调。内核状态注释把它限定在 firmware 27 的部分 mini-LED 面板并在显示上电前加载。此前贡献者确认 J604 内屏输出的记录是 26.6.2；两者不能合并为「J604 已通过 Linux 成功上传 PRC」，更不能外推为 BCAL 已开放。该实现的价值在于提供了相邻类型的正常启动加载正对照，缩小后续只读核查的版本和阶段。未尝试替换块、修改启动或写设备。
+
+### 12 月 19 日 12:20（北京时间）｜启动 PRC 正对照还受 H17 模板编译条件限制
+
+补查 [iomfb_template_start 的调用点](https://github.com/aurora-silicon/linux/blob/main/drivers/gpu/drm/apple/iomfb_template.c#L6264)（blob `5b41f2420880183245ab9c3fe99337da61db33a8`）：启动上传分支不仅检查运行态，调用本身还包在 `DCP_FW_H17(DCP_FW_VER) && DCP_FW_VER >= DCP_FW_VERSION(27, 0, 0)` 预处理条件下。这说明它是受编译时模板约束的启动路径，不是将 H16/T8132 的固件版本号换到 27 就能据此认定 PRC 可提交。已确认 J604 的公开回报和 Aurora 的 PRC 实现应作为两份独立证据；追查优先回到 `iomfb_m4.c` 及正常厂商加载日志。未改设备。
