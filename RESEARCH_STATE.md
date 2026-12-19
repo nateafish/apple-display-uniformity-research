@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 20 日 01:11，北京时间）
+## 当前结论与恢复点（12 月 20 日 01:20，北京时间）
 
-**最新一轮：** 01:11 [硬件路径证据](evidence/bcal-downstream-consumers.md)：DCP 的 ADCL 与 DUCl 重读是同一服务中的两个独立分支。用新识别的固件诊断查本次启动窗口，有 DCP 相关主机日志，但未见该固件分支的正对照，不据此排除加载。不再扫这次启动。继续找 `display-data-adcl` 属性字典的正常生产方；公开板型 iBoot 仅有组件名，字面串未能连上。
+**最新一轮：** 01:20 [DCP 通知数据流](evidence/bcal-downstream-consumers.md)确认：ADCL 重读通知只按属性名匹配，实际缓冲由另一个读取路径取得。它不是上传 BCAL 区表的入口。实机能看到三个同名专家服务，不能据此认定供数方。下一步将取数的提供者对象与正常启动注册关联。
+
+- 日志可见性（保留）：01:11 [硬件路径证据](evidence/bcal-downstream-consumers.md)：DCP 的 ADCL 与 DUCl 重读是同一服务中的两个独立分支。用新识别的固件诊断查本次启动窗口，有 DCP 相关主机日志，但未见该固件分支的正对照，不据此排除加载。不再扫这次启动。继续找 `display-data-adcl` 属性字典的正常生产方；公开板型 iBoot 仅有组件名，字面串未能连上。
 
 - DCP 的分块处理（保留）：01:00 [26D5036g DCP 反汇编](evidence/bcal-downstream-consumers.md)确认：固件自身从 `display-data-adcl` 取数据并分块解析，BCAL 有独立于 macOS 加载器的固件回调和诊断。用户空间 BCAL 消息缺失不能排除固件路径。固件是否从本机收到了带 BCAL 的这份属性仍未知。下一步追正常属性生产方与可见诊断，不读取逐屏记录。
 
