@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 20 日 07:00，北京时间）
+## 当前结论与恢复点（12 月 20 日 07:10，北京时间）
 
-**最新一轮：** 07:00 [确认 BRC 注册了与 PSFM/PSFA 匹配的正常接收器](evidence/bcal-downstream-consumers.md#12-月-20-日-0700brc-确实注册了光学校准接收器)。本机已恢复；注册对象绑定 `set_brc_calib_data`，管理器按记录类别和操作能力选择。还差发送端与接收端是否使用同一管理器实例的证据。未改本机。
+**最新一轮：** 07:10 [闭合 ADCL 光学记录到 BRC 的正常软件路径](evidence/bcal-downstream-consumers.md#12-月-20-日-0710闭合光学记录到-brc-的正常软件路径)。显示对象的主接口与次级接口读取的是同一块管理器字段，解析请求可交给已注册的 `set_brc_calib_data`。这是固件静态证据，未确认本机选用型号表或默认 PSF。下一轮查接收后如何替换默认缓冲。未改本机。
+
+- 07:00 [确认 BRC 注册了与 PSFM/PSFA 匹配的正常接收器](evidence/bcal-downstream-consumers.md#12-月-20-日-0700brc-确实注册了光学校准接收器)。本机已恢复；注册对象绑定 `set_brc_calib_data`，管理器按记录类别和操作能力选择。还差发送端与接收端是否使用同一管理器实例的证据。未改本机。
 
 - 06:50 [增加苹果量产 TCON 的独立对照](evidence/bcal-downstream-consumers.md#12-月-20-日-0650量产参照studio-display-xdr-的-tcon-同时应用两类校准)。Studio Display XDR 的 TCON 同时保存和应用像素与各背光分区的校准，不能把这一点外推到 M4；公开的中心点测量也不是二维均匀度验证。本机接入仍待恢复，下一轮继续追查光学记录正常接收对象与面板端的证据；没有硬件写入。
 
