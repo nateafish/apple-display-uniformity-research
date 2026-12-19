@@ -1,5 +1,22 @@
 # RESEARCH_STATE
-目标是提交自定义二维增益图。尚未找到该接口，也未在 M4 试写。
+
+## 当前结论与恢复点（12 月 19 日 10:50，北京时间）
+
+目标是先确认 **M4 Mini-LED 的二维背光分区补偿**，再追空间 RGB 乘法。保留现有 C106，不把可见结果校正、原厂表写入和显示模式开关混作一件事。
+
+| 路径 | 最强证据 | 尚缺什么 |
+| --- | --- | --- |
+| BCAL，Mini-LED 背光区 | 两版 DCP 的内部流程接收按分区数校验的偏移数组。苹果的正常加载链有受授权的厂商提交路径，并拒绝背光控制器已开启时更新。[证据](https://github.com/nateafish/apple-display-uniformity-research/blob/0ec9c886f1fab88baa9f5b35696aa04094f38e0c/INTERFACES.md) | 尚未观察到这块面板正常加载的 BCAL，也没有能接受用户自定义表的正常入口。 |
+| DUCl，LCD 面板坐标网格 | 读表、网格插值和面板身份匹配有静态证据；它不是物理 LED 分区表。 | 面板身份匹配不是签名验证。DUCl 正常数据提供方和上游授权仍未闭合。 |
+| 原生 RGB 增益图 | WindowServer 至 DCP 的增益图路径存在；已确认的 R/G/B 系数来自屏幕边缘的子像素几何，不是 App 的测量位图。[证据](https://github.com/nateafish/apple-display-uniformity-research/blob/2d12fb057e1e0f63cd1b13f8ca9bf4966f579a32/INTERFACES.md) | 未确认普通 App 可提交自定义三通道图，也没有活动面板的端到端光学证据。 |
+| 背景 RGB 矩阵 | QuartzCore 单矩阵分支确实在渲染时分别使用 R/G/B 系数，区别于普通着色遮罩。[证据](https://github.com/nateafish/apple-display-uniformity-research/blob/cef00a5aea9ddcdfa02fd2f8dbe658527961094d/INTERFACES.md) | [双窗测试](https://github.com/nateafish/apple-display-uniformity-research/blob/9ea3569b0e02007472f0b2b9d8f1d93abcca590d/experiments/CODEX_OWN_WINDOW_HANDOFF.md) 未上屏；先验证常量 SDR，才测重叠、平滑空间场、其他 App 和 HDR。 |
+| 光学对照 | [刘海下方的等直方图图样](https://github.com/nateafish/apple-display-uniformity-research/blob/16088929694667c5befed9d8e02f1146c496706d/experiments/optical-surround-sdr.html) 已检查几何；有排除镜头杂散光的复测条件。 | 未实拍。不能从表面亮度直接倒推出 BCAL；只在跨灰阶差异超过重复噪声时考虑灰阶 LUT。 |
+
+**下一个改变结论的证据：** Mac 可用时先只读确认正常会话是否留下明确的分区表装载观察；缺日志不是未加载。可见双窗测试等用户安排时间；不因联网就启动，不对签名、权限或硬件状态做绕过。Asahi 整屏亮度、常规图层、系统镜像已按各自的实际数据流归档，不重复盘点。
+
+---
+
+## 起始记录与逐轮证据（历史；以顶部状态为准）
 
 ## EVIDENCE
 - [Stillcolor v1.1 源码 L64–96](https://github.com/aiaf/Stillcolor/blob/d50a59f/Stillcolor/Stillcolor.swift#L64-L96) 选择 IOMobileFramebufferAP 内屏服务，经 IORegistryEntrySetCFProperty 提交 uniformity2D 的 CFBoolean。[发布说明](https://github.com/aiaf/Stillcolor/releases/tag/v1.1)报告开关影响边缘亮度。源码证实用户态有写布尔开关的调用，并非只读；发布说明不等于所用 Mac16,1 / macOS 27.3 已复现。
