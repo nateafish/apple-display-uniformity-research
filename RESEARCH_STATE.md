@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 20 日 05:20，北京时间）
+## 当前结论与恢复点（12 月 20 日 05:30，北京时间）
 
-**最新一轮：** 05:20 [只读空间属性筛选](evidence/bcal-downstream-consumers.md#12-月-20-日-0520本机这些可见空间相关属性不是空间数据)：三项 framebuffer 的 24 种候选键只有布尔和整数。`uniformity2D` 与 `PCCCabalEnable` 不是空间数据，`PCC2DLedAccelOut` 的普通固件分支也传标量。先收束靠这些属性确认 BCAL 已应用的路线；下一轮跟内置光学 PSF 到底流向区驱动还是 LCD 像素空间。没找到自定义区表写入口，也未修改设置。
+**最新一轮：** 05:30 [PSF 追到 BRC 的实际硬件消费](evidence/bcal-downstream-consumers.md#12-月-20-日-0530psf-不只是存进缓冲brc-确实消费它)。同一 BRC 对象的应用段使用 PSF 缓冲引用与计算长度并检查容量，不只是存表；这是光学模型，不是 BLM 电流偏移表，也不等于通用二维调色。下一轮追 BRC 输出与 LCD 像素和背光区的连接；未发现新的自定义区表接口或执行写入。
+
+- 05:20 [只读空间属性筛选](evidence/bcal-downstream-consumers.md#12-月-20-日-0520本机这些可见空间相关属性不是空间数据)：三项 framebuffer 的 24 种候选键只有布尔和整数。`uniformity2D` 与 `PCCCabalEnable` 不是空间数据，`PCC2DLedAccelOut` 的普通固件分支也传标量。先收束靠这些属性确认 BCAL 已应用的路线；下一轮跟内置光学 PSF 到底流向区驱动还是 LCD 像素空间。没找到自定义区表写入口，也未修改设置。
 
 - 05:10 [核实两项实机可见候选的固件分支](evidence/bcal-downstream-consumers.md#12-月-20-日-0510两项候选状态确有独立的标量配置分支)。`brightnessCorrection` 和 `calibrationType` 的正常配置成功分支共用四字节标量路径，不带区号或 BCAL 地址/长度。不能用 Registry 里这两个键认定已下发。下一轮查是否能只读观察到真正的空间状态；无的话转正常图像处理中的空间场，不逐个猜名称。未发现自定义写接口，未改设置。
 
