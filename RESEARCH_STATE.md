@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 20 日 02:40，北京时间）
+## 当前结论与恢复点（12 月 20 日 02:50，北京时间）
 
-**最新一轮：** 02:40 [从间接符号表确认](evidence/bcal-downstream-consumers.md#12-月-20-日-0240确认-appledcp-在等待服务匹配)，AP 的 `AppleDCP` 对 `dcpexpert-service` 做匹配并注册通知，保存的是通知与锁，不是服务提供的数据。旁边的序列化属性只有 `DebugState`，不列为校准入口。下一步看匹配回调获得的显示服务对象与普通属性交接的关系；未确认实机 BCAL 生效或自定义写入口。
+**最新一轮：** 02:50 [跟完匹配回调和定时路径](evidence/bcal-downstream-consumers.md#12-月-20-日-0250服务匹配回调通往电源状态管理)：`AppleDCPExpert` 发布的是匹配服务的注册表 ID（`dcpexpert-epi`），然后更新电源状态，不是校准记录。本支降级；下一轮回到真正返回 ADCL 字节的 DCP Provider，查普通消息类型与 AP 对端。尚未证实实机应用 BCAL 或找到自定义分区写入接口。
+
+- 02:40 [从间接符号表确认](evidence/bcal-downstream-consumers.md#12-月-20-日-0240确认-appledcp-在等待服务匹配)，AP 的 `AppleDCP` 对 `dcpexpert-service` 做匹配并注册通知，保存的是通知与锁，不是服务提供的数据。旁边的序列化属性只有 `DebugState`，不列为校准入口。下一步看匹配回调获得的显示服务对象与普通属性交接的关系；未确认实机 BCAL 生效或自定义写入口。
 
 - 02:30 [跟到 AP 实际调用](evidence/bcal-downstream-consumers.md#12-月-20-日-0230ap-实际调用点)。AppleDCP 把 `dcpexpert-service` 用于初始化并保存服务相关对象，这个调用点还不是区表传输。另一支 AppleMobileDisp 驱动从 `backlight-calibration-parameters` 取的是全屏亮度上限（`lMaxPanel` → `lMaxProduct`，以及 `lMaxReachable`），不是二维分区控制。下一步追服务对象的普通属性交接；未确认 BCAL 实机生效或自定义写入口。
 
