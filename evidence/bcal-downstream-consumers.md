@@ -248,3 +248,9 @@
 核对苹果 [US11594189B2 图 7–9 与权利要求 4、7、10](https://patents.google.com/patent/US11594189B2/en)：可能的 BRC 运行时调度在垂直消隐后开始，并在部分工作周期与背光后端错峰；后端还可用比图像刷新更频繁的更新。这里描述的是什么时候计算或输出，不是 PSF/BCAL 何时加载。另查苹果 [US20240105132A1 图 8–12](https://patents.google.com/patent/US20240105132A1/en)：不同颜色的背光瞬态与液晶透过率变化不同步时，会在画面切换期间产生偏色，方案包括调像素值、分阶段改背光或延后背光变化。两件专利都不是 M4 实现证据。
 
 离线验证观测设计：把 8 个连续样本设为 1, 0.4, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25，相机若均匀积分，早期四样本读 0.475，稳定四样本读 0.25；两张照片即使相机位置、色温和曝光长度相同，也可仅因起拍时点得到不同结果。用于下一次正常拍屏：A/B 镜像现有探针只比较稳定值，另留切换瞬态为独立实验；若不能控制拍摄延迟，不把亮斑切换后的一次偏色归为固定面板不均或 BCAL 证据。这里未实际拍屏或测时间常数，本机重连期间无新固件证据，正常光学接收对象仍待追。
+
+## 12 月 20 日 06:50｜量产参照：Studio Display XDR 的 TCON 同时应用两类校准
+
+苹果 [Studio Display XDR 技术白皮书，p.8、10](https://www.apple.com/studio-display-xdr/pdf/Studio_Display_XDR_Technology_Overview_White_Paper.pdf#page=8) 明确把 LCD 像素校准与 2304 个 LED 分区的各自光学特性列为 TCON 保存并应用的数据；说明这种双路径不是只有专利设想。对照 [Pro Display XDR 技术白皮书，p.9](https://www.apple.com/pro-display-xdr/pdf/Pro_Display_White_Paper_Feb_2020.pdf#page=9)，较早文档也点名 TCON 保存 576 颗 LED 的逐颗出厂光学特性。Studio 白皮书还说抗光晕用的若干光学设计来自 MacBook Pro，但该句不说明 TCON 相同或校准数据放置相同。比较的价值是：MacBook DCP 确认有 BLM 与 BRC 逻辑，也不能据此排除显示模组内部持有另一套像素或分区数据。
+
+另核 [Apple 的 MacBook 校准测量说明](https://support.apple.com/en-gb/105101)：公开验证流程让探头对准屏幕中心，核对亮度、色度等目标。它的通过与否不回答刘海下方左右是否均匀；也不能把公开 Full Calibration 当作出厂二维表的用户编辑器。下一轮仍以 M4 的正常数据链为主：光学记录实际接收对象、其数据与面板端正常配置是否相连。资料对照没有发现 M4 的新可写口，没有进行本机改动。
