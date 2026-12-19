@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 20 日 03:00，北京时间）
+## 当前结论与恢复点（12 月 20 日 03:10，北京时间）
 
-**最新一轮：** 03:00 [区分固件端点描述和 ADCL 取数](evidence/bcal-downstream-consumers.md#12-月-20-日-0300区分固件服务描述与-adcl-查询)。AppleDCPDisplayService 初始化描述里找到 `disp0-epic`，描述中无 ADCL；另一条查询确实从 Provider 返回的数据对象取长度和字节。通用服务的同位方法查对象内属性容器，实际 Provider 类型尚待钉住。下一轮追正常启动调用传入的具体对象；仍未证实实机加载或找到自定义区表入口。
+**最新一轮：** 03:10 [核对了两端同名线索](evidence/bcal-downstream-consumers.md#12-月-20-日-0310同名-iomfb_driver-不是已证实的传输端点)。`iomfb_driver` 在 AP 的实际用途是命名 work loop，不是已证实的传输接口；`disp0-epic` 描述挂在另一个固件端点对象，不能把它当作启动时保存的 Provider。后续继续追具体对象挂接和属性容器，未发现新的自定义分区写入口。
+
+- 03:00 [区分固件端点描述和 ADCL 取数](evidence/bcal-downstream-consumers.md#12-月-20-日-0300区分固件服务描述与-adcl-查询)。AppleDCPDisplayService 初始化描述里找到 `disp0-epic`，描述中无 ADCL；另一条查询确实从 Provider 返回的数据对象取长度和字节。通用服务的同位方法查对象内属性容器，实际 Provider 类型尚待钉住。下一轮追正常启动调用传入的具体对象；仍未证实实机加载或找到自定义区表入口。
 
 - 02:50 [跟完匹配回调和定时路径](evidence/bcal-downstream-consumers.md#12-月-20-日-0250服务匹配回调通往电源状态管理)：`AppleDCPExpert` 发布的是匹配服务的注册表 ID（`dcpexpert-epi`），然后更新电源状态，不是校准记录。本支降级；下一轮回到真正返回 ADCL 字节的 DCP Provider，查普通消息类型与 AP 对端。尚未证实实机应用 BCAL 或找到自定义分区写入接口。
 
