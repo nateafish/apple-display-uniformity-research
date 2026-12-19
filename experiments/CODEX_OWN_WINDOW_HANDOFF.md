@@ -47,3 +47,9 @@ xcrun clang -fobjc-arc -fblocks -Wall -Wextra -Werror \
 ### 12 月 19 日补记：为什么先测单矩阵
 
 本机系统库已确认 `BackdropLayer` 有独立的背景颜色矩阵分支，快速分支要求滤镜列表只有一项。对照现有源码：模式 2/3/4 已用单元素列表替换原有滤镜；模式 1 恢复原有材质，因此无需为这个问题改代码。不要删除模式 2 的单位矩阵对照：它能分辨「矩阵起作用」和「替换材质本来就改变黑位或颜色」。本机实测仍需用户安排，不在自动恢复时打开窗口。[静态依据](../INTERFACES.md) · [判读负对照](../RESEARCH_STATE.md)
+
+### 可选二阶段：先验证源窗口真的正在输出 EDR
+
+SDR 跨窗通过后才做此项。按 [Apple 的 Metal EDR 指南](https://developer.apple.com/documentation/metal/performing-your-own-tone-mapping)，用自有下层测试窗口的 `CAMetalLayer` 提供扩展线性颜色空间、浮点 drawable 和 `wantsExtendedDynamicRangeContent`。该属性改变屏幕的合成范围，并不能证明跨窗背景采样的中间表面也保留该范围。不要用普通 SDR 色块的数字大于 1 来假定已输出 EDR。
+
+在同一亮度和同一帧左右保留未覆盖参照、背景恒等矩阵和真实衰减三种条件；先确认未覆盖区的两个大于 1 的色块在物理测量上确实可区分，且都低于当前 EDR 余量。若无滤镜已合并，结果不可判；若无滤镜能区分、恒等矩阵使其合并，则问题在跨窗取样/合成路径，不是衰减矩阵本身；若恒等保留而衰减不符，则再判别矩阵工作色域和后续色调映射。按 [公开属性说明](https://developer.apple.com/documentation/quartzcore/cametallayer/wantsextendeddynamicrangecontent)，启用 EDR 本身可能影响整个屏幕合成范围，所以三种条件须维持同一 EDR 源状态。这里只定义对照，未启动任何窗口，未改变设置。
