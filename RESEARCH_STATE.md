@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 20 日 02:00，北京时间）
+## 当前结论与恢复点（12 月 20 日 02:10，北京时间）
 
-**最新一轮：** 02:00 [同构建 DCP 的有界交叉引用](evidence/bcal-downstream-consumers.md)只发现 ADCL 键的读取和重读分发，没有第三处直接同名发布。已确认本机 AP 载有 AppleDCP 和 IOMobileGraphicsFamily 相关模块，查到的 bundle 无独立可读二进制。后续优先定位公开对应镜像中的 AP→DCP 正常属性交接；动态键或间接传递仍未排除。不再重复扫同一固件字面串。
+**最新一轮：** 02:10 对照了 Asahi 实际可写的普通背光通路。[`dcp_set_brightness`](https://github.com/AsahiLinux/linux/blob/asahi/drivers/gpu/drm/apple/dcp_backlight.c) 将单个亮度值转换成一个 DAC 值，经 DRM 提交，到 [`iomfb_template.c` 的 swap 请求](https://github.com/AsahiLinux/linux/blob/asahi/drivers/gpu/drm/apple/iomfb_template.c#L1413-L1423) 只写单个 `bl_value`，另设 `bl_power` 和更新标记。[请求结构](https://github.com/AsahiLinux/linux/blob/asahi/drivers/gpu/drm/apple/iomfb_template.h#L56-L73) 未给这个亮度更新提供区号、二维坐标或区表字段。这里确实能写屏幕亮度，但不是已观察到的 BCAL 分区表写入路径；结论仅限这条 Asahi 实现，不排除其他 M4 原生通路。未发现自定义区表入口。下一轮回到正常 AP→DCP 的 ADCL 属性发布，不拿这三个 swap 字段继续猜空间表。
+
+- 02:00 [同构建 DCP 的有界交叉引用](evidence/bcal-downstream-consumers.md)只发现 ADCL 键的读取和重读分发，没有第三处直接同名发布。已确认本机 AP 载有 AppleDCP 和 IOMobileGraphicsFamily 相关模块，查到的 bundle 无独立可读二进制。动态键或间接传递仍未排除。
 
 - Provider 边界（保留）：01:41 [DCP 数据源再往上一步](evidence/bcal-downstream-consumers.md)：普通 PROD 查询取的是显示服务在启动时由框架传入的 Provider 对象。没有证据表明 PROD 就是文件或 EEPROM 区。下一步追 Provider 的框架创建和属性发布；仍未证实本机加载 BCAL 或发现普通 App 可写入口。
 
