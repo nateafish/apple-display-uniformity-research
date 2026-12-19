@@ -67,3 +67,9 @@
 - 在同一 26D5036g DCP 副本中，`AppleDCPDisplayService.cpp` 的同一消息处理例程里，`0x338664–0x338678` 检查 `display-data-adcl`；成立则记录 `reloading ADCl FDR data` 并在 `0x3386ac` 进入独立加载调用。相邻 `0x3385dc–0x338620` 检查 `twod-uc-compensation`、记录 `reloading 2D uniformity calibration` 并进入另一个调用。重读路由不等于写一个表，两个属性也不是同义词；暂不因相邻就断言相同供数方。
 - 对**此前未查过的固件专用文本**做一次限定在本次自然启动前 30 分钟的只读复核。普通 kernel 事件中 337 条含 DCP 上下文，但 `reloading ADCl FDR data`、`ADCL blob parsing`、`could not parse FDR data`、`display-data-adcl`、DUCl 重读、BCAL 成功／失败均为 0。固件专用日志没有正对照；这只表明这些事件未在查询视图中出现，不表明固件未收到属性。到此不再重新扫描同一启动窗口。
 - 也在本机 Preboot 中只读解压了 J604 对应的 iBoot 镜像。可见 `dcpexpert-service`，无 `display-data-adcl` / `display-data-vdcl` 字面串。该有界负结果排除直接用这两个名字做 iBoot 字符串连接的捷径，不排除传递的是记录类别、其他属性名或由中间组件映射。下一步追的是属性字典的正常构造方，或识别可在正常日志中建立的同源正对照；不探测或绕过权限，不读逐屏内容。
+
+## 12 月 20 日 01:20：重读通知只按键名分流，不是区表交付
+
+- 26D5036g 的 `AppleDCPDisplayService` 入口 `0x337f90` 保存消息参数；ADCL 分支在 `0x338664–0x338678` 将该参数交给 `0x197048`，后者获取字符串并在 `0x197080` 调普通逐字节 C 字符串比较 `0x2c0a4`。匹配后 `0x33869c–0x3386ac` 重新从服务自身取管线对象并发起加载，**没有将该通知参数作为 ADCL 数据缓冲传给加载调用**。此前静态观察的 `0x2fca30–0x2fcb4c` 则是另一处实际取得字节与长度、交分块解析的路径。通知本身是键名级触发，不是一个写入自定义区表的入口。
+- 只看本机标准 Registry 节点名和类别、不读取属性值。在 IOService 平面有 3 个 `dcpexpert-service`，类别均为 `AFKEPInterfaceKextV2`；同名 IODeviceTree 节点筛选无命中。这只定位到可观察的服务层，不能判定哪个节点为逐屏记录生产方，也不能把固件中的键名当成设备树静态字段。不访问这些服务的 UserClient。
+- 下一步优先把实际按键取数处的提供者子对象与服务注册/正常初始化关联；若只能确认通知与消费者，不把服务名包装成数据来源。未重复查询旧启动日志；未读取或写入逐屏表。
