@@ -20,6 +20,13 @@
 - **边缘色差与背光分区区分：** 苹果专利图 6–8 区分随画面变化的背光重建与目标白点下实测的空间色差。见[证据及相机对照](evidence/apple-edge-color-vs-local-dimming.md)。它不能确认 M4 使用哪一层，且 C106 灰度图不能直接当作 BCAL。
 - **其他平台不是现成绕行路径：** [Intel i915 源码](https://github.com/torvalds/linux/blob/master/drivers/gpu/drm/i915/display/intel_dp_aux_backlight.c) 能读取 TCON 分区能力位，但所查 HDR 回调只发送一个亮度值；[ATI 专利](https://patents.google.com/patent/US20250308471A1/en) 则把逐帧分区命令和只读响应/校准参数分开，未发现它与 J604 对应。两者不提供 M4 自定义校准。
 
+### 12 月 19 日 17:10：停止重复检查的分支
+
+- **本机当前证据不变。** 15:50 重连确认启动没有变化、校准服务仍为一次正常退出，不重复扫同一窗口。下一次自然启动，或自然唤醒且服务运行次数有新增，才回查特定日志。
+- **正常恢复对照。** [Aurora 的 T8132 电源管理](evidence/t8132-power-state-vs-calibration.md)区分只灭屏与停固件，并在部分唤醒中上传缓存的刷新补偿 PRC；不是 BCAL。未来若日志只有笼统“上传校准”，仍需校准类型才能算区表证据。
+- **RGB 后备保持小测试。** [双窗说明](experiments/CODEX_OWN_WINDOW_HANDOFF.md)有独立的普通 App 替换跨窗背景滤镜先例；没有证实空间 RGB 乘法、全桌面或 EDR。仅在用户方便时执行。若常量 RGB 矩阵通过，再看[单遮罩的可表达范围](evidence/one-mask-rgb-rank-check.md)：只在偏色的 RGB 方向各处基本一致时才值得做一张平滑效果遮罩，不先做 LUT。
+- [其他平台控制和相机方法对照](evidence/backlight-control-not-equivalent-to-calibration.md)：不以其他屏幕的 eDP 或亮点相机图推定 J604 独立区控制。
+
 ---
 
 ## 起始记录与逐轮证据（历史；以顶部状态为准）
