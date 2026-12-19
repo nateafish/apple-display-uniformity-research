@@ -1,8 +1,8 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 19 日 21:40，北京时间）
+## 当前结论与恢复点（12 月 19 日 21:50，北京时间）
 
-**最新一轮：** 21:40 M4 仍离线，没有新的 BCAL 运行证据。前轮[区光斑尺度合成对照](evidence/backlight-control-not-equivalent-to-calibration.md)已归档，不能代替本机测量。已备[自然启动只读检查](scripts/observe-natural-bcal-boot.py)，只在实机重新连上且启动窗口确实变化时运行，不触碰显示状态。
+**最新一轮：** 21:50 M4 仍离线，无新的自然启动或背光应用证据。总表现已链接从本地 ADCL 读流到 BCAL 提交的证据；服务退出码不是逐块状态。[可选光学对照](evidence/apple-edge-color-vs-local-dimming.md)仅在本来要拍且微小差异影响判断时使用，不改默认图样。实机验证仍等自然启动。
 
 - 上一轮证据边界：苹果的[显示故障流程](https://support.apple.com/en-us/117310)和[诊断套件说明](https://support.apple.com/en-us/102488)：亮度或背光不均是报修症状，但 Display Anomalies 是交互式图样检查，公开说明未提供 BCAL 记录、提交或生效读数；不把诊断通过作为 BCAL 的证据，也不为此重启。恢复后先对比 26C60 与暂存更新的 dven，再追原厂加载器的正常输入记录。
 
@@ -12,7 +12,7 @@
 
 | 路径 | 最强证据 | 尚缺什么 |
 | --- | --- | --- |
-| BCAL，Mini-LED 背光区 | 26C60 对应的预启动副本和暂存 DCP 均检查分区数并消费每区多工作点偏移；接收缓冲与背光硬件应用是两个阶段。两个公开恢复包的同名 J604 dven 逐字节相同、各由七类板型共享，均不含独立 BCAL 块。[消费与资产证据](evidence/bcal-downstream-consumers.md) | [本机](evidence/m4-fdr-loader-observed.md)只证实服务运行过且退出码为 0。不确认哪份记录提供实机 BCAL、是否提交、是否被硬件应用；未发现自定义表入口。 |
+| BCAL，Mini-LED 背光区 | [26C60 原厂加载器](evidence/m4-fdr-loader-observed.md)存在本地 ADCL 字典 → 内存流 → BCAL 块 → 软件提交的明确路径；两版固件另有分区数检查、多工作点偏移与背光应用。[固件与公开资产证据](evidence/bcal-downstream-consumers.md)中的两份共享 dven 不含独立 BCAL 块。 | 本机仅有一次常规服务退出；退出码 0 与单块结果独立。未证实本机记录含 BCAL、提交成功或硬件应用，也未找到普通 App 可用的自定义表入口。 |
 | DUCl，LCD 面板坐标网格 | 读表、网格插值和面板身份匹配有静态证据；它不是物理 LED 分区表。 | 面板身份匹配不是签名验证。DUCl 正常数据提供方和上游授权仍未闭合。 |
 | 原生 RGB 增益图 | WindowServer 至 DCP 的增益图路径存在；已确认的 R/G/B 系数来自屏幕边缘的子像素几何，不是 App 的测量位图。[证据](https://github.com/nateafish/apple-display-uniformity-research/blob/2d12fb057e1e0f63cd1b13f8ca9bf4966f579a32/INTERFACES.md) | 未确认普通 App 可提交自定义三通道图，也没有活动面板的端到端光学证据。 |
 | 背景 RGB 矩阵 | QuartzCore 单矩阵分支确实在渲染时分别使用 R/G/B 系数，区别于普通着色遮罩。[证据](https://github.com/nateafish/apple-display-uniformity-research/blob/cef00a5aea9ddcdfa02fd2f8dbe658527961094d/INTERFACES.md) | [双窗测试](experiments/CODEX_OWN_WINDOW_HANDOFF.md) 未上屏；先验证常量 SDR，才测重叠、平滑空间场、其他 App 和 HDR。 |
