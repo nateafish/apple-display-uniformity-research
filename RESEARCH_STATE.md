@@ -1,14 +1,14 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 19 日 17:30，北京时间）
+## 当前结论与恢复点（12 月 19 日 17:40，北京时间）
 
-**最新一轮：** [BCAL 下游](evidence/bcal-downstream-consumers.md)的两个硬件写调用已定位到 DCP 背光模块的两个配置方法：基础配置会写表；另一处检查待应用标志，写完清除。另有运行时工作点插值。已核对缓存 OTA（26D5036g），不是本机 26C60 的运行观测。下一轮继续确认这两个方法分别由什么正常显示状态触发，并追逐屏表的供给路径；不把背光布尔条件当写表入口。
+**最新一轮：** 在本机 Preboot 中区分了当前系统对应的 26C60 及暂存更新 26D5036g；[跨版指令核对](evidence/bcal-downstream-consumers.md)确认两版的分区样本打包、运行时插值、待应用标志处置在对应关键片段完全相同。BCAL 硬件路径不再仅有待安装 OTA 证据。仍未实际观察这块屏的分区表加载；下一轮追背光配置的上级正常触发流程与逐屏数据的来源。
 
 目标是先确认 **M4 Mini-LED 的二维背光分区补偿**，再追空间 RGB 乘法。保留现有 C106，不把可见结果校正、原厂表写入和显示模式开关混作一件事。
 
 | 路径 | 最强证据 | 尚缺什么 |
 | --- | --- | --- |
-| BCAL，Mini-LED 背光区 | 两版 DCP 接收按分区数校验的偏移数组；新版 OTA 已追到硬件配置和运行时使用。苹果的正常加载链有受授权的厂商提交路径，并拒绝背光控制器已开启时更新。[证据](https://github.com/nateafish/apple-display-uniformity-research/blob/0ec9c886f1fab88baa9f5b35696aa04094f38e0c/INTERFACES.md) | [本机](evidence/m4-fdr-loader-observed.md)只确认加载服务运行过一次且退出码为 0；不确认分区表的提交、接收或生效。未发现自定义表入口。 |
+| BCAL，Mini-LED 背光区 | 两版 DCP 接收按分区数校验的偏移数组；在 26C60 对应的预启动副本和暂存 OTA 中都验证了硬件配置与运行时使用。苹果的正常加载链有受授权的厂商提交路径，并拒绝背光控制器已开启时更新。[证据](https://github.com/nateafish/apple-display-uniformity-research/blob/0ec9c886f1fab88baa9f5b35696aa04094f38e0c/INTERFACES.md) | [本机](evidence/m4-fdr-loader-observed.md)只确认加载服务运行过一次且退出码为 0；不确认分区表的提交、接收或生效。未发现自定义表入口。 |
 | DUCl，LCD 面板坐标网格 | 读表、网格插值和面板身份匹配有静态证据；它不是物理 LED 分区表。 | 面板身份匹配不是签名验证。DUCl 正常数据提供方和上游授权仍未闭合。 |
 | 原生 RGB 增益图 | WindowServer 至 DCP 的增益图路径存在；已确认的 R/G/B 系数来自屏幕边缘的子像素几何，不是 App 的测量位图。[证据](https://github.com/nateafish/apple-display-uniformity-research/blob/2d12fb057e1e0f63cd1b13f8ca9bf4966f579a32/INTERFACES.md) | 未确认普通 App 可提交自定义三通道图，也没有活动面板的端到端光学证据。 |
 | 背景 RGB 矩阵 | QuartzCore 单矩阵分支确实在渲染时分别使用 R/G/B 系数，区别于普通着色遮罩。[证据](https://github.com/nateafish/apple-display-uniformity-research/blob/cef00a5aea9ddcdfa02fd2f8dbe658527961094d/INTERFACES.md) | [双窗测试](experiments/CODEX_OWN_WINDOW_HANDOFF.md) 未上屏；先验证常量 SDR，才测重叠、平滑空间场、其他 App 和 HDR。 |
