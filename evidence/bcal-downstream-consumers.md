@@ -61,3 +61,9 @@
 - 另一个关键词 `backlight-calibration-parameters` 在 `0x25faf8`、`0x25fb9c`、`0x25fd38` 的已读消费者取出 `lMinPanel`、`lMaxPanel` 和 `lMinPulseWidthMaximization`，是面板亮度界限／驱动参数，不是这些调用中的二维分区数组。不要拿属性名当 BCAL 同义词。
 
 这解释了为什么启动时用户空间没打印 BCAL，仍不足以排除固件正常加载。下一步只追 `display-data-adcl` 的正常生产方及固件诊断是否可观测，核对同一 DCP 构建的正常代码路径，不调用接口、不读原厂逐屏数据、不探测保护机制。
+
+## 12 月 20 日 01:11：区分 DCP 的 ADCL 重读、二维网格重读与本机可见日志
+
+- 在同一 26D5036g DCP 副本中，`AppleDCPDisplayService.cpp` 的同一消息处理例程里，`0x338664–0x338678` 检查 `display-data-adcl`；成立则记录 `reloading ADCl FDR data` 并在 `0x3386ac` 进入独立加载调用。相邻 `0x3385dc–0x338620` 检查 `twod-uc-compensation`、记录 `reloading 2D uniformity calibration` 并进入另一个调用。重读路由不等于写一个表，两个属性也不是同义词；暂不因相邻就断言相同供数方。
+- 对**此前未查过的固件专用文本**做一次限定在本次自然启动前 30 分钟的只读复核。普通 kernel 事件中 337 条含 DCP 上下文，但 `reloading ADCl FDR data`、`ADCL blob parsing`、`could not parse FDR data`、`display-data-adcl`、DUCl 重读、BCAL 成功／失败均为 0。固件专用日志没有正对照；这只表明这些事件未在查询视图中出现，不表明固件未收到属性。到此不再重新扫描同一启动窗口。
+- 也在本机 Preboot 中只读解压了 J604 对应的 iBoot 镜像。可见 `dcpexpert-service`，无 `display-data-adcl` / `display-data-vdcl` 字面串。该有界负结果排除直接用这两个名字做 iBoot 字符串连接的捷径，不排除传递的是记录类别、其他属性名或由中间组件映射。下一步追的是属性字典的正常构造方，或识别可在正常日志中建立的同源正对照；不探测或绕过权限，不读逐屏内容。
