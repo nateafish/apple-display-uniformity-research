@@ -561,3 +561,9 @@ uniformity2D：实机能读布尔值；现有工具的布尔写入链有源码�
 原先的亮块对照默认量屏幕主体，不能直接用来回答补偿区是否受邻域亮度影响。已给 [SDR 光学图样](https://github.com/nateafish/apple-display-uniformity-research/blob/16088929694667c5befed9d8e02f1146c496706d/experiments/optical-surround-sdr.html) 加入 `?region=notch`，左右目标固定在 x=0.40/0.60、y=0.115，亮块只在近远两组位置移动。目标落点应在相机画面中复核，勿把浏览器坐标当成面板精确坐标。默认主体图样保持原几何。
 
 用脚本检验 5 种画布尺寸 × 2 档灰 × 2 个区域共 20 对，近/远阶段的对象面积和像素值计数一致，目标坐标保持不变，矩形在范围内且不重叠。真实拍摄要同时看两侧各自的扣黑亮度与左右比：若亮度同向变化而左右比不变，邻域效应存在但不足以解释不对称；若比值稳定随近远布局变化，则固定空间补偿对该条件不够。没有这一现象也不能排除其他布局或局部调光。只验证了图样几何，未启动设备实验。
+
+### 12 月 19 日 09:20（北京时间）｜Asahi 的公开亮度写入不是分区通路
+
+- 官方 [设备列表](https://asahilinux.org/docs/hw/devices/device-list/) 明确 Mac16,1 为 J604AP/T8132，官方 [M4 支持表](https://asahilinux.org/docs/platform/feature-support/m4/) 仍将 DCP 标为 TBA；不能把 M1/M2 可用驱动当作本机支持。
+- 查看 `asahi` 分支实际实现：[dcp_backlight.c，112–137、203–218](https://github.com/AsahiLinux/linux/blob/asahi/drivers/gpu/drm/apple/dcp_backlight.c#L203) 将一个亮度标量映射成一个 DAC 数值（blob `8531b51ac550adcb52c764ccd165b3501f959f53`）；[iomfb_template.c，1414–1422](https://github.com/AsahiLinux/linux/blob/asahi/drivers/gpu/drm/apple/iomfb_template.c#L1414) 把它写进每帧交换的单个 `bl_value`（blob `983f16b834b826ed592489ad79ee4ddbfdeaf797`）。这条已知源码链没有二维数组字段。它也解释了为什么看见整屏亮度 setter 或按帧提交，不能将其登记为 BCAL 可替代入口；不等于证明 DCP 整体没有其他本机分区能力。
+- Mac 离线；未运行 Linux、未修改亮度或系统设置。
