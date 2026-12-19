@@ -1,8 +1,8 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 19 日 21:50，北京时间）
+## 当前结论与恢复点（12 月 19 日 22:01，北京时间）
 
-**最新一轮：** 21:50 M4 仍离线，无新的自然启动或背光应用证据。总表现已链接从本地 ADCL 读流到 BCAL 提交的证据；服务退出码不是逐块状态。[可选光学对照](evidence/apple-edge-color-vs-local-dimming.md)仅在本来要拍且微小差异影响判断时使用，不改默认图样。实机验证仍等自然启动。
+**最新一轮：** 22:01 M4 仍离线，暂无新的实机证据。补上一个量产对照：[Studio Display XDR 白皮书，第 8、10 页](https://www.apple.com/studio-display-xdr/pdf/Studio_Display_XDR_Technology_Overview_White_Paper.pdf#page=8)明确把像素校准和 2,304 个 LED 分区的光学特性分别交给 TCON 存储和应用。它证明苹果确有分区校准量产实现，但不能识别 M4 的 FDR 记录、执行位置或格式。M4 公共重校准已见的 Banyan 12×16 表仍按电流/PWM 分档；不因另一产品有分区校准就把它提升为可写空间入口。实机验证继续等自然启动。
 
 - 上一轮证据边界：苹果的[显示故障流程](https://support.apple.com/en-us/117310)和[诊断套件说明](https://support.apple.com/en-us/102488)：亮度或背光不均是报修症状，但 Display Anomalies 是交互式图样检查，公开说明未提供 BCAL 记录、提交或生效读数；不把诊断通过作为 BCAL 的证据，也不为此重启。恢复后先对比 26C60 与暂存更新的 dven，再追原厂加载器的正常输入记录。
 
