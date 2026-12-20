@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 20 日 13:40，北京时间）
+## 当前结论与恢复点（12 月 20 日 13:50，北京时间）
 
-**最新一轮：** 13:40 [追到 Steam Deck 量产 Mura 的硬件平面，并确定普通平面对 RGB 乘法的数学限制](evidence/gamescope-mura-hardware-plane.md)。Valve 实做是红绿偏置，不是 RGB 乘法；候选若只支持 alpha 与前景 CTM，叠多层也不改变背景通道斜率必须相同的限制。下一轮只追能处理实际背景或合成输出的正常路径，不新增本机任务。
+**最新一轮：** 13:50 [追到公开合成器的真实输出 shader 与缓冲、直出边界](evidence/hyprland-output-shader.md)。Hyprland 可以修改合成结果，但不是普通硬件平面；成功直出不走其 shader 阶段。Mac 暂无已验证相同入口。下一轮查正常色彩管线的变换域与原生二维阶段；没动设备。
+
+- 13:40 [追到 Steam Deck 量产 Mura 的硬件平面，并确定普通平面对 RGB 乘法的数学限制](evidence/gamescope-mura-hardware-plane.md)。Valve 实做是红绿偏置，不是 RGB 乘法；候选若只支持 alpha 与前景 CTM，叠多层也不改变背景通道斜率必须相同的限制。下一轮只追能处理实际背景或合成输出的正常路径，不新增本机任务。
 
 - 13:30 [确认苹果新授权 resampler 的空间增益由像素版图驱动](INTERFACES.md#12-月-20-日-1330苹果近期空间-resampler-的增益图由像素版图驱动)。它处理传感器上方低密度区和过渡区，不是 M4 实测或校准导入。ABG/自定义 RGB 继续，未操作设备；下一轮优先比较 macOS 系统正常的空间系数来源与成熟低开销方案。
 
