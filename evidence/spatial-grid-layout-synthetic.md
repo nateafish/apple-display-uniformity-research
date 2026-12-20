@@ -32,3 +32,15 @@
 沿 [Aurora `dcp_swapped`](https://github.com/aurora-silicon/linux/blob/87711b7868fb29c03b15b562c43587a758e8504d/drivers/gpu/drm/apple/iomfb_template.c#L4241-L4282) 核对：准备路径算出短模式偏移并保存；若 DCP 回拒，立即返回且保留上一帧的刘海几何；只有已接受分支调用 `dcp_notch_scanned_out`。该调用位于普通提交回调，在后续 present completion 等事件之前；它比用户模式选择更强，但不能以函数名断定最后一个像素已上屏。这给观察链增加一条可借鉴边界：**请求了模式、提交可接受、画面实见**要分别记录。存在拒绝时，“当前设置”或缓存几何不一定是刚刚那帧的面板坐标。
 
 另对照同仓库 [`dcp-panel-adt.c` 的面板属性消费](https://github.com/aurora-silicon/linux/blob/87711b7868fb29c03b15b562c43587a758e8504d/drivers/gpu/drm/apple/dcp-panel-adt.c#L93-L122)：显示毫米尺寸从 `width-mm/height-mm` 独立读取，是面板标识信息分支，不是像素网格查表或 DUCl 几何查询。不同来源均称 display size 不代表单位或时序相同。本轮对照的是固定 Linux 版本、不是推断 macOS 的回调语义；不重跑已授权实机工作，没有发系统调用或修改设置。
+
+
+## 18:50：窗口背板像素、屏幕报告像素与固定在玻璃上的区域
+
+在 [Apple 高分辨率 API 指南](https://developer.apple.com/library/archive/documentation/GraphicsAnimation/Conceptual/HighResolutionOSX/APIs/APIs.html)核对三组正式转换：窗口/视图局部坐标、同一对象的 backing 像素、屏幕坐标。Apple 明确建议用对象的对应转换，而非手动乘一个倍率；[NSWindow.backingScaleFactor](https://developer.apple.com/documentation/appkit/nswindow/backingscalefactor?changes=_1)也明确列出镜像缩放时 backing pixel 几何可不等于原生显示分辨率。指南称屏幕 backing 对应 framebuffer，不能用它推断最后的光学坐标等于 AppKit 窗口的 backing。以屏幕转换获得当前像素对齐，仍需用同一帧定位标记跨到实际面板。
+
+区分两个主张及判别边界：
+
+- 「校正已钉在固定面板位置」可以是一个程序自己把窗内地图根据屏幕位置反向平移后的工程结果；不能据此证明作用点在硬件。只有在移动承载层时**不更新任何补偿参数和位置**，仍看到校正效应在旧物理位置（且旧位置仍在可测覆盖内），才构成相对于“随层移动”模型的判别。若移动底窗但上层不动，面板固定和上层固定都可同样通过，不能区分。
+- 用同屏固定均匀底窗，上层有效 ROI 始终覆盖的原位 P 与平移后对应位 Q，各比较自己无滤镜的基线，避免把面板本身的不匀叫作增益。合成例：P/Q 基线 .94/1.02，0.9 增益刚开始在 P 会报告 .846/1.020。平移 40 物理像素后，若随层走应为 .940/.918（各自比值 1/.9）；真固定才是 .846/1.020（.9/1）。若旧位置被新窗口裁掉、减弱到低于重复误差，或调节算法同时自己补偿位置，这个对照不成立。该判读也适用于厂商比较中的“几何绑定”，但只用于将来有正常可用地图时。
+
+没有为现有双窗口试验增加动作；先过 RGB 常量、锐度和色域的原有门槛。没有新证据说明 M4 的 DUCl/ABG 接在哪一级或普通应用能控制固定区域。下一轮优先找显示器级的实际光学布点机制或其他不依赖本机路线。
