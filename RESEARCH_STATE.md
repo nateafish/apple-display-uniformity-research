@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 21 日 07:30，北京时间）
+## 当前结论与恢复点（12 月 21 日 07:35，北京时间）
 
-**最新一轮：** 07:30 对照 [VESA 固定灰块随邻区改变的测量](evidence/apple-reference-mode-backlight-policy.md#0730-vesa-对照有无场景耦合与固定左右亮差分开)。左右比相同并不能排除两侧共同调暗；独立保留各侧同一位置的场景响应与左右差。只是方法借鉴，不新增实机任务，不当作 BCAL 停用证据。
+**最新一轮：** 07:35 复核 [Codex 的只读结果](https://github.com/nateafish/apple-display-uniformity-research/blob/7946fa5b74917b19cd6cd14e2eb372adf39c9872/evidence/local/2026-12-21-bcal/pza-presets.md)：J604、27.4（26D5036g）的 `CustomPresetGlobalBacklight=false`，同版本两份编辑器切片都据此跳过 Local Dimming 控件。11 个有效预置无一请求全局背光，另 40 个槽无效，0 个读取失败。未直接读到添加表单、未新建或切换预置。已结项 LX-06，不用再找按钮，不推断实际背光状态或 BCAL 生效；本构建不再沿正常预置入口重复尝试。其他硬件及光学路线保留。
+
+- 07:30 对照 [VESA 固定灰块随邻区改变的测量](evidence/apple-reference-mode-backlight-policy.md#0730-vesa-对照有无场景耦合与固定左右亮差分开)。左右比相同并不能排除两侧共同调暗；独立保留各侧同一位置的场景响应与左右差。只是方法借鉴，不新增实机任务，不当作 BCAL 停用证据。
 
 - 07:20 整理[官方「打开局部调暗」的本机只读交接](LOCAL_EXPERIMENTS.md#lx-06先只读内屏自定义预设是否显示打开局部调暗)，只验证 J604 表单有没有、可不可编辑，与 HDR 是否并列；不保存预设、不改开关、不把它叫作独立停用 BCAL。未排期或执行。
 
