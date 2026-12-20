@@ -255,3 +255,9 @@ Apple [ScreenCaptureKit 示例](https://developer.apple.com/documentation/screen
 [AAPM TG18 技术报告](https://www.aapm.org/pubs/reports/OR_03.pdf#page=98) §4.4 分别处理屏面位置的不均、以及随观察角变动的出光和反差。它不是 M4 的测量。本仓库旧相机表的两个定位布局只证实同条件配准；换 27/50 mm 也不是同机位、等角度反转的正式对照。固定点的亮差若依赖视角，某个相机机位拟合出的全部补偿不一定适合日常坐姿。
 
 若日后本机已有同区同灰阶的左右对称机位配对，可用 `(q(+θ)+q(−θ))/2` 和 `(q(+θ)−q(−θ))/2` 分开不随方向反转与随方向反转的量，同时独立保留正视 q(0)。合成例：若固定差 .80、横向偏角每度额外 .15，对称 ±5° 的 q=.05/1.55，均值 .80，半差 .75。只换定位图、亮块位置或镜头焦距都不是这个对照。角度反转项大并不定位是液晶、涂层、镜头还是反射；均值也不能当纯发光，因为角度偶次项仍在。价值在于检验补偿图随实际视角能否迁移，不再用一张相片判面板硬件成因。没有额外安排相机实验或动设备。
+
+### 04:30 DisplayFilter 的内屏滤色并不是空间滤镜
+
+[DisplayFilter/ColorAdjuster.swift](https://github.com/uyasarkocal/DisplayFilter/blob/main/DisplayFilter/ColorAdjuster.swift) blob `c20d2d72391399c3f8e8c3b6b352cf4f25434580`：`setAdjustments` 按显示器 ID 把参数送至 `applyAdjustments`，先按亮度乘默认 RGB 曲线，再按滤色调整，最终用公开 [CGSetDisplayTransferByTable](https://developer.apple.com/documentation/coregraphics/cgsetdisplaytransferbytable(_:_:_:_:_:)) 送三条等长的一维曲线，没有局部坐标。应用在切换 Space 时重新应用参数（[DisplayFilterApp.swift](https://github.com/uyasarkocal/DisplayFilter/blob/main/DisplayFilter/DisplayFilterApp.swift)，blob `42cf200cf43f4691f6001ecb8036dd740a13e444`），也没有逐窗或逐区域地指定作用域。调用处丢弃返回的 CGError，不能凭 UI 值或代码存在判定特定 macOS、XDR 模式上成功。
+
+从数学上，给两个位置相同的输入 `v`，且只用同一张传递曲线 `f`，两处都输出同一个码值 `f(v)`。如果它们面板灰阶光强响应不同，整体映射也许改变测得不均匀，但不能在同一灰阶给两个位置单独配置增益。故排除该类应用作为直接替代；不重复尝试 gamma/ICC 变体来找空间坐标，不安装或调用任何显示 API。
