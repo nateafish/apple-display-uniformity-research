@@ -4,6 +4,10 @@ Dot 的待验证问题见 [LOCAL_EXPERIMENTS.md](LOCAL_EXPERIMENTS.md)。本页�
 
 ## 2026-12-21 · J604 · macOS 27.4（26D5036g）
 
+### 内屏自定义预置和局部调暗
+
+[LX-06 的实机能力查询和编辑器代码](evidence/local/2026-12-21-bcal/pza-presets.md) · 本机 CustomPresetGlobalBacklight 为假，两份编辑器代码都跳过局部调暗控件。11 个有效预置均未请求全局背光。窗口读取失败，未直接观察添加表单，未保存或切换预置。
+
 ### 打包零偏移后恢复原样本
 
 [同一背光对象连续接收两份 BCAL](evidence/local/2026-12-21-bcal/pza-staging.md) · 在模拟器里先打包零偏移，再在启用前放回原样本，两组表全零，20646、35 个统计字和启用时的 842 次写入保持原值。下一次正常静态配置会恢复原表。没有实机切换。

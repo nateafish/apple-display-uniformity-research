@@ -1,0 +1,182 @@
+{
+  "active": {
+    "PresetCalibrationSpace": 0,
+    "PresetEnableGlobalBacklight": false,
+    "PresetMaxHDRLuminance": 1600,
+    "PresetMaxSDRLuminance": 600,
+    "PresetOrigin": 0,
+    "PresetPerceptualOptimization": 1,
+    "PresetSupportsUserCalibration": true,
+    "PresetValid": true
+  },
+  "built_in": true,
+  "custom": {
+    "CustomPresetFullScreenLuminance": 1000,
+    "CustomPresetGlobalBacklight": false,
+    "CustomPresetHDRLuminanceMax": 1600,
+    "CustomPresetSDRLuminanceMax": 600,
+    "CustomPresetSupportsHostToneMap": false,
+    "CustomPresetSupportsPQ": false
+  },
+  "device": "Mac16,1 / 26D5036g",
+  "invalid": 40,
+  "slots": 51,
+  "unchanged_during_query": true,
+  "unreadable": 0,
+  "valid": [
+    {
+      "matches_active": true,
+      "properties": {
+        "PresetCalibrationSpace": 0,
+        "PresetEnableGlobalBacklight": false,
+        "PresetMaxHDRLuminance": 1600,
+        "PresetMaxSDRLuminance": 600,
+        "PresetOrigin": 0,
+        "PresetPerceptualOptimization": 1,
+        "PresetSupportsUserCalibration": true,
+        "PresetValid": true
+      },
+      "slot": 0
+    },
+    {
+      "matches_active": false,
+      "properties": {
+        "PresetCalibrationSpace": 0,
+        "PresetEnableGlobalBacklight": false,
+        "PresetMaxHDRLuminance": 600,
+        "PresetMaxSDRLuminance": 600,
+        "PresetOrigin": 0,
+        "PresetPerceptualOptimization": 1,
+        "PresetSupportsUserCalibration": true,
+        "PresetValid": true
+      },
+      "slot": 1
+    },
+    {
+      "matches_active": false,
+      "properties": {
+        "PresetCalibrationSpace": 0,
+        "PresetEnableGlobalBacklight": false,
+        "PresetMaxHDRLuminance": 1000,
+        "PresetMaxSDRLuminance": 100,
+        "PresetOrigin": 0,
+        "PresetPerceptualOptimization": 1,
+        "PresetSupportsUserCalibration": true,
+        "PresetValid": true
+      },
+      "slot": 2
+    },
+    {
+      "matches_active": false,
+      "properties": {
+        "PresetCalibrationSpace": 0,
+        "PresetEnableGlobalBacklight": false,
+        "PresetMaxHDRLuminance": 100,
+        "PresetMaxSDRLuminance": 100,
+        "PresetOrigin": 0,
+        "PresetPerceptualOptimization": 1,
+        "PresetSupportsUserCalibration": true,
+        "PresetValid": true
+      },
+      "slot": 3
+    },
+    {
+      "matches_active": false,
+      "properties": {
+        "PresetCalibrationSpace": 0,
+        "PresetEnableGlobalBacklight": false,
+        "PresetMaxHDRLuminance": 100,
+        "PresetMaxSDRLuminance": 100,
+        "PresetOrigin": 0,
+        "PresetPerceptualOptimization": 1,
+        "PresetSupportsUserCalibration": true,
+        "PresetValid": true
+      },
+      "slot": 4
+    },
+    {
+      "matches_active": false,
+      "properties": {
+        "PresetCalibrationSpace": 0,
+        "PresetEnableGlobalBacklight": false,
+        "PresetMaxHDRLuminance": 100,
+        "PresetMaxSDRLuminance": 100,
+        "PresetOrigin": 0,
+        "PresetPerceptualOptimization": 1,
+        "PresetSupportsUserCalibration": true,
+        "PresetValid": true
+      },
+      "slot": 5
+    },
+    {
+      "matches_active": false,
+      "properties": {
+        "PresetCalibrationSpace": 0,
+        "PresetEnableGlobalBacklight": false,
+        "PresetMaxHDRLuminance": 48,
+        "PresetMaxSDRLuminance": 48,
+        "PresetOrigin": 0,
+        "PresetPerceptualOptimization": 1,
+        "PresetSupportsUserCalibration": true,
+        "PresetValid": true
+      },
+      "slot": 6
+    },
+    {
+      "matches_active": false,
+      "properties": {
+        "PresetCalibrationSpace": 0,
+        "PresetEnableGlobalBacklight": false,
+        "PresetMaxHDRLuminance": 48,
+        "PresetMaxSDRLuminance": 48,
+        "PresetOrigin": 0,
+        "PresetPerceptualOptimization": 1,
+        "PresetSupportsUserCalibration": true,
+        "PresetValid": true
+      },
+      "slot": 7
+    },
+    {
+      "matches_active": false,
+      "properties": {
+        "PresetCalibrationSpace": 0,
+        "PresetEnableGlobalBacklight": false,
+        "PresetMaxHDRLuminance": 160,
+        "PresetMaxSDRLuminance": 160,
+        "PresetOrigin": 0,
+        "PresetPerceptualOptimization": 1,
+        "PresetSupportsUserCalibration": true,
+        "PresetValid": true
+      },
+      "slot": 8
+    },
+    {
+      "matches_active": false,
+      "properties": {
+        "PresetCalibrationSpace": 0,
+        "PresetEnableGlobalBacklight": false,
+        "PresetMaxHDRLuminance": 160,
+        "PresetMaxSDRLuminance": 160,
+        "PresetOrigin": 0,
+        "PresetPerceptualOptimization": 1,
+        "PresetSupportsUserCalibration": true,
+        "PresetValid": true
+      },
+      "slot": 9
+    },
+    {
+      "matches_active": false,
+      "properties": {
+        "PresetCalibrationSpace": 0,
+        "PresetEnableGlobalBacklight": false,
+        "PresetMaxHDRLuminance": 80,
+        "PresetMaxSDRLuminance": 80,
+        "PresetOrigin": 0,
+        "PresetPerceptualOptimization": 1,
+        "PresetSupportsUserCalibration": true,
+        "PresetValid": true
+      },
+      "slot": 10
+    }
+  ]
+}

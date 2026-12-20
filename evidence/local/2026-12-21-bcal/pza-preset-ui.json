@@ -1,0 +1,22 @@
+[
+  {
+    "arch": "arm64e",
+    "capability_read": "0x387e8",
+    "editor_test": "0x231b0",
+    "label": "Local Dimming",
+    "load_inverse": "0xe2358",
+    "store_inverse": "0xe5b00",
+    "validator_byte": "0x78",
+    "editor_byte": "0x130"
+  },
+  {
+    "arch": "arm64e.x1",
+    "capability_read": "0x37488",
+    "editor_test": "0x225c8",
+    "label": "Local Dimming",
+    "load_inverse": "0xdcff8",
+    "store_inverse": "0xe0760",
+    "validator_byte": "0x78",
+    "editor_byte": "0x130"
+  }
+]
