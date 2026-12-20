@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 20 日 17:10，北京时间）
+## 当前结论与恢复点（12 月 20 日 17:20，北京时间）
 
-**最新一轮：** 17:10 [核对 Amlogic 的正常文件加载及按刷新率/背光选择数据块的机制](evidence/amlogic-tcon-calibration-state-selection.md)。分开整块切换与单表灰阶插值，作为 M4 光学对照；不推断 M4 或已出货 TL1 使用动态 Demura。未操作设备，下一轮回到 M4 正常模式变化时的均匀度选择证据。
+**最新一轮：** 17:20 [核对 Mac 的正常模式通知、可绘制尺寸、帧率测量各能证明什么](evidence/amlogic-tcon-calibration-state-selection.md#1720mac-正常显示配置变化能观测到哪一层)。模式完成通知是 Quartz 状态，不是 DUCl 换表回执；现有静态证据无此关联。未操作设备或改交接，下一轮改查正常应用背景处理。
+
+- 17:10 [核对 Amlogic 的正常文件加载及按刷新率/背光选择数据块的机制](evidence/amlogic-tcon-calibration-state-selection.md)。分开整块切换与单表灰阶插值，作为 M4 光学对照；不推断 M4 或已出货 TL1 使用动态 Demura。未操作设备，下一轮回到 M4 正常模式变化时的均匀度选择证据。
 
 - 17:00 [核对苹果刘海短行负载补偿的栅时钟与加法偏移两条路径](evidence/notch-row-load-vs-spatial-gain.md)。严格只按行的共同项不能单独产生同灰左右差；优先从已有照片区分短行与刘海下完整行。专利示例不是 M4 LCD 的实现证据，也无新可写入口。后续寻找真实出货实现中的行/二维分界，未操作设备或增加实机任务。
 
