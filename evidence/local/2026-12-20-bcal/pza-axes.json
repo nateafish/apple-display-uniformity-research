@@ -1,0 +1,159 @@
+{
+  "comparison": [
+    {
+      "control_materializations": [
+        "0x2c6f88",
+        "0x2c8268",
+        "0x2c8520",
+        "0x2c8610",
+        "0x2c8698"
+      ],
+      "full_literal_occurrences": 0
+    },
+    {
+      "control_materializations": [
+        "0x2c6bf0",
+        "0x2c7ed0",
+        "0x2c8188",
+        "0x2c8278",
+        "0x2c8300"
+      ],
+      "full_literal_occurrences": 0
+    }
+  ],
+  "matched_sections": 5,
+  "axes": [
+    {
+      "counts": [
+        0,
+        0,
+        0
+      ],
+      "parsed_zones": 0,
+      "rounded_bytes": 0,
+      "valid": 0,
+      "guards": [
+        "zero_buffer_length",
+        "zero_parsed_zones_with_one_byte"
+      ]
+    },
+    {
+      "counts": [
+        4,
+        0,
+        0
+      ],
+      "parsed_zones": 2016,
+      "rounded_bytes": 16384,
+      "valid": 1,
+      "field": 60,
+      "axis_word": "0x4",
+      "upper": 20646,
+      "knee_mean_code": 833.7032470703125,
+      "nonzero_words": [
+        0,
+        4032
+      ]
+    },
+    {
+      "counts": [
+        0,
+        1,
+        0
+      ],
+      "parsed_zones": 0,
+      "rounded_bytes": 0,
+      "valid": 0,
+      "guards": [
+        "zero_buffer_length",
+        "zero_parsed_zones_with_one_byte"
+      ]
+    },
+    {
+      "counts": [
+        4,
+        1,
+        0
+      ],
+      "parsed_zones": 2016,
+      "rounded_bytes": 16384,
+      "valid": 1,
+      "field": 60,
+      "axis_word": "0x104",
+      "upper": 20646,
+      "knee_mean_code": 833.7032470703125,
+      "nonzero_words": [
+        0,
+        4032
+      ]
+    },
+    {
+      "counts": [
+        0,
+        0,
+        2
+      ],
+      "parsed_zones": 0,
+      "rounded_bytes": 0,
+      "valid": 0,
+      "guards": [
+        "zero_buffer_length",
+        "zero_parsed_zones_with_one_byte"
+      ]
+    },
+    {
+      "counts": [
+        4,
+        0,
+        2
+      ],
+      "parsed_zones": 2016,
+      "rounded_bytes": 16384,
+      "valid": 1,
+      "field": 60,
+      "axis_word": "0x20004",
+      "upper": 20646,
+      "knee_mean_code": 833.7032470703125,
+      "nonzero_words": [
+        0,
+        4032
+      ]
+    },
+    {
+      "counts": [
+        0,
+        1,
+        2
+      ],
+      "parsed_zones": 2016,
+      "rounded_bytes": 16384,
+      "valid": 1,
+      "field": 60,
+      "axis_word": "0x20100",
+      "upper": 20646,
+      "knee_mean_code": 833.1634521484375,
+      "nonzero_words": [
+        2016,
+        0
+      ]
+    },
+    {
+      "counts": [
+        4,
+        1,
+        2
+      ],
+      "parsed_zones": 2016,
+      "rounded_bytes": 32768,
+      "valid": 1,
+      "field": 60,
+      "axis_word": "0x20104",
+      "upper": 20646,
+      "knee_mean_code": 833.7032470703125,
+      "nonzero_words": [
+        2016,
+        4032
+      ]
+    }
+  ]
+}

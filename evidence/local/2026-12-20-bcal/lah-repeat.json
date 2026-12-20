@@ -1,0 +1,46 @@
+{
+  "read_utc": "2026-12-20T12:07:57+00:00",
+  "lac_nonzero": [
+    0,
+    0
+  ],
+  "history_increased_total": 2010,
+  "samples": [
+    {
+      "elapsed": 2.31,
+      "unchanged_in_six": 6,
+      "unchanged_elsewhere": 0,
+      "decreased": 0
+    },
+    {
+      "elapsed": 2.31,
+      "unchanged_in_six": 6,
+      "unchanged_elsewhere": 0,
+      "decreased": 0
+    },
+    {
+      "elapsed": 2.3,
+      "unchanged_in_six": 6,
+      "unchanged_elsewhere": 0,
+      "decreased": 0
+    },
+    {
+      "elapsed": 2.3,
+      "unchanged_in_six": 6,
+      "unchanged_elsewhere": 0,
+      "decreased": 0
+    },
+    {
+      "elapsed": 2.3,
+      "unchanged_in_six": 6,
+      "unchanged_elsewhere": 0,
+      "decreased": 0
+    },
+    {
+      "elapsed": 2.31,
+      "unchanged_in_six": 6,
+      "unchanged_elsewhere": 0,
+      "decreased": 0
+    }
+  ]
+}

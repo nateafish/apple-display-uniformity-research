@@ -1,0 +1,28 @@
+{
+  "vector_and_code_bytes": 32818,
+  "same_as_comparator": true,
+  "direct_sites": [
+    "0x1009b0",
+    "0x100b4c",
+    "0x103184",
+    "0x1056c8",
+    "0x105700",
+    "0x1057d0"
+  ],
+  "test": {
+    "mode_cases": 3072,
+    "control_writes": 18432,
+    "changed_bits": [
+      7,
+      10,
+      16,
+      21,
+      22
+    ],
+    "bits_2_to_5_preserved": true,
+    "other_port_writes_identical_across_nibbles": true,
+    "bit_6_conditional_pair": true,
+    "bit_20_extracted": true,
+    "bit_12_clear_set_clear": true
+  }
+}

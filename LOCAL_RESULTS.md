@@ -4,6 +4,10 @@ Dot 的待验证问题见 [LOCAL_EXPERIMENTS.md](LOCAL_EXPERIMENTS.md)。本页�
 
 ## 2026-12-20 · J604 · macOS 27.4（26D5036g）
 
+### 实机 LAC、LAH 与 PZA 控制位
+
+[内屏读回、相机对照与背光微控制器](evidence/local/2026-12-20-bcal/lac-pza.md) · LAC 两次读回共 2016 区全零。LAH 计数随测试窗左右反转，和实拍的空间相似度低于 BCAL 第 3 项。两组 PZA 样本分别移除时位 2 至 5 仍一起置位。内嵌 M3 的 18432 次模拟控制字写回均保留这四位。未找到可逆单项旁路，分区电流读取被系统拒绝。
+
 ### PZA 打包后的控制字和分区重载
 
 [分区表写出与旁路对照](evidence/local/2026-12-20-bcal/postpack.md) · 本机报告 enableLAC 和 enableBLMSloper 均开启。模拟中两者分别改位 6 和 20，保留 BCAL 关联的位 2 至 5。LAC 另有一张 2016 项的表。64 组延后配置对照确认跳过更新会保留旧表。未找到可在实机独立关闭并恢复 PZA 的入口。
