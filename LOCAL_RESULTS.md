@@ -4,6 +4,10 @@ Dot 的待验证问题见 [LOCAL_EXPERIMENTS.md](LOCAL_EXPERIMENTS.md)。本页�
 
 ## 2026-12-20 · J604 · macOS 27.4（26D5036g）
 
+### 背光启动选项与 PZA 独立开关
+
+[启动控制位、亮度补偿与加载器](evidence/local/2026-12-20-bcal/pza-controls.md) · 模拟中 DisableBConBoot 同时改变两段外设初始化。11 项回调的 28 组输入均保留两组 PZA 输出。实机未切换，仍缺只停用分区偏移的可逆入口。
+
 ### 背光电流诊断与刘海下方的镜像亮块
 
 [分区读取为何被拒、系统汇总电流与相机对照](evidence/local/2026-12-20-bcal/blm-zone.md) · 本机 BLMAHMode 为 2，模拟复现块 64 的拒绝码。普通权限下通过 IOMFBDiagnose 读取电流汇总和 54 项功率，刘海下方亮块换边的六次配对均为左高 0.498 至 0.507 mA。没有取得 2016 个分区的独立电流，尚不能归因于 BCAL 过补偿。
