@@ -1,0 +1,87 @@
+{
+  "emulator": "2.1.4",
+  "model": "Mac16,1",
+  "build": "26D5036g",
+  "packing_trace": {
+    "all_stores": 26374,
+    "zone_stores": 26208,
+    "changed_words": 6048,
+    "other_stores_identical": 166,
+    "original_order_preserved": true
+  },
+  "simulated_active_refusal_cleared_flag_only": true,
+  "neutral_reparse_changed_only_samples": true,
+  "received_int16": 12096,
+  "original_knee": {
+    "mean_code": 833.7032470703125,
+    "scale": 0.626373547641119
+  },
+  "original_axis": [
+    0,
+    2065,
+    4129,
+    5162,
+    6572,
+    20646
+  ],
+  "fallback_axis": [
+    0,
+    1386,
+    2772,
+    3465,
+    4412,
+    13860
+  ],
+  "fallback_skipped_both_banks": true,
+  "cases": {
+    "dual_axis": {
+      "changed_zones": [
+        2016,
+        0
+      ],
+      "early_knee": {
+        "mean_code": 833.7032470703125,
+        "scale": 0.626373547641119
+      },
+      "packing_only_knee": {
+        "mean_code": 833.7032470703125,
+        "scale": 0.626373547641119
+      },
+      "early_mean_change_pct": 0.0
+    },
+    "current": {
+      "changed_zones": [
+        0,
+        2016
+      ],
+      "early_knee": {
+        "mean_code": 833.1634521484375,
+        "scale": 0.6259679636902472
+      },
+      "packing_only_knee": {
+        "mean_code": 833.7032470703125,
+        "scale": 0.626373547641119
+      },
+      "early_mean_change_pct": -0.06474664981477307
+    },
+    "both": {
+      "changed_zones": [
+        2016,
+        2016
+      ],
+      "early_knee": {
+        "mean_code": 833.1634521484375,
+        "scale": 0.6259679636902472
+      },
+      "packing_only_knee": {
+        "mean_code": 833.7032470703125,
+        "scale": 0.626373547641119
+      },
+      "early_mean_change_pct": -0.06474664981477307
+    }
+  },
+  "packed_words_checked": 26208,
+  "packing_only_other_observations_equal": true,
+  "restored_equal": true,
+  "hardware_state": null
+}
