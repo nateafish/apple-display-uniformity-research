@@ -198,3 +198,9 @@ libplacebo 源文档定义 PREOUTPUT 为转到目标色彩空间之后、alpha �
 依 [Apple Metal 混合方程](https://developer.apple.com/library/archive/documentation/Miscellaneous/Conceptual/MetalProgrammingGuide/Render-Ctx/Render-Ctx.html)与 [MTLBlendFactor](https://developer.apple.com/documentation/metal/mtlblendfactor)，普通预乘 alpha 的前景叠加是 `dst*(1-alpha)+premultipliedRGB`。无论堆几层这种遮罩，对底色的系数仍是各层 `(1-alpha)` 的乘积，对 R/G/B 相同；其余项加了与底色无关的颜色。要让黑输入仍为黑，就得让总偏置为零。于是普通着色遮罩不能无染色地实现同位置 R/G/B 的三种不同衰减。举例，若目标增益 (.91,.96,.99)，最好的共用倍率在最大增益误差意义下是 .95，仍错 .04，且无法靠给透明层上色消掉不同输入码值的误差。这不排除使用真正背景读取或逐通道乘法的合成器。
 
 应用自有的渲染目标则具备用源颜色作目标因子的固定功能模式，能作为比三层染色更干净的自有窗口基准；Apple 文档明确该“目标”是当前颜色附件，未暴露 WindowServer 的桌面像素。故不把一段普通 Metal 叠层当系统路径；后续重点应是可见背景采样、覆盖范围和格式等原先 LX-01 未验证的条件，而非增加普通透明图层数量。没有运行 Metal 程序或变更现装工具。
+
+### 01:50 公开回放路线可以只取刘海近区但不是原生补偿
+
+Apple [ScreenCaptureKit 示例](https://developer.apple.com/documentation/screencapturekit/capturing-screen-content-in-macos)正常能选择显示、排除自身窗口程序；[sourceRect 文档](https://developer.apple.com/documentation/screencapturekit/scstreamconfiguration/sourcerect)支持指定显示区域但对单窗被忽略；[WWDC24 同屏 HDR](https://developer.apple.com/videos/play/wwdc2024/10088/)明确区分同一显示器回放与面向其他显示器的规范空间。由此有一个备选但不同的类别：只取近区，再在应用自有纹理做真正逐通道乘法并回放。它仍必须经过录屏授权，且回放是第二次呈现，并非给扫描输出或原厂数据配置系数。排除自身只能防递归，不保证同屏捕获与回放一帧同步；HDR 输出类型可配置也不保证经过回放不被重复映射。
+
+仅估算未计行对齐、压缩、零拷贝和 GPU 复用的逻辑像素数据：同机 3024×1964 与已有 560×336 pt 小窗换算 1120×672 px，区域面积约为全屏 12.7%。按每像素 4 字节、60 fps 单向逻辑流量约为 1.425/0.181 GB/s；8 字节则 2.851/0.361 GB/s。数字不是实际内存带宽、功耗或时延；系统可能先合成再裁剪，裁剪区域不能保证底层诸阶段的开销都同比下降。因为权限、输入和刷新时序改变，优先级低于无需捕获的背景混合；不申请权限、不安排 Codex、不读取屏幕。
