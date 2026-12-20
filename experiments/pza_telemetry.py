@@ -68,6 +68,27 @@ def tree(d, base):
     return i, x
 
 
+def target_number(d):
+    """Return the enum for the built-in 604 configuration, not a live query."""
+
+    def word(p):
+        return struct.unpack_from("<I", d, p)[0]
+
+    (index,) = [i for i in range(12) if word(0x87F0C0 + 8 * i) == 0x734BD4]
+    check(d[0x734BD4:].startswith(b"DispTarget604\0") and index == 4, "target name")
+    # The name table uses zero-based indices. The object stores index+1.
+    check(
+        word(0x31F03C) == 0x11000509
+        and word(0x31F048) == 0xB9037269
+        and word(0x2EA1F0) == 0x51000408,
+        "target indexing",
+    )
+    check(
+        word(0x2D8AB0) == word(0x2D8A04) == 0x7100141F, "target 5 row/column selectors"
+    )
+    return index + 1
+
+
 def targets(d):
     check(
         d[0x734BD4:].startswith(b"DispTarget604\0")
@@ -287,7 +308,8 @@ def main():
         "embedded": targets(d),
         "gate_cases": 16,
         "coefficients": options,
-        "terms": replay_m3(options[4]),
+        "terms_target": target_number(d),
+        "terms": replay_m3(options[target_number(d)]),
     }
     print(json.dumps(result, indent=2))
 

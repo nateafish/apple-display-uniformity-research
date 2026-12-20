@@ -8,7 +8,7 @@ from itertools import product
 from bcal_isolation import check, get, put, uc
 from bcal_postpack import fixture
 from pza_m3 import CACHE, CODE, CTRL, PORT, RAM, STACK, image, reg, validate
-from pza_telemetry import coeffs, constants, setup
+from pza_telemetry import coeffs, constants, setup, target_number
 from pza_tunables import comparison
 
 STATE = RAM + 0x6C84
@@ -157,7 +157,8 @@ def main():
     )
     arm, state, _ = fixture()
     setup(arm, d[4096:])
-    inp = constants(arm, 4)
+    target = target_number(d[4096:])
+    inp = constants(arm, target)
     cals = {k: coeffs(arm, state, inp, k) for k in ("factory", "all_zero", "invalid")}
     m, run, events = simulator(d)
     words = [((i * 137 + 3) & 0x3FFF) | (32768 if i % 3 else 0) for i in range(N)]
@@ -181,6 +182,7 @@ def main():
     print(
         json.dumps(
             {
+                "terms_target": target,
                 "frame_cases": cases,
                 "bytes_per_group": solution,
                 "terms": refs,

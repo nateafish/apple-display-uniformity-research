@@ -1,0 +1,117 @@
+{
+  "host": {
+    "release_profiles_examined": 5,
+    "block47_release_profiles": [
+      "iomfb_fdr_loader"
+    ],
+    "signed_loader_matches": true,
+    "descriptors_version_pointer_size": {
+      "47": [
+        1,
+        272,
+        268
+      ],
+      "59": [
+        1,
+        12,
+        8
+      ],
+      "60": [
+        1,
+        12,
+        8
+      ],
+      "64": [
+        1,
+        12,
+        8
+      ],
+      "71": [
+        1,
+        16,
+        8
+      ]
+    }
+  },
+  "registered": {
+    "47": {
+      "set_handler": "0x2d7c4c",
+      "fixed_bytes": 288
+    },
+    "48": {
+      "set_handler": "0x2d5678",
+      "fixed_bytes": 372
+    },
+    "49": {
+      "set_handler": null,
+      "fixed_bytes": 24
+    },
+    "54": {
+      "set_handler": "0x2d71cc",
+      "fixed_bytes": 68
+    },
+    "55": {
+      "set_handler": "0x2d6860",
+      "fixed_bytes": 76
+    },
+    "57": {
+      "set_handler": "0x2d1470",
+      "fixed_bytes": 2216
+    },
+    "58": {
+      "set_handler": null,
+      "fixed_bytes": 24
+    },
+    "59": {
+      "set_handler": "0x2d4220",
+      "fixed_bytes": null
+    },
+    "60": {
+      "set_handler": "0x2d3e10",
+      "fixed_bytes": null
+    },
+    "61": {
+      "set_handler": "0x2d3b8c",
+      "fixed_bytes": 92
+    },
+    "63": {
+      "set_handler": null,
+      "fixed_bytes": 214
+    },
+    "64": {
+      "set_handler": null,
+      "fixed_bytes": null
+    },
+    "70": {
+      "set_handler": "0x2d2318",
+      "fixed_bytes": 124
+    },
+    "71": {
+      "set_handler": null,
+      "fixed_bytes": 24
+    },
+    "96": {
+      "set_handler": "0x2d1c4c",
+      "fixed_bytes": 884
+    }
+  },
+  "loader_calls": {
+    "55": "10000c2e4",
+    "54": "10000c404",
+    "47": "10000d480",
+    "48": "10000de1c",
+    "96": "100011454",
+    "70": "1000345c4"
+  },
+  "path": {
+    "sample_base_adds": [
+      "0x2c96b8",
+      "0x2ccd8c",
+      "0x2d8100",
+      "0x2d8584"
+    ],
+    "receiver_clears_validity_before_active_check": true,
+    "power_up_reaches_coefficient_setup": true,
+    "last_row_option_mask": "0x600000"
+  }
+}

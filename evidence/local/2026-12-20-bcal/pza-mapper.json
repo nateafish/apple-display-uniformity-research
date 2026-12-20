@@ -1,0 +1,148 @@
+{
+  "address_origin": "0x406f5000",
+  "state_event_worker_callback_packed": [
+    [
+      3,
+      3,
+      "0x101d58",
+      "0x102e02"
+    ],
+    [
+      4,
+      4,
+      "0x1021aa",
+      "0x102eac"
+    ],
+    [
+      5,
+      6,
+      "0x1022d6",
+      "0x10339a"
+    ]
+  ],
+  "groups": {
+    "604": {
+      "bit19_0": {
+        "phase_packets": [
+          {
+            "phase": 1,
+            "offset": "0x1000",
+            "length": 2243
+          },
+          {
+            "phase": 0,
+            "offset": "0x0",
+            "length": 1795
+          }
+        ],
+        "group_offsets": [
+          "0x1003",
+          "0x3"
+        ],
+        "lts_offsets": [
+          "0x5000",
+          "0x58c0"
+        ]
+      },
+      "bit19_1": {
+        "phase_packets": [
+          {
+            "phase": 1,
+            "offset": "0x0",
+            "length": 4035
+          }
+        ],
+        "group_offsets": [
+          "0x3",
+          "0x8c3"
+        ],
+        "lts_offsets": [
+          "0x5000",
+          "0x58c0"
+        ]
+      }
+    },
+    "604SFM2": {
+      "bit19_0": {
+        "phase_packets": [
+          {
+            "phase": 1,
+            "offset": "0x1000",
+            "length": 2243
+          },
+          {
+            "phase": 0,
+            "offset": "0x0",
+            "length": 1795
+          }
+        ],
+        "group_offsets": [
+          "0x1003",
+          "0x3"
+        ],
+        "lts_offsets": [
+          "0x5000",
+          "0x58c0"
+        ]
+      },
+      "bit19_1": {
+        "phase_packets": [
+          {
+            "phase": 1,
+            "offset": "0x0",
+            "length": 4035
+          }
+        ],
+        "group_offsets": [
+          "0x3",
+          "0x8c3"
+        ],
+        "lts_offsets": [
+          "0x5000",
+          "0x58c0"
+        ]
+      }
+    },
+    "604SFM3": {
+      "bit19_0": {
+        "phase_packets": [
+          {
+            "phase": 1,
+            "offset": "0x1000",
+            "length": 2691
+          },
+          {
+            "phase": 0,
+            "offset": "0x0",
+            "length": 1347
+          }
+        ],
+        "group_offsets": [
+          "0x1003",
+          "0x3"
+        ],
+        "lts_offsets": [
+          "0x5000",
+          "0x5a80"
+        ]
+      },
+      "bit19_1": {
+        "phase_packets": [
+          {
+            "phase": 1,
+            "offset": "0x0",
+            "length": 4035
+          }
+        ],
+        "group_offsets": [
+          "0x3",
+          "0xa83"
+        ],
+        "lts_offsets": [
+          "0x5000",
+          "0x5a80"
+        ]
+      }
+    }
+  }
+}
