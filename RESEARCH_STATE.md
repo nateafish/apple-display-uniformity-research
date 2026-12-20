@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 20 日 19:00，北京时间）
+## 当前结论与恢复点（12 月 20 日 19:10，北京时间）
 
-**最新一轮：** 19:00 [核对单 LED 光学扩散的实机对照及整机响应不可直接替代的原因](evidence/backlight-psf-vs-system-response.md)。成熟对照依赖单灯和固定 LCD；正常 M4 画面只能得到有效输出响应。保存可加性算例，不追加 LX-02。未操作设备；下一轮继续独立查正常数据与硬件应用边界。
+**最新一轮：** 19:10 [独立复核 Codex 的本机逐屏 BCAL 和跨进程 RGB 新结果](evidence/local-results-independent-review-1910.md)。当前内屏匹配记录含 56×36 区；模型左高 8.95% 与白场左高 9.00% 接近，但应用回执、硬件解码和因果反事实仍缺。27.4 已通过自建进程间的 SDR RGB 小窗验证，不是光学或原生验证。已回读 LOCAL_RESULTS，未改本机/交接文件。
+
+- 19:00 [核对单 LED 光学扩散的实机对照及整机响应不可直接替代的原因](evidence/backlight-psf-vs-system-response.md)。成熟对照依赖单灯和固定 LCD；正常 M4 画面只能得到有效输出响应。保存可加性算例，不追加 LX-02。未操作设备；下一轮继续独立查正常数据与硬件应用边界。
 
 - 18:50 [核对 Apple 窗口 backing 文档与面板固定性判读](evidence/spatial-grid-layout-synthetic.md#1850窗口背板像素屏幕报告像素与固定在玻璃上的区域)。移动底窗不能区分上层固定与面板固定；各位置独立基线避免亮斑污染。保留为将来入口通过后的判读，不扩大当前实验或操作设备。
 
@@ -83,7 +85,7 @@
 | 窗后 RGB 矩阵 | 系统有跨窗背景和独立矩阵运算，尚未在目标机证明普通应用可对窗后内容准确施加矩阵；不等于硬件扫描输出。 | 最快有判别力：LX-01 验证常量 RGB；Dot 查连续空间控制的正常来源。 |
 | 非合成 Gain Map | 看到系统提交用于屏幕边缘处理的分通道资源，普通应用任意系数和区域未证。 | 高潜力：追系统内容生产者与输入材料，先排除几何专用和 HDR 同名元数据。 |
 | DUCl | 技术层已确认二维像素格、三系数平面及原厂处理链；没有通道对应的实机证明或第三方配置。 | 保留，优先找独立的读出/显示几何实证，不从授权限制倒推。 |
-| BCAL | 现有 DCP 有正常逐区电流偏移消费代码；本机实际供数、应用和可自定义均未证。 | 继续，不挡其他路线；没有新类型级证据时不重复拉同一日志。 |
+| BCAL | 本机 FactoryData 已找到内屏匹配的 56×36 区逐屏记录；DCP 有正常逐区电流偏移消费者。当前实例应用和可自定义仍未验证。 | 优先找已应用的独立证据；不重复同一开机日志或按表反补。 |
 | 转流或普通遮罩 | C106 实测有效但不是任意 RGB 乘法；转流能控制处理却不等于低开销直出。 | 保留基准，不优先造完整转流产品。 |
 
 - 12:50 [确认等平均亮度不能代替等驱动行负载，并计算正反对照](evidence/notch-mirror-probe-optical-control.md#12-月-20-日-1250相同平均亮度不能控制背光供电负载)。苹果公开设计区分下一帧单区峰值、驱动行峰值、行电流阶跃；这些是动态供电，不是逐区校准表。下一轮回到 BCAL 既有证据与可辨认的实机结果；没有操作设备。
@@ -246,7 +248,7 @@
 
 | 路径 | 最强证据 | 尚缺什么 |
 | --- | --- | --- |
-| BCAL，Mini-LED 背光区 | [26C60 原厂加载器](evidence/m4-fdr-loader-observed.md)存在本地 ADCL 字典 → 内存流 → BCAL 块 → 软件提交的明确路径；两版固件另有分区数检查、多工作点偏移与背光应用。[固件与公开资产证据](evidence/bcal-downstream-consumers.md)中的两份共享 dven 不含独立 BCAL 块。 | 本机已看到 26D5036g 自然启动的解析日志，未看到 BCAL 专用分支；退出码 0 与单块结果独立。未证实本机记录含 BCAL、提交成功或硬件应用，也未找到普通 App 可用的自定义表入口。 |
+| BCAL，Mini-LED 背光区 | [26C60 原厂加载器](evidence/m4-fdr-loader-observed.md)存在本地 ADCL 字典 → 内存流 → BCAL 块 → 软件提交的明确路径；两版固件另有分区数检查、多工作点偏移与背光应用。[固件与公开资产证据](evidence/bcal-downstream-consumers.md)中的两份共享 dven 不含独立 BCAL 块。 | 本机已看到 26D5036g 自然启动的解析日志，未看到 BCAL 专用分支；退出码 0 与单块结果独立。[已证实本机匹配记录含 BCAL](LOCAL_RESULTS.md)；本次启动实例提交/应用仍未证，也无普通 App 可用自定义表入口。 |
 | DUCl，LCD 面板坐标网格 | 读表、网格插值和面板身份匹配有静态证据；它不是物理 LED 分区表。 | 面板身份匹配不是签名验证。DUCl 正常数据提供方和上游授权仍未闭合。 |
 | 原生 RGB 增益图 | WindowServer 至 DCP 的增益图路径存在；已确认的 R/G/B 系数来自屏幕边缘的子像素几何，不是 App 的测量位图。[证据](https://github.com/nateafish/apple-display-uniformity-research/blob/2d12fb057e1e0f63cd1b13f8ca9bf4966f579a32/INTERFACES.md) | 未确认普通 App 可提交自定义三通道图，也没有活动面板的端到端光学证据。 |
 | 背景 RGB 矩阵 | QuartzCore 单矩阵分支确实在渲染时分别使用 R/G/B 系数，区别于普通着色遮罩。[证据](https://github.com/nateafish/apple-display-uniformity-research/blob/cef00a5aea9ddcdfa02fd2f8dbe658527961094d/INTERFACES.md) | [双窗测试](experiments/CODEX_OWN_WINDOW_HANDOFF.md) 未上屏；先验证常量 SDR，才测重叠、平滑空间场、其他 App 和 HDR。 |
