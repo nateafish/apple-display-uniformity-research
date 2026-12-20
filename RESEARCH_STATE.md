@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 20 日 22:10，北京时间）
+## 当前结论与恢复点（12 月 20 日 22:20，北京时间）
 
-**最新一轮：** 22:10 [核对官方二维背光策略的设备边界](evidence/apple-reference-mode-backlight-policy.md)。Prefer Color/Contrast 只在 Pro Display XDR 外屏提供，属于内容策略而非用户逐区表；公开参考模式不作 M4 因果对照。未切模式或新增本机任务，本机索引无新增。
+**最新一轮：** 22:20 [更正统计模拟编号并核对分包与统计分开](evidence/local-results-independent-review-1910.md#2220更正模拟目标编号分包与空间校准是两层)。编号 5 的固定合成输入统计 +3.342% 而非旧例 +3.36%；同状态实机不受更正。校准正常接收的是整份 BCAL，未见可单独配置分区的受支持入口；分包长度不能验证内容和应用。未操作设备。
+
+- 22:10 [核对官方二维背光策略的设备边界](evidence/apple-reference-mode-backlight-policy.md)。Prefer Color/Contrast 只在 Pro Display XDR 外屏提供，属于内容策略而非用户逐区表；公开参考模式不作 M4 因果对照。未切模式或新增本机任务，本机索引无新增。
 
 - 22:00 [复算实机测试窗位于遮罩前后的背光统计](evidence/local-results-independent-review-1910.md#2200现用软件遮罩会改变背光诊断的空间对照)。刘海附近左高在两层级均在（+0.3965 / +0.3797 mA），下部外侧翻号，主要是右块相对暗背景增量变化。不可当整屏关闭遮罩或验证 BCAL。保留层级控制与同场光学；未操作设备。
 
