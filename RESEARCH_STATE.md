@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 21 日 01:20，北京时间）
+## 当前结论与恢复点（12 月 21 日 01:30，北京时间）
 
-**最新一轮：** 01:20 [沿 Amlogic 正常启动代码找到两份 Demura 资源的来源](evidence/local-results-independent-review-1910.md#0120-amlogic-表的来源与-m4-证据边界)。机型配置分别指定设置和 LUT 文件；不证明逐屏内容。M4 已匹配的 ADCL 实例含 BCAL 不含 DUCl，两种空间补偿仍需分别归证。无新写入口，未操作设备。
+**最新一轮：** 01:30 [核对苹果专利中的整体亮度与内容灰阶两条轴](evidence/gray-curve-codebook-baseline.md#0130-两个容易被混用的亮度变量)。专利有按整体亮度选择锚点后按像素灰阶应用的设计；历史两档预测只验证一个报告亮度，本机未核实动态表。没有新入口或本机操作。
+
+- 01:20 [沿 Amlogic 正常启动代码找到两份 Demura 资源的来源](evidence/local-results-independent-review-1910.md#0120-amlogic-表的来源与-m4-证据边界)。机型配置分别指定设置和 LUT 文件；不证明逐屏内容。M4 已匹配的 ADCL 实例含 BCAL 不含 DUCl，两种空间补偿仍需分别归证。无新写入口，未操作设备。
 
 - 01:10 [核对 Amlogic 的 TCON Demura 启动调用](evidence/local-results-independent-review-1910.md#0110-amlogic-启动代码实际给-tcon-提交-demura)：真实代码分别提交设置和 LUT，gamma 另一路；Demura 是否有效也进入相邻补偿分支。可区分「有独立位」与「关闭只影响这一项」，不能据此推出 M4 写入口。未操作实机。
 
