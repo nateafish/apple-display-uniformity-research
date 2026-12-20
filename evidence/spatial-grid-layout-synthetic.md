@@ -20,3 +20,9 @@
 [Apple 的 NSScreen safeAreaInsets](https://developer.apple.com/documentation/appkit/nsscreen/safeareainsets?changes=_9%2C_9) 与 [顶侧辅助矩形](https://developer.apple.com/documentation/AppKit/NSScreen/auxiliaryTopRightArea-gr2n) 给出 AppKit 可绘区域，不给出相机物理坐标到输出像素的映射。Apple [NSWindow backingScaleFactor](https://developer.apple.com/documentation/appkit/nswindow/backingscalefactor?changes=_5)也明确这不是物理像素密度。现有预检曾在本机读到显示模式 3024×1890；[面板规格](https://support.apple.com/en-gb/121552) 是 3024×1964。不从 74 像素差直接判断是菜单、裁切或其他缩放，也不默认同一映射跨模式成立。
 
 把 74 当成顶部移除（仅假设）、或把整个面板沿 Y 缩放到 1890（另一假设），对物理顶边下 120 px 的位置分别预测当前输出 y=46 与 y=115.48，差 69.48 px。若 σ=16 px 的窄高斯补偿错置这么远，原目标中心仅收到约 0.0080% 的峰值补偿；σ=62 的宽场还剩约 53.3%。因此在小窗 RGB 成功后，才把窗口方案扩到刘海：在现有相机标记中用不参与拟合的一对、且靠目标区域的标记复核坐标残差。只可证目标模式下的普通窗到面板映射，不应由此反推 DUCl 在 DCP 内使用同一坐标。无需改模式或新增任务，为现有标记复用的判读条件。
+
+## 15:40：Aurora 的 J604 正常显示代码把短模式向下平移
+
+- [J604 板型源码](https://github.com/aurora-silicon/linux/blob/87711b7868fb29c03b15b562c43587a758e8504d/arch/arm64/boot/dts/apple/t8132-j604.dts#L68-L96)明确区分固件初始 framebuffer 的 3024×1890 区域和 3024×1964 的全屏，注明 74 行在桌面之上。同一面板的不同高度具有同一 PPI，注释不是按短高度缩放。
+- [`dcp_notch_free_mode` 与 `dcp_notch_offset`](https://github.com/aurora-silicon/linux/blob/87711b7868fb29c03b15b562c43587a758e8504d/drivers/gpu/drm/apple/dcp-notch.h#L348-L401) 的正常实现缩短活动区、调整垂直同步起点而保留整帧总行数，并在短模式条件满足时返回刘海行数。[`iomfb_template.c` 的正常呈现分支](https://github.com/aurora-silicon/linux/blob/87711b7868fb29c03b15b562c43587a758e8504d/drivers/gpu/drm/apple/iomfb_template.c#L5693-L5710)分别复制源与目标矩形，然后只给**目的 y**加刘海偏移，未按 1890/1964 改源矩形的比例。这给 15:30 的「裁切/平移 versus 缩放」提供了 J604、同类系统的实际软件实现证据。
+- **边界：** 这是 Aurora 特定提交和模式判断，不等同于证明 macOS 27.4 任意 App 当前采用何种合成映射。更不能把驱动已用于呈现的目的矩形 y，当成 DUCl 两项几何查询已经追到同一对象的证据。普通操作中先按“可能是物理平移”检查定位点，不依据尺寸硬拉伸或设定固定 74。后续离线寻找正常显示对象的哪个几何进入校正器；未发出显示命令或更改本地机器。
