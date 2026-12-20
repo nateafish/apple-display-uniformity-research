@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 21 日 02:50，北京时间）
+## 当前结论与恢复点（12 月 21 日 03:00，北京时间）
 
-**最新一轮：** 02:50 [复核 Aurora T8132 的 EDR 提交与刘海坐标](evidence/local-results-independent-review-1910.md#0250-aurora-的-edr-亮度与图像缩放同时变化)：EDR 同时提整屏亮度、反向缩像素；dst_y 是出图起点，二者都没有二维补偿输入。记录版本和过渡影响，未操作设备。
+**最新一轮：** 03:00 [确认 Aurora 的 J604 专用描述与属性方向](evidence/local-results-independent-review-1910.md#0300-j604-有独立面板描述但-aurora-属性回调不是校准写入)：有板型独立时序和整屏上限，属性回调主要留存固件通知；不是主机送空间校准表。Aurora 降为跨系统对照，保留后续证据触发条件。未操作设备。
+
+- 02:50 [复核 Aurora T8132 的 EDR 提交与刘海坐标](evidence/local-results-independent-review-1910.md#0250-aurora-的-edr-亮度与图像缩放同时变化)：EDR 同时提整屏亮度、反向缩像素；dst_y 是出图起点，二者都没有二维补偿输入。记录版本和过渡影响，未操作设备。
 
 - 02:40 [在 Aurora T8132 后端确认两条正常写入](evidence/local-results-independent-review-1910.md#0240-t8132-普通亮度和白点已经能分别配置但仍无位置参数)：整屏亮度跟现在的帧提交，整屏白点与 CTM 合成矩阵；该矩阵没有空间位置，固件拒绝矩阵也能继续出图。该后端不是本机 27.4 的验证。未操作设备。
 
