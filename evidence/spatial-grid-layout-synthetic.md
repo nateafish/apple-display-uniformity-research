@@ -14,3 +14,9 @@
 | 窄斑 | 局部密集 32×32 | 0.075 | 1.274 |
 
 **判断。** 对窄斑，局部加密的 32×32 在本组显著胜过等距 64×64；宽斑反而是等距 64×64 的误差最小。全屏平均会掩盖窄斑峰值，后续如果取得正常网格的可观测元数据，先确认**节点坐标和最小有效间距**而不是只问槽位数量。示例节点不是 M4 的实测网格，不作可调用、可上板或实机效果的承诺。不为此新增本机任务。
+
+## 15:30：模式像素高度不能替代面板坐标映射
+
+[Apple 的 NSScreen safeAreaInsets](https://developer.apple.com/documentation/appkit/nsscreen/safeareainsets?changes=_9%2C_9) 与 [顶侧辅助矩形](https://developer.apple.com/documentation/AppKit/NSScreen/auxiliaryTopRightArea-gr2n) 给出 AppKit 可绘区域，不给出相机物理坐标到输出像素的映射。Apple [NSWindow backingScaleFactor](https://developer.apple.com/documentation/appkit/nswindow/backingscalefactor?changes=_5)也明确这不是物理像素密度。现有预检曾在本机读到显示模式 3024×1890；[面板规格](https://support.apple.com/en-gb/121552) 是 3024×1964。不从 74 像素差直接判断是菜单、裁切或其他缩放，也不默认同一映射跨模式成立。
+
+把 74 当成顶部移除（仅假设）、或把整个面板沿 Y 缩放到 1890（另一假设），对物理顶边下 120 px 的位置分别预测当前输出 y=46 与 y=115.48，差 69.48 px。若 σ=16 px 的窄高斯补偿错置这么远，原目标中心仅收到约 0.0080% 的峰值补偿；σ=62 的宽场还剩约 53.3%。因此在小窗 RGB 成功后，才把窗口方案扩到刘海：在现有相机标记中用不参与拟合的一对、且靠目标区域的标记复核坐标残差。只可证目标模式下的普通窗到面板映射，不应由此反推 DUCl 在 DCP 内使用同一坐标。无需改模式或新增任务，为现有标记复用的判读条件。
