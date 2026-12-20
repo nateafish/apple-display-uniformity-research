@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 20 日 11:10，北京时间）
+## 当前结论与恢复点（12 月 20 日 11:20，北京时间）
 
-**最新一轮：** 11:10 [UFTG 亮度列必须严格递增](evidence/bcal-downstream-consumers.md#12-月-20-日-1110uftg-的索引确为亮度不应先并入-ducl)。解析后走独立接收路径，未证明和 DUCl 网格相乘或构成逐灰阶 LUT。下轮查运行时使用端。未改设备。
+**最新一轮：** 11:20 [排除官方微调的色度 x/y 为屏幕二维坐标](evidence/bcal-downstream-consumers.md#12-月-20-日-1120公开微调的-xy-是色度坐标不是屏幕位置)。公开微调不足以修正局部左右差；UFTG 未连到 DUCl。下一轮回到 BCAL 逐屏供数来源，未改设备。
+
+- 11:10 [UFTG 亮度列必须严格递增](evidence/bcal-downstream-consumers.md#12-月-20-日-1110uftg-的索引确为亮度不应先并入-ducl)。解析后走独立接收路径，未证明和 DUCl 网格相乘或构成逐灰阶 LUT。下轮查运行时使用端。未改设备。
 
 - 11:00 [苹果专利明确区分 RGB 网格均匀度与动态白点](evidence/bcal-downstream-consumers.md#12-月-20-日-1100苹果白点专利给出与-ducl-三层网格吻合的-rgb-假设)。匹配 WPC 两阶段与横纵网格，是 RGB 假设的外部证据，不是 M4 通道映射证明。下轮查正常像素阶段及坐标；未改设备。
 
