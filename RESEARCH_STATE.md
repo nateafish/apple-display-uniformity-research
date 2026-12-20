@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 21 日 04:40，北京时间）
+## 当前结论与恢复点（12 月 21 日 04:50，北京时间）
 
-**最新一轮：** 04:40 [核对苹果公开的 RGB Gain Map 的坐标归属](evidence/local-results-independent-review-1910.md#0440-公开-rgb-gain-map-是随图像不是随面板)：公开照片 API 可处理三通道，但地图随图像裁剪，而不是固定在面板；不能证明桌面或私有合成层有同样入口。未操作设备。
+**最新一轮：** 04:50 [查明 Apple 缺口抗锯齿专利的物理与数字两层](evidence/local-results-independent-review-1910.md#0450-刘海边缘的-gain-map-也不等于屏幕均匀度表)：显示边缘可同时由开口和软件系数变暗，不能从相机边缘变暗反推有可写表；与逐屏光学均匀度分开。无设备操作。
+
+- 04:40 [核对苹果公开的 RGB Gain Map 的坐标归属](evidence/local-results-independent-review-1910.md#0440-公开-rgb-gain-map-是随图像不是随面板)：公开照片 API 可处理三通道，但地图随图像裁剪，而不是固定在面板；不能证明桌面或私有合成层有同样入口。未操作设备。
 
 - 04:30 [从源码核对 macOS DisplayFilter](evidence/local-results-independent-review-1910.md#0430-displayfilter-的内屏滤色并不是空间滤镜)：使用公共 gamma 接口传全屏三条一维曲线，切换 Space 后重用，不是局部滤镜。代码未检查 CGError，不推断当前内屏模式实际生效。未操作设备。
 
