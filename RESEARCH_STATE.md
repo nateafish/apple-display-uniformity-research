@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 21 日 07:40，北京时间）
+## 当前结论与恢复点（12 月 21 日 07:50，北京时间）
 
-**最新一轮：** 07:40 按 Nathan 的优先级独立接手 PZA（消息中写 PZT）。[离线光学反例](evidence/local-results-independent-review-1910.md#0740-同一个-pza-背光差可呈现三种灰阶结果)说明同方向背光差在像素补偿与透过率上限下，可在白场显现而在中灰消失或反号；实拍匹配不能当作 S6 启用回执。下一步核对 BRC 是否消费 PZA 后的实际光场估计，不重复人工编排加载时序，不动本机。
+**最新一轮：** 07:50 独立对照 [BRC 正常光学模型与 LED 数字路径](evidence/local-results-independent-review-1910.md#0750-brc-即便用-pza-前的-led-数据也可能预先计入固定偏差)：固定逐区增益可以被模型中的逐 LED 光学权重吸收，取样点在 PZA 前并不足以排除这层影响。实机存在分开的 PSFM/PSFA 载入链与相同刘海几何，不证明权重包含 PZA。下一轮追工厂测光参考驱动及模型有无工作点维度，未动设备。
+
+- 07:40 按 Nathan 的优先级独立接手 PZA（消息中写 PZT）。[离线光学反例](evidence/local-results-independent-review-1910.md#0740-同一个-pza-背光差可呈现三种灰阶结果)说明同方向背光差在像素补偿与透过率上限下，可在白场显现而在中灰消失或反号；实拍匹配不能当作 S6 启用回执。下一步核对 BRC 是否消费 PZA 后的实际光场估计，不重复人工编排加载时序，不动本机。
 
 - 07:35 复核 [Codex 的只读结果](https://github.com/nateafish/apple-display-uniformity-research/blob/7946fa5b74917b19cd6cd14e2eb372adf39c9872/evidence/local/2026-12-21-bcal/pza-presets.md)：J604、27.4（26D5036g）的 `CustomPresetGlobalBacklight=false`，同版本两份编辑器切片都据此跳过 Local Dimming 控件。11 个有效预置无一请求全局背光，另 40 个槽无效，0 个读取失败。未直接读到添加表单、未新建或切换预置。已结项 LX-06，不用再找按钮，不推断实际背光状态或 BCAL 生效；本构建不再沿正常预置入口重复尝试。其他硬件及光学路线保留。
 
