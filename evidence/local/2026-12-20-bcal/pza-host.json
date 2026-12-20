@@ -1,0 +1,181 @@
+{
+  "18E199-ipad13.kc": {
+    "display_drivers": [
+      "com.apple.driver.AppleMobileDispH13G-DCP"
+    ],
+    "matching_property_keys": [],
+    "named_pcc_blm_refs": 0
+  },
+  "21A559-mac13j.kc": {
+    "display_drivers": [
+      "com.apple.driver.AppleMobileDispT600X-DCP"
+    ],
+    "matching_property_keys": [
+      "iomfb_RuntimeProperty_BLMAHMode",
+      "iomfb_RuntimeProperty_BLMAHOutputFreq",
+      "iomfb_RuntimeProperty_BLMAHUPCount",
+      "iomfb_RuntimeProperty_BLMPLimitCfg",
+      "iomfb_RuntimeProperty_BLMVLEDManual",
+      "iomfb_RuntimeProperty_PCC2DLedAccelOut",
+      "iomfb_RuntimeProperty_PCC2DLedLog",
+      "iomfb_RuntimeProperty_bypassPCC2DLed",
+      "iomfb_RuntimeProperty_disablePCC2DBrc",
+      "iomfb_RuntimeProperty_enableBLMAHOutputLog",
+      "iomfb_RuntimeProperty_enableBLMAHStatsLog",
+      "iomfb_RuntimeProperty_enableBLMSloper",
+      "iomfb_RuntimeProperty_enableBLMStandby",
+      "iomfb_RuntimeProperty_enablePCC2D",
+      "iomfb_RuntimeProperty_modeBlm"
+    ],
+    "named_pcc_blm_refs": 0
+  },
+  "24B2083-mac16g.kc": {
+    "bcal_destinations": [],
+    "different_destinations": 0,
+    "different_values": 0,
+    "display_drivers": [
+      "com.apple.driver.AppleMobileDispH16G-DCP"
+    ],
+    "matching_property_keys": [
+      "iomfb_RuntimeProperty_BLMAHMode",
+      "iomfb_RuntimeProperty_BLMAHOutputFreq",
+      "iomfb_RuntimeProperty_BLMAHUPCount",
+      "iomfb_RuntimeProperty_BLMPLimitCfg",
+      "iomfb_RuntimeProperty_BLMPowergateEnable",
+      "iomfb_RuntimeProperty_BLMVLEDManual",
+      "iomfb_RuntimeProperty_DisableBConBoot",
+      "iomfb_RuntimeProperty_PCC2DLedAccelOut",
+      "iomfb_RuntimeProperty_PCC2DLedLog",
+      "iomfb_RuntimeProperty_bypassPCC2DLed",
+      "iomfb_RuntimeProperty_disablePCC2DBrc",
+      "iomfb_RuntimeProperty_enableBLMAHOutputLog",
+      "iomfb_RuntimeProperty_enableBLMAHStatsLog",
+      "iomfb_RuntimeProperty_enableBLMSloper",
+      "iomfb_RuntimeProperty_enableBLMStandby",
+      "iomfb_RuntimeProperty_enablePCC2D",
+      "iomfb_RuntimeProperty_modeBlm"
+    ],
+    "named_pcc_blm_refs": 19,
+    "target_destinations": {
+      "604": 15,
+      "604SFM2": 9,
+      "604SFM3": 9
+    }
+  },
+  "26C62-mac13j.kc": {
+    "display_drivers": [
+      "com.apple.driver.AppleMobileDispT600X-DCP"
+    ],
+    "matching_property_keys": [
+      "iomfb_RuntimeProperty_BLMAHMode",
+      "iomfb_RuntimeProperty_BLMAHOutputFreq",
+      "iomfb_RuntimeProperty_BLMAHUPCount",
+      "iomfb_RuntimeProperty_BLMPLimitCfg",
+      "iomfb_RuntimeProperty_BLMPowergateEnable",
+      "iomfb_RuntimeProperty_BLMVLEDManual",
+      "iomfb_RuntimeProperty_DisableBConBoot",
+      "iomfb_RuntimeProperty_PCC2DLedAccelOut",
+      "iomfb_RuntimeProperty_PCC2DLedLog",
+      "iomfb_RuntimeProperty_bypassPCC2DLed",
+      "iomfb_RuntimeProperty_disablePCC2DBrc",
+      "iomfb_RuntimeProperty_enableBLMAHOutputLog",
+      "iomfb_RuntimeProperty_enableBLMAHStatsLog",
+      "iomfb_RuntimeProperty_enableBLMSloper",
+      "iomfb_RuntimeProperty_enableBLMStandby",
+      "iomfb_RuntimeProperty_enablePCC2D",
+      "iomfb_RuntimeProperty_modeBlm"
+    ],
+    "named_pcc_blm_refs": 0
+  },
+  "26C62-mac16g.kc": {
+    "bcal_destinations": [],
+    "different_destinations": 0,
+    "different_values": 0,
+    "display_drivers": [
+      "com.apple.driver.AppleMobileDispH16G-DCP"
+    ],
+    "matching_property_keys": [
+      "iomfb_RuntimeProperty_BLMAHMode",
+      "iomfb_RuntimeProperty_BLMAHOutputFreq",
+      "iomfb_RuntimeProperty_BLMAHUPCount",
+      "iomfb_RuntimeProperty_BLMPLimitCfg",
+      "iomfb_RuntimeProperty_BLMPowergateEnable",
+      "iomfb_RuntimeProperty_BLMVLEDManual",
+      "iomfb_RuntimeProperty_DisableBConBoot",
+      "iomfb_RuntimeProperty_PCC2DLedAccelOut",
+      "iomfb_RuntimeProperty_PCC2DLedLog",
+      "iomfb_RuntimeProperty_bypassPCC2DLed",
+      "iomfb_RuntimeProperty_disablePCC2DBrc",
+      "iomfb_RuntimeProperty_enableBLMAHOutputLog",
+      "iomfb_RuntimeProperty_enableBLMAHStatsLog",
+      "iomfb_RuntimeProperty_enableBLMSloper",
+      "iomfb_RuntimeProperty_enableBLMStandby",
+      "iomfb_RuntimeProperty_enablePCC2D",
+      "iomfb_RuntimeProperty_modeBlm"
+    ],
+    "named_pcc_blm_refs": 19,
+    "target_destinations": {
+      "604": 15,
+      "604SFM2": 9,
+      "604SFM3": 9
+    }
+  },
+  "26C62-mac17g.kc": {
+    "display_drivers": [
+      "com.apple.driver.AppleMobileDispH17G-DCP"
+    ],
+    "matching_property_keys": [
+      "iomfb_RuntimeProperty_BLMAHMode",
+      "iomfb_RuntimeProperty_BLMAHOutputFreq",
+      "iomfb_RuntimeProperty_BLMAHUPCount",
+      "iomfb_RuntimeProperty_BLMPLimitCfg",
+      "iomfb_RuntimeProperty_BLMPowergateEnable",
+      "iomfb_RuntimeProperty_BLMVLEDManual",
+      "iomfb_RuntimeProperty_DisableBConBoot",
+      "iomfb_RuntimeProperty_PCC2DLedAccelOut",
+      "iomfb_RuntimeProperty_PCC2DLedLog",
+      "iomfb_RuntimeProperty_bypassPCC2DLed",
+      "iomfb_RuntimeProperty_disablePCC2DBrc",
+      "iomfb_RuntimeProperty_enableBLMAHOutputLog",
+      "iomfb_RuntimeProperty_enableBLMAHStatsLog",
+      "iomfb_RuntimeProperty_enableBLMSloper",
+      "iomfb_RuntimeProperty_enableBLMStandby",
+      "iomfb_RuntimeProperty_enablePCC2D",
+      "iomfb_RuntimeProperty_modeBlm"
+    ],
+    "named_pcc_blm_refs": 0
+  },
+  "26D5036g-staged": {
+    "bcal_destinations": [],
+    "different_destinations": 0,
+    "different_values": 0,
+    "display_drivers": [
+      "com.apple.driver.AppleMobileDispH16G-DCP"
+    ],
+    "matching_property_keys": [
+      "iomfb_RuntimeProperty_BLMAHMode",
+      "iomfb_RuntimeProperty_BLMAHOutputFreq",
+      "iomfb_RuntimeProperty_BLMAHUPCount",
+      "iomfb_RuntimeProperty_BLMPLimitCfg",
+      "iomfb_RuntimeProperty_BLMPowergateEnable",
+      "iomfb_RuntimeProperty_BLMVLEDManual",
+      "iomfb_RuntimeProperty_DisableBConBoot",
+      "iomfb_RuntimeProperty_PCC2DLedAccelOut",
+      "iomfb_RuntimeProperty_PCC2DLedLog",
+      "iomfb_RuntimeProperty_bypassPCC2DLed",
+      "iomfb_RuntimeProperty_disablePCC2DBrc",
+      "iomfb_RuntimeProperty_enableBLMAHOutputLog",
+      "iomfb_RuntimeProperty_enableBLMAHStatsLog",
+      "iomfb_RuntimeProperty_enableBLMSloper",
+      "iomfb_RuntimeProperty_enableBLMStandby",
+      "iomfb_RuntimeProperty_enablePCC2D",
+      "iomfb_RuntimeProperty_modeBlm"
+    ],
+    "named_pcc_blm_refs": 19,
+    "target_destinations": {
+      "604": 15,
+      "604SFM2": 9,
+      "604SFM3": 9
+    }
+  }
+}

@@ -1,0 +1,43 @@
+[
+  {
+    "mailbox_case": 3,
+    "worker": 1,
+    "leaf": "0x1010c4",
+    "destination": "BCON_SPI"
+  },
+  {
+    "mailbox_case": 4,
+    "worker": 2,
+    "leaf": "0x10129a",
+    "destination": "BCON_SPI"
+  },
+  {
+    "mailbox_case": 5,
+    "worker": 3,
+    "leaf": "0x10131a",
+    "destination": "BCON_SPI"
+  },
+  {
+    "mailbox_case": 6,
+    "worker": 4,
+    "leaf": "0x101440",
+    "destination": "BCON_SPI"
+  },
+  {
+    "mailbox_case": 7,
+    "worker": 5,
+    "leaf": "0x101770",
+    "destination": "Lume_port"
+  },
+  {
+    "mailbox_case": 8,
+    "worker": 6,
+    "leaf": "0x1016e4",
+    "destination": "Lume_port"
+  },
+  {
+    "mailbox_case": 9,
+    "worker": 0,
+    "destination": "wake_ack"
+  }
+]

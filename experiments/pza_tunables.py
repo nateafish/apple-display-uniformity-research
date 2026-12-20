@@ -12,41 +12,49 @@ from pza_split import layout, validate
 im = staged_kernel()
 
 
-def cmds(base):
+def cmds(base, data=im):
     p = base + 32
-    for _ in range(struct.unpack_from("<I", im, base + 16)[0]):
-        kind, n = struct.unpack_from("<II", im, p)
+    for _ in range(struct.unpack_from("<I", data, base + 16)[0]):
+        kind, n = struct.unpack_from("<II", data, p)
         yield kind, p, n
         p += n
 
 
-segs = [struct.unpack_from("<4Q", im, p + 24) for c, p, n in cmds(0) if c == 0x19]
+def segments(data):
+    return [
+        struct.unpack_from("<4Q", data, p + 24)
+        for c, p, n in cmds(0, data)
+        if c == 0x19
+    ]
 
 
-def where(addr, n=4):
+segs = segments(im)
+
+
+def where(addr, n=4, ranges=segs):
     addr |= 0xFFFFFE0000000000
-    (off,) = [f + addr - v for v, _, f, l in segs if v <= addr and addr + n <= v + l]
+    (off,) = [f + addr - v for v, _, f, l in ranges if v <= addr and addr + n <= v + l]
     return off
 
 
-def symbols():
-    for c, p, n in cmds(0):
+def symbols(data=im):
+    for c, p, n in cmds(0, data):
         if c != 0x80000035:
             continue
-        _, base, i = struct.unpack_from("<QQI", im, p + 8)
+        _, base, i = struct.unpack_from("<QQI", data, p + 8)
         if (
-            bytes(im[p + i : p + n]).split(b"\0")[0]
+            bytes(data[p + i : p + n]).split(b"\0")[0]
             != b"com.apple.driver.AppleMobileDispH16G-DCP"
         ):
             continue
-        for k, q, _ in cmds(base):
+        for k, q, _ in cmds(base, data):
             if k != 2:
                 continue
-            s, cnt, b = struct.unpack_from("<III", im, q + 8)
+            s, cnt, b = struct.unpack_from("<III", data, q + 8)
             for i in range(s, s + cnt * 16, 16):
-                idx, addr = struct.unpack_from("<I4xQ", im, i)
+                idx, addr = struct.unpack_from("<I4xQ", data, i)
                 name = (
-                    bytes(im[b + idx : b + idx + 230])
+                    bytes(data[b + idx : b + idx + 230])
                     .split(b"\0")[0]
                     .decode("ascii", errors="replace")
                 )
@@ -62,11 +70,11 @@ def symbols():
 md = Cs(CS_ARCH_ARM64, CS_MODE_ARM)
 
 
-def destinations(a):
+def destinations(a, data=im, ranges=segs):
     # Retain only integer address arithmetic that builds the writer arguments.
     # This is a static analysis of the successful path, not execution of a driver.
-    start = where(a, 600)
-    code = {p: (op, r) for p, l, op, r in md.disasm_lite(im[start : start + 600], a)}
+    start = where(a, 600, ranges)
+    code = {p: (op, r) for p, l, op, r in md.disasm_lite(data[start : start + 600], a)}
     values = {1: 0}
 
     def arg(s):
@@ -91,6 +99,11 @@ def destinations(a):
                 break
         elif op in ("ret", "retab"):
             break
+        elif op == "cmp" and r.endswith(", #0x20") and code[pc][0] == "b.ne":
+            # 24B2083 iterates over a 32-byte array with a byte index.
+            index = arg(r.split(", ")[0])
+            check(index in range(4, 33, 4), "staggering index")
+            count = 32 - index
         elif op == "b.ne":
             check(count is not None, "unknown loop")
             if count:

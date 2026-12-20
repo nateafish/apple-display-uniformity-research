@@ -4,6 +4,10 @@ Dot 的待验证问题见 [LOCAL_EXPERIMENTS.md](LOCAL_EXPERIMENTS.md)。本页�
 
 ## 2026-12-20 · J604 · macOS 27.4（26D5036g）
 
+### BLM 诊断和主机配置
+
+[七类诊断消息和六份公开恢复内核](evidence/local/2026-12-20-bcal/pza-mailbox.md) · 诊断请求通向 BCon、Lume 和唤醒应答。三份 mac16g 的 J604 背光初始化写入逐项相同，未命中分区控制或两组表。未向实机发送请求。
+
 ### 背光发送前的控制
 
 [第 44、45 号块和发送状态](evidence/local/2026-12-20-bcal/pza-link.md) · 背光基类另有两个块，分别影响传输和同步。模拟中跳过两种统计仍会启动 LEC，未找到选择未经 PZA 修正数据的入口。
