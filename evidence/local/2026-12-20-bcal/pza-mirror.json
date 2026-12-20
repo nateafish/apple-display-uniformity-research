@@ -1,0 +1,121 @@
+{
+  "host": "Mac16,1 / 26D5036g",
+  "target_used": 5,
+  "fixture": "2D, built-in statistics",
+  "workpoint_compare": [
+    833,
+    833
+  ],
+  "unchanged_nonzone_stores": 8696,
+  "order_identical": true,
+  "zone_stores": 26208,
+  "control": "0x1103c",
+  "upper": 20646,
+  "axes": "0x020104",
+  "pair_count_per_bank": 1008,
+  "bank_order": [
+    "S1-S2",
+    "S3-S6"
+  ],
+  "counts_by_row": [
+    30,
+    32
+  ],
+  "counts_by_col": [
+    18,
+    20
+  ],
+  "one_code_slots": 1088,
+  "six_notch_slots_zero": true,
+  "comparison": {
+    "original": {
+      "mean_code": 833.7032470703125,
+      "ABC": [
+        1242462,
+        70695,
+        25802388
+      ],
+      "banks_nonzero_and_mirror_mismatch": [
+        [
+          2016,
+          1000
+        ],
+        [
+          4032,
+          1005
+        ]
+      ]
+    },
+    "zero": {
+      "mean_code": 833.1634521484375,
+      "ABC": [
+        1241658,
+        70649,
+        25802388
+      ],
+      "banks_nonzero_and_mirror_mismatch": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    "mirror": {
+      "mean_code": 833.7030639648438,
+      "ABC": [
+        1242462,
+        70695,
+        25802388
+      ],
+      "banks_nonzero_and_mirror_mismatch": [
+        [
+          0,
+          0
+        ],
+        [
+          1088,
+          0
+        ]
+      ]
+    },
+    "restore": {
+      "mean_code": 833.7032470703125,
+      "ABC": [
+        1242462,
+        70695,
+        25802388
+      ],
+      "banks_nonzero_and_mirror_mismatch": [
+        [
+          2016,
+          1000
+        ],
+        [
+          4032,
+          1005
+        ]
+      ]
+    }
+  },
+  "spread_counts_ABC": {
+    "1087": [
+      1242461,
+      70694,
+      25802388
+    ],
+    "1088": [
+      1242462,
+      70695,
+      25802388
+    ],
+    "1089": [
+      1242463,
+      70695,
+      25802388
+    ]
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "host": "Mac16,1 / 26D5036g",
+  "BLTS_in_matched_container": false,
+  "target": 5,
+  "normal_paths": {
+    "release_set_profiles": {
+      "47": [
+        "iomfb_fdr_loader"
+      ],
+      "70": [
+        "iomfb_fdr_loader"
+      ]
+    },
+    "loader_sites": {
+      "47": "10000d480",
+      "70": "1000345c4"
+    },
+    "initialization_clear_bytes": 416
+  },
+  "BLTS_consumed_vs_fixed_bytes": [
+    99,
+    124
+  ],
+  "default_ABC_inputs": [
+    1983581,
+    112864,
+    25802388
+  ],
+  "adjusted_ABC_inputs": [
+    1984865,
+    112938,
+    25802388
+  ],
+  "nearby_solutions": [
+    [
+      1984865,
+      1984866
+    ],
+    [
+      112938
+    ]
+  ],
+  "other_statistics_words_identical": 32,
+  "other_config_stores_identical": 8696,
+  "upper": 20646,
+  "zone_stores": 26208,
+  "runs": {
+    "factory": {
+      "ABC": [
+        1242462,
+        70695,
+        25802388
+      ],
+      "statistics_words_changed": 0,
+      "all_pza_zero": false,
+      "BLTS_flag": 0
+    },
+    "unchanged_blts": {
+      "ABC": [
+        1242462,
+        70695,
+        25802388
+      ],
+      "statistics_words_changed": 0,
+      "all_pza_zero": false,
+      "BLTS_flag": 1
+    },
+    "zero": {
+      "ABC": [
+        1241658,
+        70649,
+        25802388
+      ],
+      "statistics_words_changed": 2,
+      "all_pza_zero": true,
+      "BLTS_flag": 0
+    },
+    "zero_with_blts": {
+      "ABC": [
+        1242462,
+        70695,
+        25802388
+      ],
+      "statistics_words_changed": 0,
+      "all_pza_zero": true,
+      "BLTS_flag": 1
+    },
+    "restore_47_only": {
+      "ABC": [
+        1243267,
+        70741,
+        25802388
+      ],
+      "statistics_words_changed": 2,
+      "all_pza_zero": false,
+      "BLTS_flag": 1
+    },
+    "restore_47_70_defaults": {
+      "ABC": [
+        1242462,
+        70695,
+        25802388
+      ],
+      "statistics_words_changed": 0,
+      "all_pza_zero": false,
+      "BLTS_flag": 1
+    },
+    "restore": {
+      "ABC": [
+        1242462,
+        70695,
+        25802388
+      ],
+      "statistics_words_changed": 0,
+      "all_pza_zero": false,
+      "BLTS_flag": 0
+    }
+  }
+}
