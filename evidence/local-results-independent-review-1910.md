@@ -186,3 +186,9 @@ libplacebo 源文档定义 PREOUTPUT 为转到目标色彩空间之后、alpha �
 [Android TV U-Boot 的 Amlogic TCON 源码](https://android.googlesource.com/platform/external/u-boot/%2B/refs/heads/android-tv-s-beta3/drivers/display/lcd/aml_lcd_tcon.c#651)，blob `1167391765d42e2073dfff85d417207eb04da3d4`，TL1/TM2 同组选项。不同于只见消息定义的高通提案，此处有调用与消费者：`lcd_tcon_enable_tl1()` 开机时调用 `lcd_tcon_data_load()`，在广义控制器初始化之后按有效标记分别提交 Demura 设置及其 LUT；另走一条 ACC gamma LUT 调用。Demura 设置和 LUT 各有独立缓冲、校验返回和硬件写函数（128–199、460–519、651–726 行）。若准备设置或 LUT 失败，代码会关闭 Demura 并调整其他初始化项；还把 Demura 有效状态传给 VAC 处理分支。因此“有单独使能位”不代表关闭后只有空间校准变化。这个对照是可读的正常实现，不是建议伪造失败或调寄存器。
 
 没有从此文件确认数据生产、完整空间表格式、本案电视硬件的运行结果或用户接口；对 M4 不作可移植推断。它提供一条排查原则：把用于**验证开关独立性**的证据扩展至同一加载周期受影响的相邻补偿和出光，而非在 Apple 侧照找同名参数。未操作设备。
+
+### 01:20 Amlogic 表的来源与 M4 证据边界
+
+[同分支 model.c](https://android.googlesource.com/platform/external/u-boot/%2B/refs/heads/android-tv-s-beta3/common/ini/model.c#188)，blob `e41a3b8a0fa60db981c80b7d31feb692e69db297`。188–197 行从机型 INI 取得两个独立的路径；1726–1825 行的正常读取函数依次打开对应二进制资源并封装供上一轮确认的 TCON 初始化函数消费。故这条链正常经过：机型配置 → 两个二进制工厂资源 → 启动加载 → TCON 两类数据。未确认实机供应链如何制作资源，也不能从机型级路径断定所有同型号机器的资源内容相同；没有尝试改启动参数或资源。
+
+对照 [J604 的现有证据](local/2026-12-20-bcal/README.md)：M4 反而已经找到与目标内屏标识匹配的 FactoryData 实例，但其中没有 DUCl，而固件运行网格已另有只读证据。不要把找到逐屏 BCAL 实例当成找到了逐屏像素网格的文件，也不要在没有运行时证据时把文件内存在等同于应用。Amlogic 的文件式装配仅是证据链参考，未产生新的 Apple 写入口。本机实验索引无新增，未分派任务。
