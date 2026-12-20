@@ -228,3 +228,12 @@ Apple [ScreenCaptureKit 示例](https://developer.apple.com/documentation/screen
 [Aurora iomfb.c，main 检视于 12 月 21 日](https://github.com/aurora-silicon/linux/blob/main/drivers/gpu/drm/apple/iomfb.c)中的 `dcpep_cb_get_uint_prop` 匹配启动时 DCP 询问的 PMUS/Temperature 属性，调用 `dcp_pmu_temperature`。该函数从系统电池温度读取 0.1°C 数值、转换成 0.1 K；取不到时使用固定替代值。源码注释注明 J700/macOS 26.6 的观测：返回 2997 对应记录中的 26.5°C 作为初始面板温度；不是对 J604 的捕获。温度是启动默认输入，不等于当前面板实际温度、持续采样、逐区温度、BCAL 表生效或有权限写入。已检查这个文件中的几个空间校准名字，没找到，不代表项目其他文件或固件没有。
 
 这把既有「匹配热状态」从纯测量谨慎变成有正常显示协议对照的因素：即使未来比较 macOS 和 Aurora 用同一块屏，也不能忽略启动温度代理、当前热状态及固件版本。若最后没有获准做系统对照，旧照片仍按同场条件解读。没有在任何设备收集温度、改写参数或改变启动行为。
+
+### 02:40 T8132 普通亮度和白点已经能分别配置但仍无位置参数
+
+[Aurora 的 iomfb_m4.c](https://github.com/aurora-silicon/linux/blob/main/drivers/gpu/drm/apple/iomfb_m4.c)，读于 12 月 21 日。文件明确描述 26.6.2 / T8132，机型查找代码有 J604 旧设备树兼容分支；不是本机 27.4 验证。两条正常路径：
+
+- 7370–7438 左右，`iomfb_m4_configure_backlight` 用面板的亮度上限和默认值注册常规亮度驱动；无新帧时，等待队列在现用帧上补提亮度（或 EDR 变化）。这是整屏亮度状态，不是 2,016 区补偿表接口。计数器 `brightness_swaps` 只证明帧提交得到司机端成功，不直接量测出光。
+- 3909–4189 左右，`panel_adaptation` 的九个元素负责整屏白点，与 CRTC 的整屏矩阵相乘，再由 `iomfb_m4_send_matrix` 送给面板 DCP。它与旧代 Asahi 提交的调用编号不同，但仍然没有布局坐标；固件拒绝新矩阵也允许后续帧继续，不宜只看界面更新或帧刷新。只有正常传输失败会停止该次路径。这里没有实际调用。
+
+所以另一系统同时支持正常亮度、正常白点也不等于支持用户自定义空间增益。后面优先查 M4 的面板控制与 EDR 文件有没有实际二维数据的合法路径，再决定降级，不反复扫同名属性。无设备动作。
