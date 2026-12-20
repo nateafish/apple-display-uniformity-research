@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 20 日 09:10，北京时间）
+## 当前结论与恢复点（12 月 20 日 09:20，北京时间）
 
-**最新一轮：** 09:10 [DUCl 反向读取属于 DCP 启动接管](evidence/bcal-downstream-consumers.md#12-月-20-日-0910ducl-反向读取接到启动接管流程)。已定位 `did_boot(AppleRegisterStream *)` 的正常分发，非用户态读表；上游视图实际来源与内屏结果仍待证。未改设备。
+**最新一轮：** 09:20 [DUCl 启动读流追到正常显示资源视图](evidence/bcal-downstream-consumers.md#12-月-20-日-0920ducl-启动配置流来自-dcp-显示资源对象)。上游按显示实例取得资源视图后才构建读流；仍需区分直接寄存器视图与影子缓冲。未读原始硬件寄存器或更改本机。
+
+- 09:10 [DUCl 反向读取属于 DCP 启动接管](evidence/bcal-downstream-consumers.md#12-月-20-日-0910ducl-反向读取接到启动接管流程)。已定位 `did_boot(AppleRegisterStream *)` 的正常分发，非用户态读表；上游视图实际来源与内屏结果仍待证。未改设备。
 
 - 09:00 [DUCl 反向代码读配置视图，不等于硬件回读](evidence/bcal-downstream-consumers.md#12-月-20-日-0900ducl-的反向读取来自配置视图不是已证的实时面板读回)。逐字读与直接读取调用指向相同内存助手，来源待查；不能据此认定实机已应用。未改设备，未见用户写入口。
 
