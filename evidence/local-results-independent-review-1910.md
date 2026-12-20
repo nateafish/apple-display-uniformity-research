@@ -210,3 +210,9 @@ Apple [ScreenCaptureKit 示例](https://developer.apple.com/documentation/screen
 [Asahi 提交 a390290](https://github.com/AsahiLinux/linux/commit/a390290)把 KWin 的显示级 CTM 接到 iomfb `set_matrix`。提交的 `iomfb_set_matrix_req` 只有 R/G/B 三行各三个系数、控制字段和填充，未载 x/y、目标矩形或纹理。在[公开 asahi 分支 appledrm](https://github.com/AsahiLinux/linux/blob/asahi/drivers/gpu/drm/apple/apple_drv.c)的 `apple_probe_per_dcp` 也可见 `drm_crtc_enable_color_mgmt(...,0,true,0)` 只发布矩阵，不发布前后两条 LUT。在 [plane.c](https://github.com/AsahiLinux/linux/blob/asahi/drivers/gpu/drm/apple/plane.c) 的 `apple_plane_init`，发布的像素混合为无像素 alpha 与条件支持的预乘 alpha；`apple_plane_atomic_update` 的矩形是图层出图范围，不会为已合成背景指定分色增益。结论限这版公开驱动，不排除固件别的能力，也不证明 macOS/J604 同一消息可用。
 
 据此把此前的“DCP 能配置颜色”精确分成已确认可从外部配置的全显示 CTM，与仍要追的可配置空间系数。相同 RGB 码值出现在刘海左右，固定矩阵把它们改成完全相同的另一值，无法逆向指定左右不同的修正；如果显示对新码值的反应不同，观测差可能变化，但这是间接效应，不能代替空间补偿。没有安装 Asahi、调用接口或修改系统。
+
+### 02:10 反推补偿图时何时才值得用原厂 S3
+
+复算 [本地已发表的留出误差表](local/2026-12-20-bcal/README.md#原厂表能否帮助预测没拍到的位置)（不是新拟合、不是己方重跑本机）。在 80 个刘海中心邻域留出区，将白、75%、50% 三档平均且排除带曝光告警的 25%，位置基线→加 S3 的平均绝对误差：50 mm 为 1.360→1.666（+22.5%），27 mm 为 1.621→1.666（+2.8%）。三个值同单位且每档区数相同；不把两种焦距当独立重复。
+
+若预先给白场权重 w，其余权重平分给 75%、50%，白场收益需要盖过两档灰的代价。按表中四舍五入的数，S3 在 50 mm 至少要给白场 87.2% 权重才打平，27 mm 则 51.8%。因此没有理由为了用户日常既在意白也在意中灰的目标优先用 S3 生成地图。它仍可作为白场空间结构的对照，不能据此说 BCAL 没有真实作用。当前数据本就不足以归因，权重阈值只是这两组预测结果的灵敏度，不是人眼或硬件阈值。本机索引无新增、未碰设备。
