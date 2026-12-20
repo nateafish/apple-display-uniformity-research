@@ -4,6 +4,10 @@ Dot 的待验证问题见 [LOCAL_EXPERIMENTS.md](LOCAL_EXPERIMENTS.md)。本页�
 
 ## 2026-12-20 · J604 · macOS 27.4（26D5036g）
 
+### 内屏二维网格的独立开关
+
+[实机的 64×64 网格与第 43 号属性](evidence/local/2026-12-20-bcal/pza-uniformity.md) · 第 20 号块的读取诊断证实 WPC 网格有效，当前对象边长为 64。离线关闭 uniformity2D 会清除 0x900004 的第 5 位，背光 PZA 使用另一个控制字。未在实机切换。
+
 ### BLM 诊断和主机配置
 
 [七类诊断消息和六份公开恢复内核](evidence/local/2026-12-20-bcal/pza-mailbox.md) · 诊断请求通向 BCon、Lume 和唤醒应答。三份 mac16g 的 J604 背光初始化写入逐项相同，未命中分区控制或两组表。未向实机发送请求。

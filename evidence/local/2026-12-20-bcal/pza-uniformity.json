@@ -1,0 +1,119 @@
+{
+  "model": "Mac16,1",
+  "build": "26D5036g",
+  "wpc": {
+    "stream_offset": "0x900004",
+    "columns": [
+      "valid",
+      "requested",
+      "alone",
+      "with_other_terms_0x1d"
+    ],
+    "rows": [
+      [
+        0,
+        1,
+        "0x0",
+        "0x1d"
+      ],
+      [
+        0,
+        0,
+        "0x0",
+        "0x1d"
+      ],
+      [
+        0,
+        1,
+        "0x0",
+        "0x1d"
+      ],
+      [
+        1,
+        1,
+        "0x21",
+        "0x3d"
+      ],
+      [
+        1,
+        0,
+        "0x0",
+        "0x1d"
+      ],
+      [
+        1,
+        1,
+        "0x21",
+        "0x3d"
+      ]
+    ]
+  },
+  "get20_offline": [
+    {
+      "synthetic_length": 0,
+      "max_edge_at_comparison": 18,
+      "stop": "0x2a233c"
+    },
+    {
+      "synthetic_length": 49152,
+      "max_edge_at_comparison": null,
+      "stop": "0x2734f8"
+    },
+    {
+      "synthetic_length": 3145728,
+      "max_edge_at_comparison": 0,
+      "stop": "0x2a233c"
+    }
+  ],
+  "tc2d_requests_offline": {
+    "1": [
+      [
+        "ModeBlm",
+        0
+      ],
+      [
+        "BypassPCC2DLed",
+        0
+      ],
+      [
+        "DisablePCC2DBrc",
+        0
+      ],
+      [
+        "PCCEnable",
+        1
+      ]
+    ],
+    "2": [
+      [
+        "ModeBlm",
+        0
+      ],
+      [
+        "BypassPCC2DLed",
+        1
+      ],
+      [
+        "DisablePCC2DBrc",
+        1
+      ]
+    ]
+  },
+  "live": {
+    "properties": {
+      "uniformity2D": true,
+      "PCCEnable": true,
+      "BypassPCC2DLed": false,
+      "DisablePCC2DBrc": false,
+      "ModeBlm": 0
+    },
+    "get20": "0xe00002c2",
+    "log_query_ok": true,
+    "edge_over_capacity": [
+      [
+        64,
+        18
+      ]
+    ]
+  }
+}
