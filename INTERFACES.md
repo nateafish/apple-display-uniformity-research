@@ -312,3 +312,9 @@ Mac 恢复连接后，从两份 T8132 DCP 镜像解压检查。两者各有独�
 [Apple 的 Zoom 操作说明](https://support.apple.com/en-euro/guide/mac-help/mchl779716b8/27/mac/27)明确能把一个显示器上的内容放大后显示在第二台显示器。和上一轮局部反色合读，须分开三种坐标：源画面选取区、放大窗口落点、最终输出面板的物理位置。跨屏发生的至少有源画面的复制/重采样，不可能仅由源面板自身的电气或光学增益实现；这不证明同屏效果与跨屏使用同一实现，也不定位反色在哪一帧缓冲。给放大窗固定位置，不会把它变成原画面坐标一一对应的校正。
 
 正常可给 App 调用的 [UniversalAccess.h](https://developer.apple.com/documentation/applicationservices/universalaccess_h) 只列出状态查询及 `UAZoomChangeFocus`（指定 UI 焦点区）。苹果的[配置描述文件](https://github.com/apple/device-management/blob/release/mdm/profiles/com.apple.universalaccess.yaml)也只确认常规缩放设置与全局反色开关，不提供自定义 RGB 矩阵。另有 [独立操作者技术笔记](https://pubroot.com/cs/hci/reading-the-macos-accessibility-zoom-viewport-from-com-apple-universalaccess/)报告 SkyLight 几何名字但未恢复调用契约、未追到反色消费者；其原项目未能独立核对，不将名字当作可调用或实现证据。停止把 Zoom 当作低开销固定增益候选来反复搜索；仅保留作为「系统能重采样桌面、可按区域变色」的参照。没有运行或修改设备。
+
+### 12 月 20 日 14:40｜非 XDR 的 13 英寸 M2 同样有 DP855 与屏幕 EEPROM 节点
+
+[2022 J493 的公开设备树模板](https://marcan.st/transf/DeviceTree.j493ap.adt.txt) 第 676–742 行声明 `parade,DP855`，同一分支包含 `lcd-eeprom`、`tcon-registers`、`lcd-pmic`、`lcd-ss` 及两处伴随节点；和既有 M4 运行态记录中的前四个名字逐项重合。根节点标识 J493/Mac14,7，与 [苹果的 13 英寸 M2 规格](https://support.apple.com/en-us/111869) 对应：500 尼特 LED 背光 IPS，不是 Liquid Retina XDR。这个对照不是运行数据或 EEPROM 内容，不假定所有 DP855 固件、面板和驱动实例等价。
+
+直接改变判断：**同时出现 DP855 和 lcd-eeprom 也不是 XDR 特有硬件分区表的标志。** 这些是跨面板类别可见的控制拓扑；同名 EEPROM 可能保存各自不同的配置。对 M4 留下的有价值证据应是正常流程中与 XDR 型号区分的记录类型或消费者，而不是继续列同名控制节点。没有访问任何本机 EEPROM、运行诊断或尝试更改参数。
