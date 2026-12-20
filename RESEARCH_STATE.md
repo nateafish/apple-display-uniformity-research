@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 21 日 01:10，北京时间）
+## 当前结论与恢复点（12 月 21 日 01:20，北京时间）
 
-**最新一轮：** 01:10 [核对 Amlogic 的 TCON Demura 启动调用](evidence/local-results-independent-review-1910.md#0110-amlogic-启动代码实际给-tcon-提交-demura)：真实代码分别提交设置和 LUT，gamma 另一路；Demura 是否有效也进入相邻补偿分支。可区分「有独立位」与「关闭只影响这一项」，不能据此推出 M4 写入口。未操作实机。
+**最新一轮：** 01:20 [沿 Amlogic 正常启动代码找到两份 Demura 资源的来源](evidence/local-results-independent-review-1910.md#0120-amlogic-表的来源与-m4-证据边界)。机型配置分别指定设置和 LUT 文件；不证明逐屏内容。M4 已匹配的 ADCL 实例含 BCAL 不含 DUCl，两种空间补偿仍需分别归证。无新写入口，未操作设备。
+
+- 01:10 [核对 Amlogic 的 TCON Demura 启动调用](evidence/local-results-independent-review-1910.md#0110-amlogic-启动代码实际给-tcon-提交-demura)：真实代码分别提交设置和 LUT，gamma 另一路；Demura 是否有效也进入相邻补偿分支。可区分「有独立位」与「关闭只影响这一项」，不能据此推出 M4 写入口。未操作实机。
 
 - 01:00 [加入原屏对照厘清半码分色价值](evidence/rgb-half-code-near-vs-full.md#0100-这种半码优先是原屏还是现用补偿之后的现象)：近区 C106 后，满码绿蓝左右差更接近，半码反而更分离；原屏不呈同样模式。半码是检验现用补偿残差的条件，不是原屏、BCAL 或色度的因果结论。未操作实机。
 
