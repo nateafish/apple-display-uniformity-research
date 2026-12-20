@@ -300,3 +300,9 @@ Mac 恢复连接后，从两份 T8132 DCP 镜像解压检查。两者各有独�
 ### 12 月 20 日 13:30｜苹果近期空间 resampler 的增益图由像素版图驱动
 
 核对 [USPTO 授权公告 US12818819B2](https://patentsgazette.uspto.gov/week48/OG/html/1553-1/US12818819-20261201.html)、[苹果原申请 US20250218330A1](https://patents.google.com/patent/US20250218330A1/en) 与[授权全文](https://patents.justia.com/patent/12818819)。用图和权利要求 1、15–18 把这条路与 ABG 的一般空间倍率分开：它为传感器上方低密度显示区、正常区及过渡区分别选 resampler；正常数据来源是面板的像素版图及邻近像素。文中 gain map 可为特定位置提供亮度缩放或偏置，并可配合空间滤波；缺失的发光像素可由对应增益为零来表达。这不是对同一种像素排列测得的逐屏亮度校正，也不是应用提交的任意三个通道。若看到局部增益与滤波同时出现，也应核对是像素布局转换还是亮度不均处理。该项 2026-12-01 授权，不是 M4 量产证据或接口；目前不建议为它设计 M4 上机试验。保留本文作为新线索的排除条件，不据此宣称苹果硬件不能对连续测量图做乘法。
+
+### 12 月 20 日 14:00｜macOS 辅助缩放能做空间局部变色，但不暴露校正矩阵
+
+- [Apple 的 macOS 27 Zoom 高级设置](https://support.apple.com/guide/mac-help/change-zoom-advanced-options-accessibility-mh35715/27/mac/27)支持只反转分屏/画中画窗口的内容；画中画可以固定在屏幕，另有共享时是否显示变焦内容的设置。此处证实**系统提供局部作用于桌面派生画面的颜色效果**，不是普通不透明前景可以模拟的行为。它仍是缩放/输出区域而非固定于物理面板像素的校准，文档不说明是否通过 WindowServer 哪个阶段、也不能认定硬件直出。
+- [Apple AppKit 的反色属性](https://developer.apple.com/documentation/appkit/nsworkspace/accessibilitydisplayshouldinvertcolors)只读全局 Boolean 状态，不能给 Zoom 窗口注入矩阵；[Quartz 的 RGB gamma 表](https://developer.apple.com/documentation/coregraphics/cgsetdisplaytransferbytable%28_%3A_%3A_%3A_%3A_%3A%29)是每个显示器按输入值的一维曲线，无 x/y。更长或三个通道的表都不能将同输入码左侧和右侧分别处理。
+- Windows 的正常对照：[MagSetColorEffect](https://learn.microsoft.com/en-us/windows/win32/api/magnification/nf-magnification-magsetcoloreffect)允许应用为自己创建的 magnifier control 设置 [5×5 矩阵](https://learn.microsoft.com/en-us/windows/win32/api/magnification/ns-magnification-magcoloreffect)，矩阵对该窗口一致；[全屏变体](https://learn.microsoft.com/en-us/windows/win32/api/magnification/nf-magnification-magsetfullscreencoloreffect)同样只是一张全局矩阵。它说明正常 API 能把区域范围与颜色变换拆开，但不是无缝二维图，不证明 macOS 支持同样的输入。Mac 路线若未来能追到正常的“按区域自定义矩阵”，仍要验证窗口映射和边界；当前不建议仅为此改设置或调用未公开服务。
