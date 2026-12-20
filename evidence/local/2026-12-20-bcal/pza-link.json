@@ -1,0 +1,113 @@
+{
+  "inherited": {
+    "44": {
+      "set_handler": "0x2c6758",
+      "fixed_bytes": 16
+    },
+    "45": {
+      "set_handler": "0x2c60c4",
+      "fixed_bytes": 20
+    }
+  },
+  "release_profiles_allowing_44_or_45": 0,
+  "vftg_offsets": [
+    "0x194994",
+    "0x194998",
+    "0x19499c",
+    "0x1949a0",
+    "0x1949a4",
+    "0x1949a8"
+  ],
+  "first_worker_by_pl_rxt": {
+    "00": {
+      "caller": "0x10219a",
+      "next_state": 4,
+      "control": "0x1103c"
+    },
+    "01": {
+      "caller": "0x101d4a",
+      "next_state": 3,
+      "control": "0x20103c"
+    },
+    "10": {
+      "caller": "0x101c7a",
+      "next_state": 2,
+      "control": "0x103c"
+    },
+    "11": {
+      "caller": "0x101c7a",
+      "next_state": 2,
+      "control": "0x103c"
+    }
+  },
+  "spi_worker_synthetic_payload": {
+    "single0_flag0": [
+      {
+        "phase": 1,
+        "offset": "0x1000",
+        "length": 2243,
+        "first_byte": "0x3c",
+        "peripheral_counts": [
+          2244,
+          0
+        ]
+      },
+      {
+        "phase": 0,
+        "offset": "0x0",
+        "length": 1795,
+        "first_byte": "0x3c",
+        "peripheral_counts": [
+          1796,
+          0
+        ]
+      }
+    ],
+    "single0_flag1": [
+      {
+        "phase": 1,
+        "offset": "0x1000",
+        "length": 2243,
+        "first_byte": "0xb4",
+        "peripheral_counts": [
+          1,
+          2243
+        ]
+      },
+      {
+        "phase": 0,
+        "offset": "0x0",
+        "length": 1795,
+        "first_byte": "0xb4",
+        "peripheral_counts": [
+          1,
+          1795
+        ]
+      }
+    ],
+    "single1_flag0": [
+      {
+        "phase": 1,
+        "offset": "0x0",
+        "length": 4035,
+        "first_byte": "0xb4",
+        "peripheral_counts": [
+          1,
+          4035
+        ]
+      }
+    ],
+    "single1_flag1": [
+      {
+        "phase": 1,
+        "offset": "0x0",
+        "length": 4035,
+        "first_byte": "0xb4",
+        "peripheral_counts": [
+          1,
+          4035
+        ]
+      }
+    ]
+  }
+}

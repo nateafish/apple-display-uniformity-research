@@ -56,7 +56,7 @@ def dispatch(d):
     return rows
 
 
-def mapper(d, params, single):
+def prepare_mapper(d, params, single):
     m, run, events = simulator(d)
     m.mem_map(0x42204000, 4096, uc.UC_PROT_READ | uc.UC_PROT_WRITE)
     put(m, 0x40298038, "I", ROWS << 8 | COLS)
@@ -73,6 +73,11 @@ def mapper(d, params, single):
     run(0x1026DE, 0x102724, r0=RAM + 0x100, sp=STACK)
     check(get(m, MAPPER + 0x24, "I") == (2,), "two groups")
     check(get(m, MAPPER + 0x1D8, "B") == (single,), "phase mode")
+    return m, run, events, offsets
+
+
+def mapper(d, params, single):
+    m, run, events, offsets = prepare_mapper(d, params, single)
     # Group offsets at the common tail of LecConfig. No LEC engine is modelled.
     run(0x1020CA, 0x102180, r9=MAPPER, r4=1, r11=1, sp=STACK)
     destinations = get(m, PORT + 0x200, "2I")

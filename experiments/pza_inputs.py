@@ -77,7 +77,7 @@ def ap():
     }
 
 
-def registered(d):
+def registrations(d, start, end):
     # Record only the normal registration patterns in this one pinned build.
     regs = {}
     slots = {}
@@ -86,7 +86,7 @@ def registered(d):
     def value(x):
         return int(x[1:], 0) if x.startswith("#") else regs.get(x)
 
-    for p, n, op, args in md.disasm_lite(d[0x2CFA90:0x2D0498], 0x2CFA90):
+    for p, n, op, args in md.disasm_lite(d[start:end], start):
         fields = args.split(", ")
         target = fields[0]
         if op in ("mov", "adrp"):
@@ -114,12 +114,17 @@ def registered(d):
             }
             slots = {}
             regs = {}
+    return dict(sorted(rows.items()))
+
+
+def registered(d):
+    rows = registrations(d, 0x2CFA90, 0x2D0498)
     check(
         sorted(rows) == [47, 48, 49, 54, 55, 57, 58, 59, 60, 61, 63, 64, 70, 71, 96],
         "BLM block set",
     )
     check(rows[47] == {"set_handler": "0x2d7c4c", "fixed_bytes": 288}, "BCAL block")
-    return dict(sorted(rows.items()))
+    return rows
 
 
 def loader(rows):

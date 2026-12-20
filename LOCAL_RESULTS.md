@@ -4,6 +4,10 @@ Dot 的待验证问题见 [LOCAL_EXPERIMENTS.md](LOCAL_EXPERIMENTS.md)。本页�
 
 ## 2026-12-20 · J604 · macOS 27.4（26D5036g）
 
+### 背光发送前的控制
+
+[第 44、45 号块和发送状态](evidence/local/2026-12-20-bcal/pza-link.md) · 背光基类另有两个块，分别影响传输和同步。模拟中跳过两种统计仍会启动 LEC，未找到选择未经 PZA 修正数据的入口。
+
 ### LED 二维增益与 BLM 分区偏移
 
 [2016 个相同增益和两路复制单元](evidence/local/2026-12-20-bcal/pza-led-gain.md) · J604 两套 LED 初始化都向 0x479b00 写 2016 个相同值和 784 个零。模拟里 PCC2DLedAccelOut 改变附加输出，BLM 和 BRC 的上游仍相同。第 24 号块能改裁剪参数，没有改这张表。实机未切换。
