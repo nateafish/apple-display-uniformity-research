@@ -8,3 +8,10 @@
 4. 对 Mac 的价值：采集默认应固定刷新/参考模式与面板亮度，灰阶曲线比较才有可解释性；不应把跨模式幅度差自动归给灰阶轴、BCAL 或 DUCl。若未来量产证据出现，区分「坐标相同、整表换了」与「一张表含灰阶轴」；后者不是观察到靠近某个亮度阈值就能证明。已有 LX-01/LX-02 无需加新权限或重复实机任务。
 
 下一轮离开 Amlogic 比较，优先找 M4 读侧的**正常显示模式变更后是否重新选择均匀度对象**；若没有新证据，转回 WindowServer 可调用的目标背景处理。
+
+## 17:20｜Mac 正常显示配置变化能观测到哪一层
+
+- [Quartz 重配置回调](https://developer.apple.com/documentation/coregraphics/cgdisplayreconfigurationcallback)的开始通知会向每个在线屏发送，不能用它确定是哪块屏或哪项配置变了；结束通知才带具体变化类别，此时查询到的报告状态已更新。应以目标内屏的完成状态为软件时间基准，不用任何开始通知倒推 DCP 装载。
+- [CGDisplayMode](https://developer.apple.com/documentation/coregraphics/cgdisplaymode?language=o_8)的尺寸、像素尺寸、刷新率与模式 ID 是不同字段；[Quartz 屏幕信息](https://developer.apple.com/library/archive/documentation/GraphicsImaging/Conceptual/QuartzDisplayServicesConceptual/Articles/DisplayInfo.html)还区分可绘制像素与物理毫米尺寸。[AppKit safeAreaInsets](https://developer.apple.com/documentation/appkit/nsscreen/safeareainsets?changes=__10_1&language=objc)描述内容不会被遮住的范围，不是 DUCl 节点坐标。比较已有日志时不能用其中一种替代全部。
+- [CADisplayLink](https://developer.apple.com/documentation/quartzcore/cadisplaylink)的 `targetTimestamp-timestamp` 给调度帧时间，但应用可以请求低于最高刷新率的更新；16.67 ms 不能单独区分面板 60 Hz 与应用在 120 Hz 条件下每两周期更新。历史 [CVDisplayLink 的实际输出周期](https://developer.apple.com/documentation/corevideo/cvdisplaylinkgetactualoutputvideorefreshperiod%28_%3A%29)是独立定义，但已弃用，零值是不可用结果；即使可测也不会报告哪张空间表生效。
+- 私库现有 DUCl 静态证据仍只连接两处正常重载与共同几何对象。没有一个能被命名为“完成一次刷新率变化后更换校正表”的调用。可用公开主机信息为既有对照标注时间与模式，不能拿它填补固件因果链；不为此扩大 LX-01/02，不主动切换设备模式。下一轮换回应用正常可配置的背景处理，优先找真实可调用的新证据。
