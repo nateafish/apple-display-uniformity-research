@@ -1,0 +1,55 @@
+{
+  "host": "Mac16,1 / J604 / macOS 27.4 (26D5036g)",
+  "host_vtables": [
+    "UnifiedPipeline2",
+    "AppleCLCD2",
+    "IOMobileFramebufferShim"
+  ],
+  "shim_special_case": 62,
+  "cached_block": 2,
+  "wrappers_host_DCP": {
+    "A491": [
+      "0xae7c17c",
+      "0x1f5b58"
+    ],
+    "A493": [
+      "0xae7c3f8",
+      "0x1f5854"
+    ],
+    "A119": [
+      "0x9b377c0",
+      "0x2782a8"
+    ],
+    "A121": [
+      "0x9b37a38",
+      "0x277fcc"
+    ],
+    "A117": [
+      "0x9b3750c",
+      "0x278614"
+    ]
+  },
+  "set_manager": "0x2754b0",
+  "abort_manager": "0x1dcf5c",
+  "block_47_registration_operations": {
+    "0": false,
+    "1": true,
+    "2": false,
+    "3": false,
+    "4": false,
+    "5": false,
+    "6": false,
+    "7": false
+  },
+  "release_profiles": [
+    "iomfb_fdr_loader"
+  ],
+  "loader_arguments": [
+    "--launchd_boot"
+  ],
+  "matched_panel_snapshot": {
+    "IOMFBLaunchFDR": "absent",
+    "IOMFBLaunchFDRUserCal": "absent",
+    "ADCLLoadAll": false
+  }
+}

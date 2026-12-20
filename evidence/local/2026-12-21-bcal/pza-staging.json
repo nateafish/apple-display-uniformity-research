@@ -1,0 +1,131 @@
+{
+  "host": "Mac16,1 / J604 / macOS 27.4 (26D5036g)",
+  "scope": "Unicorn RAM only, externally ordered method calls",
+  "control": "0x1103c",
+  "limit": 20646,
+  "nonzone_static_writes": 8696,
+  "zone_static_writes": 26208,
+  "activation_writes": 842,
+  "statistics_words": 35,
+  "cases": {
+    "factory": {
+      "nonzero_packed": 6048,
+      "factory_samples_in_RAM": true,
+      "mean": 833.7032470703125,
+      "ABC": [
+        1242462,
+        70695,
+        25802388
+      ],
+      "changed_on_activation": 0,
+      "activation_pending": 0,
+      "unchanged_after_update": true
+    },
+    "only_zero": {
+      "nonzero_packed": 0,
+      "factory_samples_in_RAM": false,
+      "mean": 833.1634521484375,
+      "ABC": [
+        1241658,
+        70649,
+        25802388
+      ],
+      "changed_on_activation": 2,
+      "activation_pending": 0,
+      "unchanged_after_update": true
+    },
+    "two_original": {
+      "nonzero_packed": 6048,
+      "factory_samples_in_RAM": true,
+      "mean": 833.7032470703125,
+      "ABC": [
+        1242462,
+        70695,
+        25802388
+      ],
+      "changed_on_activation": 0,
+      "activation_pending": 2,
+      "unchanged_after_update": true
+    },
+    "undo_before_static": {
+      "nonzero_packed": 6048,
+      "factory_samples_in_RAM": true,
+      "mean": 833.7032470703125,
+      "ABC": [
+        1242462,
+        70695,
+        25802388
+      ],
+      "changed_on_activation": 0,
+      "activation_pending": 0,
+      "unchanged_after_update": true
+    },
+    "stage_zero_then_restore_source": {
+      "nonzero_packed": 0,
+      "factory_samples_in_RAM": true,
+      "mean": 833.7032470703125,
+      "ABC": [
+        1242462,
+        70695,
+        25802388
+      ],
+      "changed_on_activation": 0,
+      "activation_pending": 2,
+      "unchanged_after_update": true,
+      "after_next_static": 6048,
+      "restored_both_banks": true
+    },
+    "stage_original_then_zero_source": {
+      "nonzero_packed": 6048,
+      "factory_samples_in_RAM": false,
+      "mean": 833.1634521484375,
+      "ABC": [
+        1241658,
+        70649,
+        25802388
+      ],
+      "changed_on_activation": 2,
+      "activation_pending": 2,
+      "unchanged_after_update": true
+    },
+    "restore_then_reprogram": {
+      "nonzero_packed": 6048,
+      "factory_samples_in_RAM": true,
+      "mean": 833.7032470703125,
+      "ABC": [
+        1242462,
+        70695,
+        25802388
+      ],
+      "changed_on_activation": 0,
+      "activation_pending": 0,
+      "unchanged_after_update": true
+    },
+    "restore_then_full_config": {
+      "nonzero_packed": 6048,
+      "factory_samples_in_RAM": true,
+      "mean": 833.7032470703125,
+      "ABC": [
+        1242462,
+        70695,
+        25802388
+      ],
+      "changed_on_activation": 0,
+      "activation_pending": 2,
+      "unchanged_after_update": true
+    },
+    "restore_then_skipped_static": {
+      "nonzero_packed": 0,
+      "factory_samples_in_RAM": true,
+      "mean": 833.7032470703125,
+      "ABC": [
+        1242462,
+        70695,
+        25802388
+      ],
+      "changed_on_activation": 0,
+      "activation_pending": 2,
+      "unchanged_after_update": true
+    }
+  }
+}
