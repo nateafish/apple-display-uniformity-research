@@ -222,3 +222,9 @@ Apple [ScreenCaptureKit 示例](https://developer.apple.com/documentation/screen
 [Asahi 官方 T8132 表](https://asahilinux.org/docs/platform/feature-support/m4/#m4-devices)现在仍将 J604 主屏列为启动帧缓冲可用、完整支持 TBA；亮度 TBA。另一方面，Aurora 的 [11 月 13 日 J604 实机帖子](https://github.com/aurora-silicon/linux/issues/1704)在实验分支 `673f618`、26.6.2 固件报告同机型内屏由 DCP 以 3024×1964@120 出图，不同于只沿用启动帧缓冲。它是开发者的一机报告，而非我验证、并非现在的 macOS 27.4。其[J604 硬件验证页](https://github.com/aurora-silicon/hardware-validation/blob/main/Boards/j604.md#validation)在 27.2 拟定基线的内屏亮度、刷新切换、HDR 三行仍未记录通过，不宜把较老实验结论搬进该基线。
 
 据此将 Aurora 提高为源码对照：有望观察普通显示、亮度、模式如何在 T8132 上提交，与上一轮通用 Asahi CTM 区分，并找是否有公开独立空间功能。无论正常出图是否成功，都不能当局部调光、BCAL 生效或用户可写。保持只读，不给出启动、替换驱动或设备操作步骤。
+
+### 02:30 Aurora 找到温度作为显示启动输入的实际代码
+
+[Aurora iomfb.c，main 检视于 12 月 21 日](https://github.com/aurora-silicon/linux/blob/main/drivers/gpu/drm/apple/iomfb.c)中的 `dcpep_cb_get_uint_prop` 匹配启动时 DCP 询问的 PMUS/Temperature 属性，调用 `dcp_pmu_temperature`。该函数从系统电池温度读取 0.1°C 数值、转换成 0.1 K；取不到时使用固定替代值。源码注释注明 J700/macOS 26.6 的观测：返回 2997 对应记录中的 26.5°C 作为初始面板温度；不是对 J604 的捕获。温度是启动默认输入，不等于当前面板实际温度、持续采样、逐区温度、BCAL 表生效或有权限写入。已检查这个文件中的几个空间校准名字，没找到，不代表项目其他文件或固件没有。
+
+这把既有「匹配热状态」从纯测量谨慎变成有正常显示协议对照的因素：即使未来比较 macOS 和 Aurora 用同一块屏，也不能忽略启动温度代理、当前热状态及固件版本。若最后没有获准做系统对照，旧照片仍按同场条件解读。没有在任何设备收集温度、改写参数或改变启动行为。
