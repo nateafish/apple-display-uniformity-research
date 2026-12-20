@@ -1,0 +1,34 @@
+{
+  "adjacent": {
+    "first_read": "0x406b454c",
+    "max_and_sum": [
+      35,
+      666
+    ],
+    "tests": 4
+  },
+  "bytes_per_group": {
+    "604": [
+      2240,
+      1792
+    ],
+    "604SFM2": [
+      2240,
+      1792
+    ],
+    "604SFM3": [
+      2688,
+      1344
+    ]
+  },
+  "frame_cases": 144,
+  "reads_per_frame": [
+    2016,
+    2016
+  ],
+  "terms": {
+    "all_zero": 274722909,
+    "factory": 274732936,
+    "invalid": 283955506
+  }
+}

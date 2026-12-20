@@ -4,6 +4,12 @@ Dot 的待验证问题见 [LOCAL_EXPERIMENTS.md](LOCAL_EXPERIMENTS.md)。本页�
 
 ## 2026-12-20 · J604 · macOS 27.4（26D5036g）
 
+### PZA 打包输入和分区电流统计
+
+[分开读取原样本和零表](evidence/local/2026-12-20-bcal/pza-generations.md) · 模拟中两组分区输出全部归零，其余 8696 次写入不变，原样本重打包后恢复。八份固件的 11 处入口均未展示四位独立选择。实机仍缺可逆入口。
+
+[BCAL 对背光统计的影响](evidence/local/2026-12-20-bcal/pza-telemetry.md) · 共享样本提前清零会改变两个系数。固定输入后，144 组整帧对照区分了统计变化和控制位变化。实机汇总读数不能单独验证空间补偿是否停用。
+
 ### 背光启动选项与 PZA 独立开关
 
 [启动控制位、亮度补偿与加载器](evidence/local/2026-12-20-bcal/pza-controls.md) · 模拟中 DisableBConBoot 同时改变两段外设初始化。11 项回调的 28 组输入均保留两组 PZA 输出。实机未切换，仍缺只停用分区偏移的可逆入口。

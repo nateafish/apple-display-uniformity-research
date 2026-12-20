@@ -1,0 +1,190 @@
+{
+  "embedded": [
+    {
+      "offset": "0x8a3928",
+      "active": [
+        3024,
+        1964
+      ],
+      "timings": 6,
+      "two_dimensional": true,
+      "fields": [
+        "backlight-enable",
+        "backlight-pmic-enable",
+        "fsync",
+        "lsync",
+        "max_system_brightness",
+        "min_system_brightness",
+        "spi-cs"
+      ]
+    },
+    {
+      "offset": "0x8a4820",
+      "active": [
+        4480,
+        2520
+      ],
+      "timings": 1,
+      "two_dimensional": false
+    },
+    {
+      "offset": "0x8a51b8",
+      "active": [
+        2560,
+        1664
+      ],
+      "timings": 1,
+      "two_dimensional": false
+    },
+    {
+      "offset": "0x8a5b00",
+      "active": [
+        2880,
+        1864
+      ],
+      "timings": 1,
+      "two_dimensional": false
+    },
+    {
+      "offset": "0x8a6498",
+      "active": [
+        2752,
+        2064
+      ],
+      "timings": 1,
+      "two_dimensional": false
+    },
+    {
+      "offset": "0x8a6d74",
+      "active": [
+        2732,
+        2048
+      ],
+      "timings": 1,
+      "two_dimensional": false
+    }
+  ],
+  "gate_cases": 16,
+  "coefficients": {
+    "4": {
+      "factory": [
+        1198193,
+        70614,
+        24930952
+      ],
+      "dual_zero": [
+        1198193,
+        70614,
+        24930952
+      ],
+      "all_zero": [
+        1197417,
+        70568,
+        24930952
+      ],
+      "invalid": [
+        1912906,
+        112735,
+        24930952
+      ],
+      "non_2d": [
+        1523046,
+        209360,
+        21323842
+      ]
+    },
+    "5": {
+      "factory": [
+        1242462,
+        70695,
+        25802388
+      ],
+      "dual_zero": [
+        1242462,
+        70695,
+        25802388
+      ],
+      "all_zero": [
+        1241658,
+        70649,
+        25802388
+      ],
+      "invalid": [
+        1983581,
+        112864,
+        25802388
+      ],
+      "non_2d": [
+        1523046,
+        209360,
+        21323842
+      ]
+    }
+  },
+  "terms": {
+    "words_per_set": 65536,
+    "sets": 3,
+    "branches": {
+      "all_zero": {
+        "changed_flagged": 32768,
+        "delta_flagged": [
+          -26,
+          -1
+        ],
+        "changed_unflagged": 0
+      },
+      "invalid": {
+        "changed_flagged": 32768,
+        "delta_flagged": [
+          1316,
+          23650
+        ],
+        "changed_unflagged": 0
+      }
+    },
+    "examples_factory_zero_invalid": [
+      [
+        "0x0",
+        0,
+        0,
+        0
+      ],
+      [
+        "0x2000",
+        389546,
+        389546,
+        389546
+      ],
+      [
+        "0x3fff",
+        779044,
+        779044,
+        779044
+      ],
+      [
+        "0x8000",
+        2206,
+        2205,
+        3522
+      ],
+      [
+        "0xa000",
+        11567,
+        11560,
+        18467
+      ],
+      [
+        "0xc000",
+        20928,
+        20914,
+        33412
+      ],
+      [
+        "0xffff",
+        39649,
+        39623,
+        63299
+      ]
+    ]
+  }
+}

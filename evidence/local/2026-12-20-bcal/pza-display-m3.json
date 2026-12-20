@@ -1,0 +1,18 @@
+{
+  "references": [
+    [
+      "0x102146",
+      "0x1022f8",
+      "0x406b553c"
+    ],
+    [
+      "0x1036de",
+      "0x1039cc",
+      "0x406b4010"
+    ]
+  ],
+  "literal_cases": 1280,
+  "bit20_controls_index": true,
+  "no_bits_2_5_effect_on_tested_RAM": true,
+  "separate_request_cases": 32
+}

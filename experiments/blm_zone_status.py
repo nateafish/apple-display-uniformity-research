@@ -12,7 +12,7 @@ from bcal_isolation import DATA, META, OBJ, STACK, X, get, machine, put, run
 from lac_read import check, registry, validate
 
 
-def ap_tables():
+def staged_kernel():
     # Only the local staged restore image. Never write an extracted kernel.
     paths = list(Path("/System/Volumes/Preboot").glob("*/restore/kernelcache.release.mac16g"))
     check(len(paths) == 1, "ambiguous restore image")
@@ -33,6 +33,11 @@ def ap_tables():
         "unrecognized restore image",
     )
 
+    return image
+
+
+def ap_tables():
+    image = staged_kernel()
     # The descriptor group and iomfb_status_from_link table in this staged build.
     base = 0xFFFFFE0007B1BB60
     pos = 32

@@ -144,7 +144,7 @@ def configure(
             reads.append(addr - OUTPUT)
 
     hook = m.hook_add(
-        uc.UC_HOOK_MEM_WRITE | uc.UC_HOOK_MEM_READ, event, begin=OUTPUT, end=OUTPUT + 0x71FFFF
+        uc.UC_HOOK_MEM_WRITE | uc.UC_HOOK_MEM_READ, event, begin=OUTPUT, end=OUTPUT + 0x7A8FFF
     )
     if pending is not None:
         put(m, OBJ + 0x20, "I", pending)

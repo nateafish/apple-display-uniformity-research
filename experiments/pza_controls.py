@@ -168,7 +168,9 @@ def boot_controls(d, m, state, baseline):
     m.mem_write(OBJ, state)
     put(m, OBJ + 0x346, "B", 1)
     put(m, OBJ + 0xF9A, "B", 1)
-    put(m, META + 0x28, "I", 0x6B4000)
+    # BLM resource loaded by 0x2b2e50. See pza_split.py for the descriptor replay.
+    m.mem_map(OUTPUT + 0x7A4000, 0x5000, uc.UC_PROT_READ | uc.UC_PROT_WRITE)
+    put(m, META + 0x28, "I", 0x7A4000)
     check(banks(m) == baseline[3], "required preloaded tables")
     examples = []
     count = 0
@@ -198,7 +200,7 @@ def boot_controls(d, m, state, baseline):
         run(m, 0x2CBA30, 0x2CBA48, x0=pg)
         run(m, 0x2CBA70, 0x2CBA80)
         run(m, 0x2CBAF4, 0x2CBC04)
-        word = scalar(m, 0x6B4C34)
+        word = scalar(m, 0x7A4C34)
         want = (
             1
             | (3 * (1 - disable) << 16)

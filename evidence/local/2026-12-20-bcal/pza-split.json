@@ -1,0 +1,124 @@
+{
+  "mailbox_offsets": [
+    "0x7a4ce0",
+    "0x7a4c58",
+    "0x7a4d24",
+    "0x7a4c9c"
+  ],
+  "fields": [
+    2097151,
+    170394,
+    16383,
+    1331
+  ],
+  "ctrl": "0x1103c",
+  "axis": "0x20104",
+  "ceiling": 20646,
+  "factory_and_split": {
+    "mean_code": 833.7032470703125,
+    "scale": 0.626373547641119
+  },
+  "zero_input": {
+    "mean_code": 833.1634521484375,
+    "scale": 0.6259679636902472
+  },
+  "high_bit_variants_per_case": 10,
+  "packer_reads": 12096,
+  "independent_knee_reads": 8064,
+  "phase_columns": [
+    "action",
+    "other_writes",
+    "zone_writes",
+    "nonzero_zone_writes",
+    "banks_zero_after"
+  ],
+  "phases": [
+    [
+      "original",
+      8696,
+      26208,
+      6048,
+      false
+    ],
+    [
+      "normal_update",
+      8696,
+      26208,
+      6048,
+      false
+    ],
+    [
+      "packer_zero",
+      8696,
+      26208,
+      0,
+      true
+    ],
+    [
+      "no_repack",
+      8530,
+      0,
+      0,
+      true
+    ],
+    [
+      "restore_update",
+      8696,
+      26208,
+      6048,
+      false
+    ],
+    [
+      "full_zero",
+      8696,
+      26208,
+      0,
+      true
+    ],
+    [
+      "ordinary_reinit",
+      8696,
+      26208,
+      6048,
+      false
+    ],
+    [
+      "zero_update",
+      8696,
+      26208,
+      0,
+      true
+    ],
+    [
+      "zero_reinit",
+      8696,
+      26208,
+      0,
+      true
+    ],
+    [
+      "restore_full",
+      8696,
+      26208,
+      6048,
+      false
+    ]
+  ],
+  "mcu_low_endpoint": {
+    "endpoint": [
+      1331,
+      16383,
+      170394,
+      2097151,
+      1115,
+      12603
+    ],
+    "input_bits": [
+      21,
+      21,
+      14,
+      14
+    ],
+    "controls": 10
+  }
+}

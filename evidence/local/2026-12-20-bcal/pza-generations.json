@@ -1,0 +1,434 @@
+{
+  "18E199-ipad13.dcp": {
+    "packer": [
+      {
+        "entry": "0x11dd60",
+        "control_offset": "0x290010",
+        "built_invalid_valid": [
+          "0x11000",
+          "0x11000"
+        ],
+        "scale_offset": "0x2902d4",
+        "axis_offset": "0x2904d8",
+        "zone_offsets": [
+          "0x29cb40",
+          "0x294800"
+        ],
+        "post_table_or": "0x3c",
+        "all_16_control_patterns_checked": true,
+        "nonzero_words": 6048,
+        "unchanged_nonzone_prefix": 166
+      },
+      {
+        "entry": "0x122948",
+        "control_offset": "0x290010",
+        "built_invalid_valid": [
+          "0x11000",
+          "0x1103c"
+        ],
+        "scale_offset": "0x2902d4",
+        "axis_offset": "0x2904d8",
+        "zone_offsets": [
+          "0x29cb40",
+          "0x294800"
+        ],
+        "post_table_or": null,
+        "all_16_control_patterns_checked": true,
+        "nonzero_words": 6048,
+        "unchanged_nonzone_prefix": 166
+      }
+    ],
+    "m3": {
+      "vector": "0x1d6564",
+      "fragment": [
+        "0x8f4",
+        "0xb40"
+      ],
+      "cases": 256,
+      "ctrl_writes": 3,
+      "other_offsets": [
+        "0x78",
+        "0x7c",
+        "0x80",
+        "0x84",
+        "0x88",
+        "0x8c",
+        "0x90",
+        "0x94",
+        "0x98",
+        "0x9c",
+        "0xa0",
+        "0xa8",
+        "0x1ec"
+      ]
+    }
+  },
+  "21A559-t600x.dcp": {
+    "packer": [
+      {
+        "entry": "0x151240",
+        "control_offset": "0x290010",
+        "built_invalid_valid": [
+          "0x11000",
+          "0x11000"
+        ],
+        "scale_offset": "0x2902d4",
+        "axis_offset": "0x2904d8",
+        "zone_offsets": [
+          "0x29cb40",
+          "0x294800"
+        ],
+        "post_table_or": "0x3c",
+        "all_16_control_patterns_checked": true,
+        "nonzero_words": 6048,
+        "unchanged_nonzone_prefix": 166
+      },
+      {
+        "entry": "0x157be8",
+        "control_offset": "0x290010",
+        "built_invalid_valid": [
+          "0x11000",
+          "0x1103c"
+        ],
+        "scale_offset": "0x2902d4",
+        "axis_offset": "0x2904d8",
+        "zone_offsets": [
+          "0x29cb40",
+          "0x294800"
+        ],
+        "post_table_or": null,
+        "all_16_control_patterns_checked": true,
+        "nonzero_words": 6048,
+        "unchanged_nonzone_prefix": 166
+      }
+    ],
+    "m3": {
+      "vector": "0x1e79dc",
+      "fragment": [
+        "0x908",
+        "0xae4"
+      ],
+      "cases": 256,
+      "ctrl_writes": 3,
+      "other_offsets": [
+        "0x78",
+        "0x7c",
+        "0x80",
+        "0x84",
+        "0x88",
+        "0x8c",
+        "0x90",
+        "0x94",
+        "0x98",
+        "0x9c",
+        "0xa0",
+        "0xa8",
+        "0x1ec"
+      ]
+    }
+  },
+  "23A344-t602x.dcp": {
+    "packer": [
+      {
+        "entry": "0x17c2b8",
+        "control_offset": "0x310010",
+        "built_invalid_valid": [
+          "0x11000",
+          "0x1103c"
+        ],
+        "scale_offset": "0x3102d4",
+        "axis_offset": "0x3104d8",
+        "zone_offsets": [
+          "0x31cb40",
+          "0x314800"
+        ],
+        "post_table_or": null,
+        "all_16_control_patterns_checked": true,
+        "nonzero_words": 6048,
+        "unchanged_nonzone_prefix": 166
+      }
+    ],
+    "m3": {
+      "vector": "0x20d038",
+      "fragment": [
+        "0x916",
+        "0xb80"
+      ],
+      "cases": 256,
+      "ctrl_writes": 3,
+      "other_offsets": [
+        "0x78",
+        "0x7c",
+        "0x80",
+        "0x84",
+        "0x88",
+        "0x8c",
+        "0x90",
+        "0x94",
+        "0x98",
+        "0x9c",
+        "0xa0",
+        "0xa8",
+        "0x1ec",
+        "0x1500",
+        "0x1654"
+      ]
+    }
+  },
+  "24B2083-t8132.dcp": {
+    "packer": [
+      {
+        "entry": "0x278244",
+        "control_offset": "0x6b4010",
+        "built_invalid_valid": [
+          "0x11000",
+          "0x1103c"
+        ],
+        "scale_offset": "0x6b42c4",
+        "axis_offset": "0x6b44c8",
+        "zone_offsets": [
+          "0x6c0b40",
+          "0x6b8800"
+        ],
+        "post_table_or": null,
+        "all_16_control_patterns_checked": true,
+        "nonzero_words": 6048,
+        "unchanged_nonzone_prefix": 166
+      }
+    ],
+    "m3": {
+      "vector": "0x3860f8",
+      "fragment": [
+        "0x100b32",
+        "0x100e46"
+      ],
+      "cases": 256,
+      "ctrl_writes": 6,
+      "other_offsets": [
+        "0x68",
+        "0x6c",
+        "0x70",
+        "0x74",
+        "0x78",
+        "0x7c",
+        "0x80",
+        "0x84",
+        "0x88",
+        "0x8c",
+        "0x90",
+        "0x98",
+        "0x1dc",
+        "0x14f0",
+        "0x1644"
+      ]
+    }
+  },
+  "26C62-t600x.dcp": {
+    "packer": [
+      {
+        "entry": "0x28b174",
+        "control_offset": "0x290010",
+        "built_invalid_valid": [
+          "0x11000",
+          "0x11000"
+        ],
+        "scale_offset": "0x2902d4",
+        "axis_offset": "0x2904d8",
+        "zone_offsets": [
+          "0x29cb40",
+          "0x294800"
+        ],
+        "post_table_or": "0x3c",
+        "all_16_control_patterns_checked": true,
+        "nonzero_words": 6048,
+        "unchanged_nonzone_prefix": 166
+      },
+      {
+        "entry": "0x2902fc",
+        "control_offset": "0x290010",
+        "built_invalid_valid": [
+          "0x11000",
+          "0x1103c"
+        ],
+        "scale_offset": "0x2902d4",
+        "axis_offset": "0x2904d8",
+        "zone_offsets": [
+          "0x29cb40",
+          "0x294800"
+        ],
+        "post_table_or": null,
+        "all_16_control_patterns_checked": true,
+        "nonzero_words": 6048,
+        "unchanged_nonzone_prefix": 166
+      }
+    ],
+    "m3": {
+      "vector": "0x3657e0",
+      "fragment": [
+        "0x8f4",
+        "0xac8"
+      ],
+      "cases": 256,
+      "ctrl_writes": 3,
+      "other_offsets": [
+        "0x78",
+        "0x7c",
+        "0x80",
+        "0x84",
+        "0x88",
+        "0x8c",
+        "0x90",
+        "0x94",
+        "0x98",
+        "0x9c",
+        "0xa0",
+        "0xa8",
+        "0x1ec"
+      ]
+    }
+  },
+  "26C62-t605x.bundle": {
+    "packer": [
+      {
+        "entry": "0x2ef2d4",
+        "control_offset": "0x798020",
+        "built_invalid_valid": [
+          "0x11000",
+          "0x1103c"
+        ],
+        "scale_offset": "0x7982d4",
+        "axis_offset": "0x7984d8",
+        "zone_offsets": [
+          "0x7a4bc0",
+          "0x79c880"
+        ],
+        "post_table_or": null,
+        "all_16_control_patterns_checked": true,
+        "nonzero_words": 6048,
+        "unchanged_nonzone_prefix": 166
+      }
+    ],
+    "m3": {
+      "vector": "0x4c1af4",
+      "fragment": [
+        "0x101aa2",
+        "0x101dac"
+      ],
+      "cases": 256,
+      "ctrl_writes": 6,
+      "other_offsets": [
+        "0x78",
+        "0x7c",
+        "0x80",
+        "0x84",
+        "0x88",
+        "0x8c",
+        "0x90",
+        "0x94",
+        "0x98",
+        "0x9c",
+        "0xa0",
+        "0xa8",
+        "0x1ec",
+        "0x1500",
+        "0x1654"
+      ]
+    }
+  },
+  "26C62-t8142.bundle": {
+    "packer": [
+      {
+        "entry": "0x2eed60",
+        "control_offset": "0x6b8010",
+        "built_invalid_valid": [
+          "0x11000",
+          "0x1103c"
+        ],
+        "scale_offset": "0x6b82c4",
+        "axis_offset": "0x6b84c8",
+        "zone_offsets": [
+          "0x6c4b40",
+          "0x6bc800"
+        ],
+        "post_table_or": null,
+        "all_16_control_patterns_checked": true,
+        "nonzero_words": 6048,
+        "unchanged_nonzone_prefix": 166
+      }
+    ],
+    "m3": {
+      "vector": "0x3f86bc",
+      "fragment": [
+        "0x100b36",
+        "0x100e40"
+      ],
+      "cases": 256,
+      "ctrl_writes": 6,
+      "other_offsets": [
+        "0x68",
+        "0x6c",
+        "0x70",
+        "0x74",
+        "0x78",
+        "0x7c",
+        "0x80",
+        "0x84",
+        "0x88",
+        "0x8c",
+        "0x90",
+        "0x98",
+        "0x1dc",
+        "0x14f0",
+        "0x1644"
+      ]
+    }
+  },
+  "26D5036g-t8132.dcp": {
+    "packer": [
+      {
+        "entry": "0x2c8da0",
+        "control_offset": "0x6b4010",
+        "built_invalid_valid": [
+          "0x11000",
+          "0x1103c"
+        ],
+        "scale_offset": "0x6b42c4",
+        "axis_offset": "0x6b44c8",
+        "zone_offsets": [
+          "0x6c0b40",
+          "0x6b8800"
+        ],
+        "post_table_or": null,
+        "all_16_control_patterns_checked": true,
+        "nonzero_words": 6048,
+        "unchanged_nonzone_prefix": 166
+      }
+    ],
+    "m3": {
+      "vector": "0x3e05b4",
+      "fragment": [
+        "0x100b36",
+        "0x100e40"
+      ],
+      "cases": 256,
+      "ctrl_writes": 6,
+      "other_offsets": [
+        "0x68",
+        "0x6c",
+        "0x70",
+        "0x74",
+        "0x78",
+        "0x7c",
+        "0x80",
+        "0x84",
+        "0x88",
+        "0x8c",
+        "0x90",
+        "0x98",
+        "0x1dc",
+        "0x14f0",
+        "0x1644"
+      ]
+    }
+  }
+}

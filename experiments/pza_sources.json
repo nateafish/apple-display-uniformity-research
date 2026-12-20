@@ -1,0 +1,65 @@
+{
+  "18E199-ipad13.dcp": {
+    "url": "https://updates.cdn-apple.com/2021SpringFCS/fullrestores/071-17686/C410143E-34D8-4C3F-B380-262E63367283/iPad13,10,iPad13,11,iPad13,8,iPad13,9_14.5_18E199_Restore.ipsw",
+    "member": "Firmware/dcp/ipad13dcp.im4p",
+    "range_start": 5323787501,
+    "length": 3388960,
+    "im4p_size": 7798809,
+    "crc32": "0x8fd955cf",
+    "sha256": "00b706f6f71b060567dcb95fc823ebaa895bc1a26f572d750da7a232a1f31069"
+  },
+  "21A559-t600x.dcp": {
+    "url": "https://updates.cdn-apple.com/2021FCSFall/fullrestores/002-23780/D3417F21-41BD-4DDF-9135-FA5A129AF6AF/UniversalMac_12.0.1_21A559_Restore.ipsw",
+    "member": "Firmware/dcp/t600xdcp.im4p",
+    "range_start": 14003503170,
+    "length": 3211370,
+    "im4p_size": 9449497,
+    "crc32": "0x76d6c754",
+    "sha256": "99f3e1a6354a0ee22bda30638cf1e736bbcba75a9b55a933a3724473fcbdaeb5"
+  },
+  "23A344-t602x.dcp": {
+    "url": "https://updates.cdn-apple.com/2023FallFCS/fullrestores/042-54934/0E101AD6-3117-4B63-9BF1-143B6DB9270A/UniversalMac_14.0_23A344_Restore.ipsw",
+    "member": "Firmware/dcp/t602xdcp.im4p",
+    "range_start": 13695700834,
+    "length": 3325942,
+    "im4p_size": 9445401,
+    "crc32": "0x486eb083",
+    "sha256": "7700c2bae92e042da749b0f411ef576ba8e2a52d24dd79105cae6e4229fa0320"
+  },
+  "24B2083-t8132.dcp": {
+    "url": "https://updates.cdn-apple.com/2024FallFCS/fullrestores/072-12302/3786987A-AD94-4BFB-81B8-56D3841CA81B/UniversalMac_15.1_24B2083_Restore.ipsw",
+    "member": "Firmware/dcp/t8132dcp.im4p",
+    "range_start": 15386546035,
+    "length": 3896430,
+    "im4p_size": 3897795,
+    "crc32": "0x2dcadd82",
+    "sha256": "86f243c0f0c29ca730977b6d6c210b7fb8b773e9c2d9f32f2ac8537633dcc3a7"
+  },
+  "26C62-t600x.dcp": {
+    "url": "https://updates.cdn-apple.com/2026FallFCS/4686dae0-e307-41d0-91de-505318423d84/UniversalMac_27.3_26C62_Restore.ipsw",
+    "member": "Firmware/dcp/t600xdcp.im4p",
+    "range_start": 24991321036,
+    "length": 3786849,
+    "im4p_size": 3788765,
+    "crc32": "0xa033d456",
+    "sha256": "b76f1de55071337d8424d00dcd6ab86778cc5f9fc01590fc1e9d7f204af01005"
+  },
+  "26C62-t605x.bundle": {
+    "url": "https://updates.cdn-apple.com/2026FallFCS/4686dae0-e307-41d0-91de-505318423d84/UniversalMac_27.3_26C62_Restore.ipsw",
+    "member": "Firmware/dcp/t605xdcp.im4p",
+    "range_start": 25029245228,
+    "length": 4620611,
+    "im4p_size": 4628293,
+    "crc32": "0x46d71ad",
+    "sha256": "cc648124dfb51305e63460c84a49ee79ff8657e59eaeb1e0922f1abd382a3e71"
+  },
+  "26C62-t8142.bundle": {
+    "url": "https://updates.cdn-apple.com/2026FallFCS/4686dae0-e307-41d0-91de-505318423d84/UniversalMac_27.3_26C62_Restore.ipsw",
+    "member": "Firmware/dcp/t8142dcp.im4p",
+    "range_start": 25059121824,
+    "length": 4383256,
+    "im4p_size": 4388601,
+    "crc32": "0x791bef11",
+    "sha256": "f069a599bedf9d074e0f1334debe32d6b5fc8fc5f318cf7eb022d3f119905f29"
+  }
+}
