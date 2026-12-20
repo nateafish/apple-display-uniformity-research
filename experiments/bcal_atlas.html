@@ -1,0 +1,59 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>J604 原厂分区与相机实测</title>
+<style>
+*{box-sizing:border-box}body{font:15px/1.55 system-ui,sans-serif;color:#193851;background:#f4f5f3;margin:0}main{max-width:1320px;margin:auto;padding:24px}h1{font-size:27px;letter-spacing:.03em;margin:4px 0}h2{font-size:16px;margin:0 0 9px}p{margin:8px 0 16px}.controls,.metrics{display:flex;flex-wrap:wrap;gap:16px 24px;margin:18px 0}select,button{background:white;border:1px solid #b8c6cc;color:inherit;border-radius:6px;padding:8px;font-size:15px}label{display:grid;gap:4px}small,.sub{font-size:13px;color:#4c6776}.metrics div{flex:1;min-width:148px}.metrics strong{display:block;font-size:25px;font-weight:580;font-variant-numeric:tabular-nums}.maps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}section,article{padding:16px;border:1px solid #d6deda;background:white;border-radius:10px;min-width:0}canvas{width:100%;display:block;cursor:crosshair;image-rendering:pixelated}.bar{background:linear-gradient(to right,#183650,#73a6c0,#faf9f4,#e0977b,#a63a50);height:9px;margin-top:14px}.scale{display:flex;justify-content:space-between;gap:6px;font-size:12px}article{margin-top:14px}b{color:#1e706e}.read{font-variant-numeric:tabular-nums;min-height:2.2em}.notice{color:#86442e}#raw{max-width:620px}#bottom{display:grid;grid-template-columns:1.1fr 1fr;gap:22px}#values{line-height:1.95}input{accent-color:#1e706e;width:190px} @media(max-width:850px){.maps,#bottom{grid-template-columns:1fr}main{padding:12px}section{padding:12px}}
+</style><main><div class=sub>J604　/　56 × 36　/　原厂 BCAL 与历史照片　·　仅供本机查看</div>
+<h1>如果撤去模型中的分区驱动差，左右还差多少？</h1>
+<p class=notice>离线推算，不操作显示器。当前没有控制器应用回执，右图不代表实际关闭 BCAL 的效果。</p>
+<div class=controls>
+<label>历史照片<select id=lens><option value="re106">50 mm</option><option value="re105">27 mm</option></select></label>
+<label>画面<select id=tone><option value="white">白场</option><option value="gray75">75% 灰</option><option value="gray50">50% 灰</option><option value="gray25">25% 灰 · 有质量告警</option></select></label>
+<label>电流表样本<select id=sample><option value=5>S6</option><option value=4>S5</option><option value=3>S4</option><option value=2>S3</option></select></label>
+<label>分区排列<select id=side><option value=0>低列号在左</option><option value=1>低列号在右</option></select></label>
+<label>观察范围<select id=roi><option value=0>刘海下方 · 80 对</option><option value=1>屏内去边 · 800 对</option></select></label>
+<label><span>假设撤去的比例　<b id=rate>100%</b></span><input id=power type=range min=0 max=100 value=100 step=5></label></div>
+<div class=metrics><div>模型左右差均值<strong id=m1></strong></div><div>实拍左右差均值<strong id=m2></strong></div><div>逐对平均绝对差<strong id=m3></strong></div><div>推算剩余差均值<strong id=m4></strong></div><div>剩余差绝对值均值<strong id=m5></strong></div></div>
+<div class=maps>
+<section><h2>原厂表加法模型</h2><canvas id=a></canvas></section>
+<section><h2>相机实拍 · 无软件遮罩</h2><canvas id=b></canvas></section>
+<section><h2>推算撤去后 · 同色标</h2><canvas id=c></canvas></section></div>
+<article><div class=read id=read></div><div class=sub>横轴从中线向外，纵轴从上往下。红色表示左侧较高，蓝色表示右侧较高。移动指针或点按色格查看数值，超出色标时保留实际读数。</div></article>
+<article id=bottom><div><h2>整屏原厂表　<select id=rawid aria-label="原厂存储项"><option>S1</option><option>S2</option><option>S3</option><option>S4</option><option>S5</option><option selected>S6</option></select></h2>
+<canvas id=raw></canvas><div class=bar></div><div class=scale id=rs></div><div id=values></div></div>
+<div><h2>怎么看这次对照</h2><p>左图使用四点表中的一个工作点。设工作点为 T，原厂存储的左右偏移为 L 和 R，估算驱动比为 (T + L) / (T + R)。样本编号不对应照片灰阶。</p><p>实拍取相机绿色信号的左 / 右比。假设该驱动比已经作用于光输出，且局部响应成比例，就把实拍比值除以驱动比，估算去除后的比值。滑块按对数比例插值。三张图都显示 100 ×（比值 − 1）。</p>
+<p>将比例调到 0%，右图就与实拍一致。切换分区排列可以检验方向对结果的影响。S1、S2 使用另一组轴，只在原始表中展示。</p><p class=notice>算法没有模拟双轴表、背光扩散、LCD 透光率、像素补偿或镜头残差。负数按常规 13 位有符号偏移估算，硬件解释待确认。</p></div></article>
+</main><script>
+const data=/*DATA*/null;
+const el=id=>document.getElementById(id),num=x=>x.toFixed(2),mean=xs=>xs.reduce((a,b)=>a+b,0)/xs.length;
+const colors=[[24,54,80],[115,166,192],[250,249,244],[224,151,123],[166,58,80]];
+function color(x){let v=Math.min(3.999999,Math.max(0,4*x)),i=Math.floor(v);return 'rgb('+colors[i].map((a,k)=>Math.round(a+(colors[i+1][k]-a)*(v-i))).join(',')+')'}
+function paint(id,arr,fn,hover,outline){
+ const cv=el(id),ctx=cv.getContext('2d'),w=arr[0].length,h=arr.length,n=36;
+ cv.width=w*n;cv.height=h*n;
+ arr.forEach((row,j)=>row.forEach((v,i)=>{ctx.fillStyle=color(fn(v));ctx.fillRect(i*n,j*n,n,n)}));
+ if(outline){ctx.lineWidth=4;ctx.strokeStyle='#1e706e';ctx.strokeRect(...outline.map(v=>v*n))}
+ cv.onpointermove=cv.onclick=e=>{const r=cv.getBoundingClientRect(),clamp=(t,m)=>Math.max(0,Math.min(m-1,Math.floor(t*m)));
+ hover(clamp((e.clientX-r.left)/r.width,w),clamp((e.clientY-r.top)/r.height,h))}
+}
+function render(){
+ const k=+el('sample').value,T=data.t[k-2],flip=+el('side').value,wide=+el('roi').value,h=wide?32:8,w=wide?25:10,amount=+el('power').value/100;
+ const z=data.photos[el('lens').value+'_'+el('tone').value],grid=data.g.map(row=>flip?row.slice().reverse():row);
+ const items=Array.from({length:h},(_,j)=>Array.from({length:w},(_,i)=>{
+ let y=j+2,l=27-i,r=28+i,B=(T+grid[y][l][k])/(T+grid[y][r][k]),Q=z[y][l]/z[y][r];
+ return [100*(B-1),100*(Q-1),100*(Q/Math.pow(B,amount)-1)];
+ }));
+ const rows=items.flat(),metrics=[mean(rows.map(v=>v[0])),mean(rows.map(v=>v[1])),mean(rows.map(v=>Math.abs(v[0]-v[1]))),mean(rows.map(v=>v[2])),mean(rows.map(v=>Math.abs(v[2])))];
+ metrics.forEach((v,i)=>el('m'+(i+1)).textContent=num(v)+(i==2?' 个百分点':'%'));
+ el('rate').textContent=Math.round(amount*100)+'%';
+ const info=(i,j)=>{const [m,q,c]=items[j][i];el('read').textContent='第 '+(j+2)+' 行 · 左列 '+(27-i)+' / 右列 '+(28+i)+'　模型 '+num(m)+'%　实拍 '+num(q)+'%　实拍减模型 '+num(q-m)+' 个百分点　推算剩余 '+num(c)+'%'};
+ ['a','b','c'].forEach((id,k)=>paint(id,items.map(row=>row.map(v=>v[k])),v=>.5+v/32,info));
+ info(0,0);
+ const ri=el('rawid').selectedIndex,raw=grid.map(row=>row.map(v=>v[ri])),vals=raw.flat().sort((a,b)=>a-b),lo=vals[0],hi=vals.at(-1),mid=vals[Math.floor(vals.length/2)];
+ const rawinfo=(i,j)=>{el('values').textContent='行 '+j+'，列 '+i+'（均从 0 开始）　'+grid[j][i].map((v,k)=>'S'+(k+1)+' = '+v).join('　')};
+ paint('raw',raw,v=>.5+.5*(v-mid)/(v<mid?mid-lo:hi-mid),rawinfo,[28-w,2,2*w,h]);
+ el('rs').innerHTML='<span>'+lo+'</span><span>中位数 '+mid+'</span><span>'+hi+'</span>';rawinfo(27,2);
+}
+document.querySelectorAll('section').forEach(s=>s.insertAdjacentHTML('beforeend','<div class="bar"></div><div class="scale"><span>−16%</span><span>0</span><span>+16%</span></div>'));
+document.querySelectorAll('select,input').forEach(x=>x.oninput=render);render();
+</script></html>

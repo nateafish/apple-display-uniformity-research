@@ -4,6 +4,10 @@ Dot 的待验证问题见 [LOCAL_EXPERIMENTS.md](LOCAL_EXPERIMENTS.md)。本页�
 
 ## 2026-12-20 · J604 · macOS 27.4（26D5036g）
 
+### BCAL 的作用方向与开关
+
+[电流工作点、应用状态和可逆配置](evidence/local/2026-12-20-bcal/direction.md) · 三项均优先。S1、S2 走双轴表，S3 至 S6 走四点电流表。S6 的简化加法模型在刘海下方给出左高 8.95%，50 mm 白场实拍为 9.00%。负值解码存在差异，DCP 的汇总计算和硬件打包要分开看。未取得应用回执，未找到可单独关闭并恢复 BCAL 的正常入口。
+
 ### 本机逐屏原厂表
 
 [BCAL 和两组相机实测](evidence/local/2026-12-20-bcal/README.md) · 系统 FactoryData 中与内屏匹配的 ADCL 含 56 × 36 区、每区 6 个样本。白场左右差与其中第 3 项在刘海下方 80 对区域的相关为 0.892 和 0.878。去除行列趋势后降至 0.331 和 0.433。当前缺实际应用回执。读取与已存 72 对区域复算用 `python3 -B experiments/factory_bcal.py`。
