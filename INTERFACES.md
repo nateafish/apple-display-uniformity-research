@@ -318,3 +318,9 @@ Mac 恢复连接后，从两份 T8132 DCP 镜像解压检查。两者各有独�
 [2022 J493 的公开设备树模板](https://marcan.st/transf/DeviceTree.j493ap.adt.txt) 第 676–742 行声明 `parade,DP855`，同一分支包含 `lcd-eeprom`、`tcon-registers`、`lcd-pmic`、`lcd-ss` 及两处伴随节点；和既有 M4 运行态记录中的前四个名字逐项重合。根节点标识 J493/Mac14,7，与 [苹果的 13 英寸 M2 规格](https://support.apple.com/en-us/111869) 对应：500 尼特 LED 背光 IPS，不是 Liquid Retina XDR。这个对照不是运行数据或 EEPROM 内容，不假定所有 DP855 固件、面板和驱动实例等价。
 
 直接改变判断：**同时出现 DP855 和 lcd-eeprom 也不是 XDR 特有硬件分区表的标志。** 这些是跨面板类别可见的控制拓扑；同名 EEPROM 可能保存各自不同的配置。对 M4 留下的有价值证据应是正常流程中与 XDR 型号区分的记录类型或消费者，而不是继续列同名控制节点。没有访问任何本机 EEPROM、运行诊断或尝试更改参数。
+
+### 12 月 20 日 14:50｜非 XDR J493 已有 16 字节 BLCl 位置和单轴电流表
+
+在 [Marcan 公开的 J493 设备树模板](https://marcan.st/transf/DeviceTree.j493ap.adt.txt) 第 14184–14201 行，`backlight-calibration` 明确声明 16 字节 SysCfg `BLCl` 引用和 16 字节零值后备；这只是模板，有引用不证明运行时填入了实际值。与 M4 另一路固件内部 `BCAL` 类型按物理背光区数验证偏移数组的既有证据不是一回事，四字符大小写也不作为定位同类数据的根据。
+
+实际解析相邻三段**公开板级**数据：`milliAmps2DACTablePart1/2` 按小端 16 位分别为 256/128 项，前段从 0 到 1423、后段从 1423 到 2046，段内无下降且边界重复同一值；`iDAC2MilliAmpsTable` 按小端 32 位为 256 项，从 133 到 65536，也是无下降。结合字段名称和接缝，最可信是分段的一维电流→DAC 曲线及反向性质的电流映射；数值标度、是否精确互逆、运行时所用分支未验证。“2DAC” 在字段名是 ‘to DAC’，不是二维标志。对照 [Apple 13 英寸 M2 规格](https://support.apple.com/en-us/111869)：这些表和 BLCl 占位在非 XDR 机型已存在，不能拿来证明发现 Mini-LED 逐区补偿。没有访问这类记录的实机值或改写设备。
