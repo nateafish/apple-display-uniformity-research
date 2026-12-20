@@ -237,3 +237,9 @@ Apple [ScreenCaptureKit 示例](https://developer.apple.com/documentation/screen
 - 3909–4189 左右，`panel_adaptation` 的九个元素负责整屏白点，与 CRTC 的整屏矩阵相乘，再由 `iomfb_m4_send_matrix` 送给面板 DCP。它与旧代 Asahi 提交的调用编号不同，但仍然没有布局坐标；固件拒绝新矩阵也允许后续帧继续，不宜只看界面更新或帧刷新。只有正常传输失败会停止该次路径。这里没有实际调用。
 
 所以另一系统同时支持正常亮度、正常白点也不等于支持用户自定义空间增益。后面优先查 M4 的面板控制与 EDR 文件有没有实际二维数据的合法路径，再决定降级，不反复扫同名属性。无设备动作。
+
+### 02:50 Aurora 的 EDR 亮度与图像缩放同时变化
+
+[Aurora iomfb_m4.c：`dcp_m4_plan_edr`](https://github.com/aurora-silicon/linux/blob/main/drivers/gpu/drm/apple/iomfb_m4.c#L2455)，检视 blob `1ba26c74befb8bce6bf35ebe5c64171960cc9989`；[dcp-edr.h](https://github.com/aurora-silicon/linux/blob/main/drivers/gpu/drm/apple/dcp-edr.h) blob `fc5dc03e6f53f75ae39a79e4dbc226f460cca3cf`。T8132 26.6.2 的内部路径按当前 SDR 白和面板峰值选择整屏余量 H，提交的亮度为 SDR 白×H（受峰值约束），图像反向缩放 1/H，并携带 H。亮度开启后的初次提交还等背光状态，不能把 HDR 切换时的过渡误作空间系数变化。例：假设 200 nit、H 由 1 到 2，目标变 400 nit、图像系数 0.5；理想乘积为 200 nit，但只属于代数示意，未测过渡、局部光学或映射。系数是每次提交的标量，不是按位置索引的灰阶/RGB 表。源码把现代与旧固件爬升逻辑分开，不把该 26.6.2 模型外推到本机 27.4。
+
+另外 [dcp-m4-frame.h](https://github.com/aurora-silicon/linux/blob/main/drivers/gpu/drm/apple/dcp-m4-frame.h) blob `6ddee3922df7decdc9cd75248ad6467ddc3c278c` 对齐出图矩形用 dst_y 保留刘海位置，要求总高度等于面板高度；该字段不是空间补偿的网格原点。至此未发现本后端 EDR 或画面布局中能提交二维校准的正常路径，不安排试验。
