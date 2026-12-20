@@ -40,7 +40,7 @@ PROFILE = META + 0x200
 PC = arm.UC_ARM64_REG_PC
 
 
-def fixture():
+def fixture(*, stream_capacity=0x720000):
     record, flags = local_record(extra_flags=("enableLAC", "enableBLMSloper"))
     raw = payload(record)
     (body,) = split_adcl(raw)[b"BCAL"]
@@ -84,7 +84,7 @@ def fixture():
         (0x2C83AC, 0x2C83BC, None),
         (0x2C859C, 0x2C85C4, 3024),
         (0x2C85C8, 0x2C85F0, 1964),
-        (0x1A3AA8, 0x1A3AD0, 0x720000),
+        (0x1A3AA8, 0x1A3AD0, stream_capacity),
         (0x2C8C9C, 0x2C8CA0, 0),
         (0x2C9A28, 0x2C9A2C, 1),
         (0x2CF1A0, 0x2CF1A4, 1),

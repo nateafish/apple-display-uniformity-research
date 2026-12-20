@@ -4,6 +4,10 @@ Dot 的待验证问题见 [LOCAL_EXPERIMENTS.md](LOCAL_EXPERIMENTS.md)。本页�
 
 ## 2026-12-20 · J604 · macOS 27.4（26D5036g）
 
+### 关电前的重载标志与 PZA 原表恢复
+
+[重新上电、供应商校准重跑与 ModeBlm](evidence/local/2026-12-20-bcal/pza-power.md) · 关电前的 BLM 分支会请求重新打包。模拟中暂时跳过静态配置会保留该请求，另一路完整配置不依赖请求位。没有在实机关闭背光或 PZA。
+
 ### PZA 打包输入和分区电流统计
 
 [分开读取原样本和零表](evidence/local/2026-12-20-bcal/pza-generations.md) · 模拟中两组分区输出全部归零，其余 8696 次写入不变，原样本重打包后恢复。八份固件的 11 处入口均未展示四位独立选择。实机仍缺可逆入口。
