@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 20 日 23:40，北京时间）
+## 当前结论与恢复点（12 月 20 日 23:50，北京时间）
 
-**最新一轮：** 23:40 [复核镜像对称模拟不等于停用分区补偿](evidence/local-results-independent-review-1910.md#2340分区表左右镜像相等不等于关闭补偿)。两组输出各 1,008 对可在模型内等值，但局部平均可能不同，即使整屏标量相同。未验证实际采用、正常替换、出光或回退；不安排试写。
+**最新一轮：** 23:50 [核对启动资源](evidence/local/2026-12-20-bcal/pza-boot-resource.md)与[撤销及作业分支](evidence/local/2026-12-20-bcal/pza-jobs.md)：启动路径接收并记账的是整包，单块分派失败仍可继续解析；不能用整包状态判断 BCAL。BCAL 未登记中止回调，所测六类背光作业也未分离固定补偿。这两个候选降级，未操作实机。并把 [libplacebo 后段着色钩子](https://libplacebo.org/custom-shaders/#hook-texture)列为[局部应用的离线 RGB 参考](evidence/local-results-independent-review-1910.md#2350-独立-rgb-参考区分编码值和光强)，不是全屏方案。
+
+- 23:40 [复核镜像对称模拟不等于停用分区补偿](evidence/local-results-independent-review-1910.md#2340分区表左右镜像相等不等于关闭补偿)。两组输出各 1,008 对可在模型内等值，但局部平均可能不同，即使整屏标量相同。未验证实际采用、正常替换、出光或回退；不安排试写。
 
 - 23:30 [实机只读证据区分 WPC 运行网格与 BCAL 背光](evidence/local/2026-12-20-bcal/pza-uniformity.md)：当前有效像素校正对象边长 64、旧接口上限 18，未读出系数，64 不证明原厂表原始尺寸。第三方布尔属性离线修改的是 WPC，不是 BCAL。已记录[独立待授权假设 LX-05](LOCAL_EXPERIMENTS.md#lx-05未获执行许可独立验证像素均匀度层对刘海亮差的贡献)，未排期或试切。
 
