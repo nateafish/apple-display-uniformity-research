@@ -192,3 +192,9 @@ libplacebo 源文档定义 PREOUTPUT 为转到目标色彩空间之后、alpha �
 [同分支 model.c](https://android.googlesource.com/platform/external/u-boot/%2B/refs/heads/android-tv-s-beta3/common/ini/model.c#188)，blob `e41a3b8a0fa60db981c80b7d31feb692e69db297`。188–197 行从机型 INI 取得两个独立的路径；1726–1825 行的正常读取函数依次打开对应二进制资源并封装供上一轮确认的 TCON 初始化函数消费。故这条链正常经过：机型配置 → 两个二进制工厂资源 → 启动加载 → TCON 两类数据。未确认实机供应链如何制作资源，也不能从机型级路径断定所有同型号机器的资源内容相同；没有尝试改启动参数或资源。
 
 对照 [J604 的现有证据](local/2026-12-20-bcal/README.md)：M4 反而已经找到与目标内屏标识匹配的 FactoryData 实例，但其中没有 DUCl，而固件运行网格已另有只读证据。不要把找到逐屏 BCAL 实例当成找到了逐屏像素网格的文件，也不要在没有运行时证据时把文件内存在等同于应用。Amlogic 的文件式装配仅是证据链参考，未产生新的 Apple 写入口。本机实验索引无新增，未分派任务。
+
+### 01:40 普通透明图层不能做无染色分色乘法
+
+依 [Apple Metal 混合方程](https://developer.apple.com/library/archive/documentation/Miscellaneous/Conceptual/MetalProgrammingGuide/Render-Ctx/Render-Ctx.html)与 [MTLBlendFactor](https://developer.apple.com/documentation/metal/mtlblendfactor)，普通预乘 alpha 的前景叠加是 `dst*(1-alpha)+premultipliedRGB`。无论堆几层这种遮罩，对底色的系数仍是各层 `(1-alpha)` 的乘积，对 R/G/B 相同；其余项加了与底色无关的颜色。要让黑输入仍为黑，就得让总偏置为零。于是普通着色遮罩不能无染色地实现同位置 R/G/B 的三种不同衰减。举例，若目标增益 (.91,.96,.99)，最好的共用倍率在最大增益误差意义下是 .95，仍错 .04，且无法靠给透明层上色消掉不同输入码值的误差。这不排除使用真正背景读取或逐通道乘法的合成器。
+
+应用自有的渲染目标则具备用源颜色作目标因子的固定功能模式，能作为比三层染色更干净的自有窗口基准；Apple 文档明确该“目标”是当前颜色附件，未暴露 WindowServer 的桌面像素。故不把一段普通 Metal 叠层当系统路径；后续重点应是可见背景采样、覆盖范围和格式等原先 LX-01 未验证的条件，而非增加普通透明图层数量。没有运行 Metal 程序或变更现装工具。
