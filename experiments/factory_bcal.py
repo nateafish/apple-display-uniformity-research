@@ -23,14 +23,14 @@ def registry(*args):
     return plistlib.loads(subprocess.check_output(['/usr/sbin/ioreg', '-al', *args]))
 
 
-def local_record():
+def local_record(*, extra_flags=()):
     dev, = registry('-r', '-d', '1', '-p', 'IODeviceTree', '-n', 'product')
     ident = dev['coverglass-serial-number']
     check(isinstance(ident, bytes) and 8 <= len(ident) <= 64 and ident.isalnum()
           and ident in dev['raw-panel-serial-number'], 'product association failed')
     fb, = [s for s in registry('-r', '-d', '1', '-c', 'IOMobileFramebuffer')
            if s.get('IOMFBSupports2DBL') is True and ident.decode() in s.get('Panel_ID', '')]
-    flags = {k: fb[k] if isinstance(fb.get(k), bool) else None for k in FLAGS}
+    flags = {k: fb[k] if isinstance(fb.get(k), bool) else None for k in FLAGS + extra_flags}
     try:
         with (CACHE / ('ADCL-' + ident.decode())).open('rb') as stream:
             record = stream.read(8 * 1024**2)

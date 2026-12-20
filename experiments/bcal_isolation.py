@@ -17,7 +17,7 @@ SIZE = N*12
 X = arm.UC_ARM64_REG_X0
 
 
-def machine():
+def machine(*, extra_code=()):
     image = dcp_file('*/boot/*/usr/standalone/firmware/FUD/DCP.img4')
     check(hashlib.sha256(image).hexdigest() ==
           '2b9a8266d6d3865d407020b47f3f878a4b2b000bcef7cef462d625691ad2aff8',
@@ -26,7 +26,7 @@ def machine():
     m.ctl_set_cpu_model(arm.UC_CPU_ARM64_MAX)
     for start, size in ((0x5000, 4096), (0x1b7000, 4096), (0x1c2000, 4096),
                         (0x2c8000, 8192), (0x2cc000, 4096), (0x2ce000, 4096),
-                        (0x2d7000, 8192), (0x399000, 8192)):
+                        (0x2d7000, 8192), (0x399000, 8192), *extra_code):
         m.mem_map(start, size, uc.UC_PROT_READ | (uc.UC_PROT_EXEC if start < 0x399000 else 0))
         m.mem_write(start, image[4096+start:4096+start+size])
     for start, size in ((OBJ, 0x30000), (META, 0x60000), (OUTPUT, 4096),

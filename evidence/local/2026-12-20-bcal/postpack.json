@@ -1,0 +1,77 @@
+{
+  "model": "Mac16,1",
+  "build": "26D5036g",
+  "emulator": "2.1.4",
+  "simulated": {
+    "features": {
+      "configurations": 14,
+      "alternate_method_on_off_pairs": 16,
+      "control_bits_zero_based": {
+        "enableLAC": 6,
+        "enableBLMSloper": 20
+      },
+      "same_field_with_bcal_valid_or_invalid": true,
+      "lac_fixture_packed_words": 1008,
+      "one_lac_input_changed_words": 1,
+      "two_bcal_single_bit_trials_changed_only_expected_zone_word": true,
+      "changed_bcal_words": 0
+    },
+    "basic_writes": 8530,
+    "basic_control_writes": 2,
+    "pack_writes": 26374,
+    "final_consecutive_zone_writes": 26208,
+    "words_visible_before_optional_callback": 26208,
+    "postpack_writes_without_profile": 0,
+    "separate_profile_writes": 223,
+    "profile_changed_words_one_token": 1,
+    "profile_tail_identical_with_invalid_bcal": true,
+    "deferred_masks_checked": 64,
+    "other_clear_words": 11200,
+    "grid_writes": 326,
+    "axis_and_grid_writes": 334,
+    "control_patterns_preserved_by_adjacent_paths": 16,
+    "control_patterns_after_basic_refresh": 1,
+    "retained_original_on_skip": true,
+    "retained_zero_on_skip_masks": 7,
+    "postpack_zero_changed_words": 6048,
+    "pending_reload_restores_banks": true,
+    "full_reload_restores_banks": true
+  },
+  "live": {
+    "properties": {
+      "uniformity2D": true,
+      "IOMFBSupports2DBL": true,
+      "PCC2DEnable": true,
+      "BypassPCC2DLed": false,
+      "DisablePCC2DBrc": false,
+      "ADCLLoadAll": false,
+      "IOMFBLaunchFDRUserCal": null,
+      "enableLAC": true,
+      "enableBLMSloper": true
+    },
+    "probes": 12,
+    "fixture_checks": 24,
+    "planes": {
+      "IOService": {
+        "data_ge32": 2506,
+        "properties_matching_any_probe": 0,
+        "candidate_key_names": 0,
+        "other_feature_keys": {
+          "enableLAC": 1,
+          "enableBLMSloper": 1
+        }
+      },
+      "IODeviceTree": {
+        "data_ge32": 703,
+        "properties_matching_any_probe": 0,
+        "candidate_key_names": 0,
+        "other_feature_keys": {
+          "enableLAC": 0,
+          "enableBLMSloper": 0
+        }
+      }
+    },
+    "hardware_zone_application": null,
+    "hardware_bypass": null
+  }
+}

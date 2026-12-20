@@ -4,6 +4,10 @@ Dot 的待验证问题见 [LOCAL_EXPERIMENTS.md](LOCAL_EXPERIMENTS.md)。本页�
 
 ## 2026-12-20 · J604 · macOS 27.4（26D5036g）
 
+### PZA 打包后的控制字和分区重载
+
+[分区表写出与旁路对照](evidence/local/2026-12-20-bcal/postpack.md) · 本机报告 enableLAC 和 enableBLMSloper 均开启。模拟中两者分别改位 6 和 20，保留 BCAL 关联的位 2 至 5。LAC 另有一张 2016 项的表。64 组延后配置对照确认跳过更新会保留旧表。未找到可在实机独立关闭并恢复 PZA 的入口。
+
 ### 保留整屏参数的分区归零对照
 
 [BCAL 模拟接收与分区打包](evidence/local/2026-12-20-bcal/isolation.md) · 在内存模拟中只让打包函数看到全零偏移，2016 区各改变 3 个字，其余 166 次输出相同，保留 20646 和电流拐点。模拟活动状态下重交整表遭拒，旧样本仍在，有效标志被清零。没有实机试写。
