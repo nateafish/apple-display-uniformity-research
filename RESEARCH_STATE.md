@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 20 日 17:50，北京时间）
+## 当前结论与恢复点（12 月 20 日 18:00，北京时间）
 
-**最新一轮：** 17:50 [核实 macOS ScreenShader 实际是捕获纹理→自有 drawable→回绘](evidence/screen-shader-capture-vs-scanout.md)。8 位 BGRA，默认排除菜单区域，shader 标注的像素实际取 AppKit 点。不是末级原生乘法；移出优先，下一轮回到真实输出阶段的空间系数。未运行设备或新增实验。
+**最新一轮：** 18:00 [复核 ABG 图 12 行游程，并测算刘海附近双斑的虚拟载荷](evidence/abg-row-sparsity-synthetic.md)。仅跳单位行与逐像素跳过相比，在窄斑示例差 3.93 倍；这不是 M4 容量。下一轮找正常消费中的图区域/驻留限制，不再枚举布尔属性。未操作设备或新增实机任务。
+
+- 17:50 [核实 macOS ScreenShader 实际是捕获纹理→自有 drawable→回绘](evidence/screen-shader-capture-vs-scanout.md)。8 位 BGRA，默认排除菜单区域，shader 标注的像素实际取 AppKit 点。不是末级原生乘法；移出优先，下一轮回到真实输出阶段的空间系数。未运行设备或新增实验。
 
 - 17:40 [离线验证窗后取样可能保留平场和宽条峰谷，却仍损失锐边](evidence/backdrop-sampling-resolution.md)。已核对 LX-01 夹具的条纹宽 4 点而非 4 物理像素；可沿用现有图，不能就此宣称全分辨率。未上机、未改实验，下一轮轮换到低开销替代输出路径。
 
