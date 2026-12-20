@@ -17,3 +17,11 @@
 反例可区分串联与多个层共用未滤背景：线性中灰 [0.60,0.60,0.60]，第一层 [0.60,1,1] 半权重，第二层 [1,0.80,1] 半权重。串联预测 [0.48,0.54,0.60]；第二层若对同一未滤背景运算、再按半权重盖回第一层，预测 [0.54,0.54,0.60]，把一半红色衰减还原了。二者不是微小误差：红通道相差 0.06。此例是离线算术，不是 macOS 渲染行为。先在 LX-01 证明自有背景窗的常量准确乘法、再证明单个半权重遮罩；这两关没过不加三层，也不把它包装成硬件方案。
 
 [Apple 公开的 CALayer backgroundFilters](https://developer.apple.com/documentation/quartzcore/calayer/backgroundfilters) 未保证采样之前另一窗口的处理结果。这个备选与原生 ABG 重叠优先规则分开。
+
+## 16:20：AppKit 公开承诺单通道材质遮罩，不承诺两层窗后视图串联
+
+[Apple `NSVisualEffectView.maskImage`](https://developer.apple.com/documentation/appkit/nsvisualeffectview/maskimage.md)明确只用图像 alpha 决定效果材质覆盖；贴一张不同 R/G/B、相同 alpha 的图不会按文档获得三个背景系数。如果效果视图同时是窗口内容视图，遮罩也会影响窗口阴影，这又不同于全局输出增益。并且 AppKit 对 [behindWindow](https://developer.apple.com/documentation/appkit/nsvisualeffectview/blendingmode-swift.enum/behindwindow) 的重叠情况说较低的视图获胜。它描述 AppKit 视图的默认重叠行为，不证明不同窗口或私有合成分支都如此，但已经足以否定“三个标准效果视图默认串联乘出三通道”作为工程假定。
+
+验证了两个实现边界：[VariableBlurView](https://github.com/aheze/VariableBlurView/blob/main/Sources/VariableBlurView.swift) 在 UIKit 背景层把图交给 `variableBlur` 的 `inputMaskImage`，图控制的是模糊半径，不是颜色矩阵或 Mac 跨窗；[maka/nsh 的 macOS 源码](https://apache.googlesource.com/maka/+/7e9a2e57a399ddc6279311e9308962e915dfdbbb/third-party/nsh/crates/nsh-platform-macos/src/visual.rs)把空间掩膜挂在拥有的视图层树上，背景路径仅选择 Gaussian blur，颜色混合另设在 CALayer。现成项目证明空间滤镜和遮罩不是空想，却没把二者接成真实窗后 RGB 乘法。
+
+**取舍：** 仍以 LX-01 的恒等、黑位、常量跨窗矩阵为先；若成功，可以只看单个视图的标量强度图能否满足实测偏色的秩一条件。把三视图串联降为有独立实测才升级的设想，首选单个真正能读背景且有 RGB 系数的处理。未做本机实验。
