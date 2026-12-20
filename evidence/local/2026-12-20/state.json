@@ -1,0 +1,45 @@
+{
+  "target": "J604",
+  "model": "Mac16,1",
+  "chip": "Apple M4",
+  "macOS": "27.4",
+  "build": "26D5036g",
+  "framebuffers": [
+    {
+      "external": null,
+      "uniformity2D": true,
+      "calibrationType": 1,
+      "IOMFBBrightnessCompensationEnable": true,
+      "IOMFBTemperatureCompensationEnable": true,
+      "PCCEnable": true,
+      "PCC2DEnable": true,
+      "BypassPCC2DLed": false,
+      "DisablePCC2DBrc": false,
+      "WPCPixelCaptureLocation": 2
+    },
+    {
+      "external": true,
+      "uniformity2D": false,
+      "calibrationType": 0,
+      "IOMFBBrightnessCompensationEnable": false,
+      "IOMFBTemperatureCompensationEnable": false,
+      "PCCEnable": null,
+      "PCC2DEnable": null,
+      "BypassPCC2DLed": null,
+      "DisablePCC2DBrc": null,
+      "WPCPixelCaptureLocation": null
+    },
+    {
+      "external": true,
+      "uniformity2D": false,
+      "calibrationType": 0,
+      "IOMFBBrightnessCompensationEnable": false,
+      "IOMFBTemperatureCompensationEnable": false,
+      "PCCEnable": null,
+      "PCC2DEnable": null,
+      "BypassPCC2DLed": null,
+      "DisablePCC2DBrc": null,
+      "WPCPixelCaptureLocation": null
+    }
+  ]
+}

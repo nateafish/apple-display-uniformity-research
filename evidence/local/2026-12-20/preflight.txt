@@ -1,0 +1,9 @@
+built_in=1 active=1 asleep=0 main=1 mirrored=0 gainmap_capability=yes
+active_external_count=1
+CAColorMatrix local layout: 80 bytes; no windows were opened.
+CABackdropLayer: present; expected class methods: factory=present matrix boxing=present.
+Detached CALayer: 0.900 1.000 0.800 / 0.800 1.000 0.900
+Detached CABackdropLayer: 0.900 1.000 0.800 / 0.800 1.000 0.900
+built_in true current 1.2000000476837158 potential 16.0 reference 0.0
+mode_px 3024 1964
+scale 2.0 bounds_pt 1512 982 visible_top_inset_pt 32 left_top_auxiliary_pt 663 right_top_auxiliary_pt 663
