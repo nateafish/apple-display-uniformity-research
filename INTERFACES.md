@@ -330,3 +330,12 @@ Mac 恢复连接后，从两份 T8132 DCP 镜像解压检查。两者各有独�
 固定源码 [ColorEffectCmd](https://github.com/9072997/ColorEffectCmd/blob/0dd4973c935efa105309bdd380d45887bd9e4b42/windowed.cpp#L155-L246) 的窗口路径把用户提供的 5×5 矩阵交给公开 `MagSetColorEffect`，按定时器更新，对控件客户区两角调用 `ClientToScreen`，把对应桌面矩形作为取源区。它确实把变色放在与源相同的窗口所占区域，而不是通常放大镜的跟随放大演示。不能据此说高 DPI 下逐像素完全配准、全桌面输入透明或低延迟。Windows 的 [官方流水线](https://learn.microsoft.com/en-us/windows/win32/winauto/magapi/magapi-intro#source-rectangle)明确窗口控件取源复制到离屏位图、施加变换、再陈列；不是硬件最终混合，矩阵仍对整个控件一致。参考代码通过定时器回绘，不是随显示合成每帧完成的证明。
 
 与 Mac 有关的工作划分：把这种「同区域、有用户矩阵、取源回绘」归入转流对照，不列为比当前 C106 更原生的候选。若做二维分区，把它用作空间映射/颜色的参考，不把看到同一位置变色当作访问 WindowServer 的真实输出附件；需独立确认窗口外是否受影响、快照是否重绘、关闭后是否恢复。当前不开发新的桌面捕获替代品、不改设备。
+
+
+## 12 月 20 日 17:30｜Zed 已合入的双窗口实验提供了独立的正控
+
+先前只查过 [反馈 #64284](https://github.com/zed-industries/zed/issues/64284)；发帖者后来撤回确认，不能单独当成证据。本轮追到不同作者的 [已合并 PR #65361](https://github.com/zed-industries/zed/pull/65361)与 [固定版本的实际 diff](https://github.com/FeodosiiShus/Flint/commit/320b318578aba88f5e1987f210b3ba605a5df999#diff-1)。`blurred_view_init_with_frame` 用 `UnderWindowBackground` 代替 `Selection`，显式指定 `BehindWindow`，保留原有去除着色和饱和度处理。作者在 Apple Silicon / macOS 27.0 (26A428) 使用一个渲染彩色条纹的底窗和半透明前窗，报告同一夹具在旧版条纹清晰、修复后被模糊，并检查层树：修复分支保留 `sdrNormalize` 与 `gaussianBlur`。
+
+这核实了**一个正常应用能在 27.0 获得作用于另一个自建窗口的背景处理**，比离屏对象读回多了一层证据。还没证明 27.3、其他进程、单矩阵、EDR、二维增益或硬件。公开 [tcode #444 的另一路实际提交](https://github.com/Tryanks/tcode/commit/26ade86e6ecedebf832b4e4b1a23d3ee6973eb7d) 使用完整的 `Sidebar` 材质、不改 AppKit 内部子层；是标准模糊对照，不是无着色或 RGB 方案。
+
+对既有 LX-01 的实际影响：不用换材料或写新工程，现有夹具已经使用 `UnderWindowBackground`。原材质能模糊底窗条纹、恒等矩阵又恢复清晰且不染色，才值得看 RGB 左右差。若原材质都无效，首先判正控未复现；若它正常而单矩阵失败，则可把问题缩小到矩阵替换/其路径，而不是说 27 不提供背景。PR 的滤镜列表仍带 SDR 归一化，不能给 EDR 保真背书。没有操作用户设备或添加实机任务。
