@@ -1,0 +1,434 @@
+{
+  "near": {
+    "optical": {
+      "rows": [
+        2,
+        9
+      ],
+      "mirror_columns": [
+        2,
+        9
+      ],
+      "pairs": 64,
+      "S1_to_S6_delta_means": [
+        -4.578125,
+        -98.5,
+        72.421875,
+        333.859375,
+        593.296875,
+        1016.78125
+      ],
+      "older_white_pct": {
+        "re106": 10.290271017040443,
+        "re105": 10.666458430425124
+      }
+    },
+    "peaks": {
+      "behind": [
+        12,
+        14
+      ],
+      "front": [
+        12,
+        14
+      ]
+    },
+    "trials": [
+      {
+        "state": "b",
+        "nits": 417.18,
+        "overlay_alpha": 1.0,
+        "elapsed": 3.031,
+        "last_update_s": 2.244,
+        "lts_count": 4,
+        "packets": 3,
+        "max_zone_code": 4147,
+        "current_u14_18": 90817925,
+        "power_u16_16": 238102
+      },
+      {
+        "state": "l",
+        "nits": 417.18,
+        "overlay_alpha": 1.0,
+        "elapsed": 3.04,
+        "last_update_s": 1.96,
+        "lts_count": 3,
+        "packets": 2,
+        "max_zone_code": 4012,
+        "current_u14_18": 91822660,
+        "power_u16_16": 240804
+      },
+      {
+        "state": "r",
+        "nits": 417.18,
+        "overlay_alpha": 1.0,
+        "elapsed": 3.015,
+        "last_update_s": 2.803,
+        "lts_count": 4,
+        "packets": 3,
+        "max_zone_code": 4143,
+        "current_u14_18": 91718826,
+        "power_u16_16": 240638
+      },
+      {
+        "state": "B",
+        "nits": 417.18,
+        "overlay_alpha": 1.0,
+        "elapsed": 3.051,
+        "last_update_s": 2.568,
+        "lts_count": 4,
+        "packets": 2,
+        "max_zone_code": 4148,
+        "current_u14_18": 90686769,
+        "power_u16_16": 237814
+      },
+      {
+        "state": "R",
+        "nits": 417.18,
+        "overlay_alpha": 1.0,
+        "elapsed": 3.03,
+        "last_update_s": 2.256,
+        "lts_count": 4,
+        "packets": 2,
+        "max_zone_code": 4144,
+        "current_u14_18": 91599722,
+        "power_u16_16": 240325
+      },
+      {
+        "state": "L",
+        "nits": 417.18,
+        "overlay_alpha": 1.0,
+        "elapsed": 3.009,
+        "last_update_s": 2.043,
+        "lts_count": 3,
+        "packets": 3,
+        "max_zone_code": 4014,
+        "current_u14_18": 91699289,
+        "power_u16_16": 240609
+      },
+      {
+        "state": "L",
+        "nits": 417.18,
+        "overlay_alpha": 1.0,
+        "elapsed": 3.026,
+        "last_update_s": 2.829,
+        "lts_count": 4,
+        "packets": 2,
+        "max_zone_code": 4014,
+        "current_u14_18": 91699268,
+        "power_u16_16": 240609
+      },
+      {
+        "state": "R",
+        "nits": 417.18,
+        "overlay_alpha": 1.0,
+        "elapsed": 3.038,
+        "last_update_s": 2.536,
+        "lts_count": 4,
+        "packets": 3,
+        "max_zone_code": 4144,
+        "current_u14_18": 91599743,
+        "power_u16_16": 240325
+      },
+      {
+        "state": "B",
+        "nits": 417.18,
+        "overlay_alpha": 1.0,
+        "elapsed": 3.067,
+        "last_update_s": 2.354,
+        "lts_count": 4,
+        "packets": 2,
+        "max_zone_code": 4148,
+        "current_u14_18": 90686705,
+        "power_u16_16": 237813
+      },
+      {
+        "state": "r",
+        "nits": 417.18,
+        "overlay_alpha": 1.0,
+        "elapsed": 3.017,
+        "last_update_s": 2.039,
+        "lts_count": 3,
+        "packets": 3,
+        "max_zone_code": 4143,
+        "current_u14_18": 91718719,
+        "power_u16_16": 240548
+      },
+      {
+        "state": "l",
+        "nits": 417.18,
+        "overlay_alpha": 1.0,
+        "elapsed": 2.993,
+        "last_update_s": 2.793,
+        "lts_count": 4,
+        "packets": 2,
+        "max_zone_code": 4012,
+        "current_u14_18": 91822746,
+        "power_u16_16": 240936
+      },
+      {
+        "state": "b",
+        "nits": 417.18,
+        "overlay_alpha": 1.0,
+        "elapsed": 3.024,
+        "last_update_s": 2.646,
+        "lts_count": 4,
+        "packets": 3,
+        "max_zone_code": 4147,
+        "current_u14_18": 90818010,
+        "power_u16_16": 238153
+      }
+    ],
+    "behind": {
+      "baseline_mA": 346.4430522918701,
+      "left_right_increment_mA": [
+        3.832761764526367,
+        3.436298370361328
+      ],
+      "paired_mA": [
+        0.39609527587890625,
+        0.3968315124511719
+      ],
+      "paired_mW": [
+        2.532958984375,
+        5.92041015625
+      ],
+      "left_minus_right_mA": 0.39646339416503906,
+      "pct_of_right_increment": 11.537513668329995
+    },
+    "front": {
+      "baseline_mA": 345.9424476623535,
+      "left_right_increment_mA": [
+        3.862539291381836,
+        3.4828014373779297
+      ],
+      "paired_mA": [
+        0.3798179626464844,
+        0.3796577453613281
+      ],
+      "paired_mW": [
+        4.33349609375,
+        4.33349609375
+      ],
+      "left_minus_right_mA": 0.37973785400390625,
+      "pct_of_right_increment": 10.903230081637862
+    },
+    "front_minus_behind_paired_mA": -0.016725540161132812
+  },
+  "lower": {
+    "optical": {
+      "rows": [
+        28,
+        33
+      ],
+      "mirror_columns": [
+        16,
+        23
+      ],
+      "pairs": 48,
+      "S1_to_S6_delta_means": [
+        0.22916666666666666,
+        9.9375,
+        -21.583333333333332,
+        -73.8125,
+        -122.0,
+        -208.625
+      ],
+      "older_white_pct": {
+        "re106": 3.0274344049648474,
+        "re105": 8.657413442923717
+      }
+    },
+    "peaks": {
+      "behind": [
+        45,
+        53
+      ],
+      "front": [
+        45,
+        53
+      ]
+    },
+    "trials": [
+      {
+        "state": "b",
+        "nits": 417.18,
+        "overlay_alpha": 1.0,
+        "elapsed": 2.998,
+        "last_update_s": 2.311,
+        "lts_count": 4,
+        "packets": 3,
+        "max_zone_code": 4089,
+        "current_u14_18": 90849483,
+        "power_u16_16": 238329
+      },
+      {
+        "state": "l",
+        "nits": 417.18,
+        "overlay_alpha": 1.0,
+        "elapsed": 3.016,
+        "last_update_s": 2.117,
+        "lts_count": 4,
+        "packets": 2,
+        "max_zone_code": 4089,
+        "current_u14_18": 91637529,
+        "power_u16_16": 240517
+      },
+      {
+        "state": "r",
+        "nits": 417.18,
+        "overlay_alpha": 1.0,
+        "elapsed": 3.039,
+        "last_update_s": 2.833,
+        "lts_count": 4,
+        "packets": 3,
+        "max_zone_code": 4089,
+        "current_u14_18": 91619094,
+        "power_u16_16": 240401
+      },
+      {
+        "state": "B",
+        "nits": 417.18,
+        "overlay_alpha": 1.0,
+        "elapsed": 3.054,
+        "last_update_s": 2.656,
+        "lts_count": 4,
+        "packets": 2,
+        "max_zone_code": 4089,
+        "current_u14_18": 90800616,
+        "power_u16_16": 238141
+      },
+      {
+        "state": "R",
+        "nits": 417.18,
+        "overlay_alpha": 1.0,
+        "elapsed": 3.033,
+        "last_update_s": 2.337,
+        "lts_count": 4,
+        "packets": 3,
+        "max_zone_code": 4089,
+        "current_u14_18": 91612464,
+        "power_u16_16": 240382
+      },
+      {
+        "state": "L",
+        "nits": 417.18,
+        "overlay_alpha": 1.0,
+        "elapsed": 3.002,
+        "last_update_s": 2.118,
+        "lts_count": 4,
+        "packets": 3,
+        "max_zone_code": 4089,
+        "current_u14_18": 91599970,
+        "power_u16_16": 240344
+      },
+      {
+        "state": "L",
+        "nits": 417.18,
+        "overlay_alpha": 1.0,
+        "elapsed": 3.004,
+        "last_update_s": 2.894,
+        "lts_count": 4,
+        "packets": 2,
+        "max_zone_code": 4089,
+        "current_u14_18": 91599970,
+        "power_u16_16": 240345
+      },
+      {
+        "state": "R",
+        "nits": 417.18,
+        "overlay_alpha": 1.0,
+        "elapsed": 3.02,
+        "last_update_s": 2.721,
+        "lts_count": 4,
+        "packets": 3,
+        "max_zone_code": 4089,
+        "current_u14_18": 91612464,
+        "power_u16_16": 240378
+      },
+      {
+        "state": "B",
+        "nits": 417.18,
+        "overlay_alpha": 1.0,
+        "elapsed": 3.095,
+        "last_update_s": 2.481,
+        "lts_count": 4,
+        "packets": 2,
+        "max_zone_code": 4089,
+        "current_u14_18": 90800616,
+        "power_u16_16": 238144
+      },
+      {
+        "state": "r",
+        "nits": 417.18,
+        "overlay_alpha": 1.0,
+        "elapsed": 3.033,
+        "last_update_s": 2.158,
+        "lts_count": 4,
+        "packets": 3,
+        "max_zone_code": 4089,
+        "current_u14_18": 91619627,
+        "power_u16_16": 240411
+      },
+      {
+        "state": "l",
+        "nits": 417.18,
+        "overlay_alpha": 1.0,
+        "elapsed": 3.047,
+        "last_update_s": 2.936,
+        "lts_count": 4,
+        "packets": 2,
+        "max_zone_code": 4089,
+        "current_u14_18": 91638062,
+        "power_u16_16": 240446
+      },
+      {
+        "state": "b",
+        "nits": 417.18,
+        "overlay_alpha": 1.0,
+        "elapsed": 3.018,
+        "last_update_s": 2.72,
+        "lts_count": 4,
+        "packets": 3,
+        "max_zone_code": 4086,
+        "current_u14_18": 90849504,
+        "power_u16_16": 238283
+      }
+    ],
+    "behind": {
+      "baseline_mA": 346.5633144378662,
+      "left_right_increment_mA": [
+        3.0071334838867188,
+        2.936809539794922
+      ],
+      "paired_mA": [
+        0.07032394409179688,
+        0.07032394409179688
+      ],
+      "paired_mW": [
+        1.77001953125,
+        0.5340576171875
+      ],
+      "left_minus_right_mA": 0.07032394409179688,
+      "pct_of_right_increment": 2.3945694516065763
+    },
+    "front": {
+      "baseline_mA": 346.3768615722656,
+      "left_right_increment_mA": [
+        3.0492935180664062,
+        3.096954345703125
+      ],
+      "paired_mA": [
+        -0.04766082763671875,
+        -0.04766082763671875
+      ],
+      "paired_mW": [
+        -0.579833984375,
+        -0.5035400390625
+      ],
+      "left_minus_right_mA": -0.04766082763671875,
+      "pct_of_right_increment": -1.5389580315527045
+    },
+    "front_minus_behind_paired_mA": -0.11798477172851562
+  }
+}
