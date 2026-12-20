@@ -1,0 +1,94 @@
+{
+  "model": "Mac16,1",
+  "build": "26D5036g",
+  "live_properties": {
+    "uniformity2D": true,
+    "IOMFBSupports2DBL": true,
+    "PCC2DEnable": true,
+    "BypassPCC2DLed": false,
+    "DisablePCC2DBrc": false,
+    "ADCLLoadAll": false,
+    "IOMFBLaunchFDRUserCal": null
+  },
+  "offline": {
+    "target": {
+      "target_if_selected": 5,
+      "geometry_initializers": [
+        [
+          36,
+          56
+        ],
+        [
+          36,
+          56
+        ]
+      ],
+      "sample_bytes": 24192,
+      "rounded_buffer_bytes": 32768,
+      "property_slots": 324,
+      "explicit_bcal_names": 0,
+      "post_parse_common_gate": [
+        "BRC",
+        "BLM"
+      ]
+    },
+    "trees_with_bluetooth_only_literal": 2,
+    "first_block_results_same_following_blocks": 74,
+    "control_comparisons": 1024,
+    "layout_tests": 20,
+    "control_variants": [
+      4,
+      4
+    ],
+    "default_scalar": 13860,
+    "panel_scalar": 20646,
+    "legacy_unsupported": true,
+    "wpc_separate_object": true,
+    "registration_operations": [
+      1
+    ]
+  },
+  "planes": {
+    "IOService": {
+      "binary_properties_ge48": 740,
+      "candidate_key_names": 0,
+      "matches": {
+        "fallback_pair": 0,
+        "panel_pair_only": 0,
+        "panel_pair_and_taps": 0,
+        "taps_only_or_more": 0
+      },
+      "legends": {
+        "DCP": {
+          "named": 181,
+          "named_bcal_adcl": 0,
+          "positive_controls": [
+            "bl_frame_count",
+            "bl_update_count",
+            "curr_nits"
+          ]
+        },
+        "backlight report": {
+          "named": 7,
+          "named_bcal_adcl": 0,
+          "positive_controls": [
+            "MilliNits value"
+          ]
+        }
+      }
+    },
+    "IODeviceTree": {
+      "binary_properties_ge48": 514,
+      "candidate_key_names": 0,
+      "matches": {
+        "fallback_pair": 0,
+        "panel_pair_only": 0,
+        "panel_pair_and_taps": 0,
+        "taps_only_or_more": 0
+      },
+      "legends": {}
+    }
+  },
+  "live_bcal_valid": null,
+  "live_zone_application": null
+}

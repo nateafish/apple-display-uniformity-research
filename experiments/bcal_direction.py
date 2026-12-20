@@ -15,7 +15,7 @@ ANCHORS = (0x1b69a0,0x1b731c,0x1b7610,0x2fcb4c,0x2ff98c,0x2d7d58,
            0x2cb6dc,0x2cb6e0,0x2cb6e4,0x2cb6e8)
 
 
-def dcp_file(pattern):
+def dcp_file(pattern, *, expected_size=12173312, macho=True):
     paths = list(Path('/System/Volumes/Preboot').glob(pattern))
     check(len(paths)==1,'ambiguous or unavailable DCP file')
     try:
@@ -26,12 +26,13 @@ def dcp_file(pattern):
     start = buf.find(b'bvx2')
     end = buf.find(b'bvx$',start)+4
     check(0 < start < 256 and start+4 < end <= len(buf),'DCP framing')
-    out = ct.create_string_buffer(12173313)
+    out = ct.create_string_buffer(expected_size+1)
     decode = ct.CDLL('/usr/lib/libcompression.dylib').compression_decode_buffer
     decode.restype = ct.c_size_t
     decode.argtypes = [ct.c_void_p,ct.c_size_t,ct.c_void_p,ct.c_size_t,ct.c_void_p,ct.c_int]
     n = decode(out,len(out),buf[start:end],end-start,None,0x801)
-    check(n == len(out)-1 and out.raw[:4] == bytes.fromhex('cffaedfe'),'DCP image mismatch')
+    check(n == len(out)-1 and (not macho or out.raw[:4] == bytes.fromhex('cffaedfe')),
+          'staged image mismatch')
     return out.raw[:n]
 
 
