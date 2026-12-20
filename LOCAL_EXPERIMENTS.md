@@ -21,3 +21,11 @@ Dot 只在这里提出和维护待核实假设；本地 Codex 可链接自己的
 - **证据**：[已验证的本机日志边界](evidence/m4-fdr-loader-observed.md)；[只读计数脚本](scripts/observe-natural-bcal-boot.py)。此前同一次启动已扫描，不重复。
 - **问题/方法**：只在自然经历新启动并且不影响使用时运行已有只读计数，不为实验主动重启、打开日志级别或触发加载器。记录类型级接收与配置/应用能否独立观测。只回传计数和是否有阳性日志，不提交原日志。
 - **判读**：类型级接收能回答正常记录有没有送达；已清除软件待处理标志不能当硬件回执。零计数不证明未加载。
+
+
+## LX-04｜低优先级：公开图层乘法能否看到另一扇窗口
+
+- **证据**：Apple [CALayer.compositingFilter](https://developer.apple.com/documentation/quartzcore/calayer/compositingfilter) 的示例只把同一图层树的两个图层合成；[NSView.compositingFilter](https://developer.apple.com/documentation/appkit/nsview/compositingfilter) 只是转交属性。Apple [Core Image Filter Reference](https://developer.apple.com/library/archive/documentation/GraphicsImaging/Reference/CoreImageFilterReference/index.html) 另列 `CIMultiplyBlendMode` 的两输入乘法。这不证明系统给它的是另一扇窗口，也不证明离屏、HDR 或末层显示处理。
+- **验证**：只有已有 LX-01 光学工作不受影响、且本地 Codex 已在复用小窗夹具时，才考虑加一个公开 API 负/正控。先让不透明自有底色与上层共用同一图层树，用纯白乘数和相反两侧 RGB 乘数验证滤镜并记录黑位与两档灰。再把底色换成现成的另一自有进程窗口，待测窗口不保留其自己的底色、图片或私有背景层；用相同模式比较。不要采集其他应用，不改当前稳定版。结果未知，待验证。
+- **判读**：同树正控失效时不能定位；同树通过而独立窗不传递、显露彩色前景或改变黑位时，淘汰独立窗公开滤镜路线。两个自有窗都通过才值得继续验证颜色域、锐度与光学，亦不等于硬件直出。即使两个自有窗均通过，工作目标仍是比较相对 C106 的实际收益。
+- **权限/风险**：只用自建窗、公开 API 和既有局部观察方式，不新申请录屏、系统或硬件权限，不常驻；优先级低于已在做的光学与动态开销比较。
