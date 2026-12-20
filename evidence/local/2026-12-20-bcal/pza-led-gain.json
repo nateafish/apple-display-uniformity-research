@@ -1,0 +1,155 @@
+{
+  "reported": {
+    "PCC2DLedAccelOut": 0,
+    "BypassPCC2DLed": false,
+    "PCC2DEnable": true,
+    "DisablePCC2DBrc": false,
+    "ModeBlm": 0
+  },
+  "writers": {
+    "gain_first": "0x479b00",
+    "gain_last": "0x47c6bc",
+    "gain_0x40000_count": 2016,
+    "gain_tail_zero_count": 784,
+    "engine_match_count": 15,
+    "copy_config_and_round_normal_then_bypass": [
+      [
+        13,
+        15
+      ],
+      [
+        9,
+        19
+      ]
+    ],
+    "profiles": [
+      {
+        "root": "0x33e5a0",
+        "writer_calls": 23024,
+        "blm_region_writes": 15,
+        "led_calls": 9294,
+        "block24": {
+          "1": {
+            "input_stores": 2515,
+            "changed_led_values": 0,
+            "changed_copy_fields": []
+          },
+          "2": {
+            "input_stores": 1892,
+            "changed_led_values": 1890,
+            "changed_copy_fields": []
+          },
+          "3": {
+            "input_stores": 94,
+            "changed_led_values": 92,
+            "changed_copy_fields": [
+              "0x47970c",
+              "0x479714",
+              "0x47990c",
+              "0x479914"
+            ]
+          }
+        }
+      },
+      {
+        "root": "0x35a254",
+        "writer_calls": 23798,
+        "blm_region_writes": 15,
+        "led_calls": 9294,
+        "block24": {
+          "1": {
+            "input_stores": 2515,
+            "changed_led_values": 0,
+            "changed_copy_fields": []
+          },
+          "2": {
+            "input_stores": 1892,
+            "changed_led_values": 1890,
+            "changed_copy_fields": []
+          },
+          "3": {
+            "input_stores": 94,
+            "changed_led_values": 92,
+            "changed_copy_fields": [
+              "0x47970c",
+              "0x479714",
+              "0x47990c",
+              "0x479914"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "block22_other_modes": {
+    "1": {
+      "pending_after": 0,
+      "copy_reads": 0,
+      "same_scalar_writes": [
+        "0x29804c",
+        "0x298004",
+        "0x298044",
+        "0x298048",
+        "0x298000",
+        "0x298064",
+        "0x298040"
+      ]
+    },
+    "2": {
+      "pending_after": 2,
+      "copy_reads": 0,
+      "same_scalar_writes": [
+        "0x29804c",
+        "0x298004",
+        "0x298044",
+        "0x298048",
+        "0x298000",
+        "0x298064",
+        "0x298040"
+      ]
+    }
+  },
+  "led_m3": {
+    "normal_channel_selection": {
+      "0": {
+        "decoded": 3,
+        "channel_with_extra_output": 3
+      },
+      "1": {
+        "decoded": 1,
+        "channel_with_extra_output": 0
+      },
+      "2": {
+        "decoded": 2,
+        "channel_with_extra_output": 2
+      },
+      "3": {
+        "decoded": 3,
+        "channel_with_extra_output": 3
+      },
+      "4": {
+        "decoded": 4,
+        "channel_with_extra_output": 4
+      },
+      "5": {
+        "decoded": 5,
+        "channel_with_extra_output": 5
+      }
+    },
+    "normal_ch3_ch4_predecessor": 5,
+    "normal_ch5_predecessor": 2,
+    "bypass_initial_ch3_ch4_input": "0x50790c"
+  },
+  "gain_address_terms": {
+    "DCP": [
+      "0x33dcc8",
+      "0x35990c"
+    ],
+    "0x3c3ad0": [],
+    "0x3ccbf0": [],
+    "0x3d74f0": [],
+    "0x3e05b4": [],
+    "0x3e8c6c": [],
+    "0x3f10ec": []
+  }
+}

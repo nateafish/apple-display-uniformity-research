@@ -18,8 +18,10 @@ from pza_m3 import image, validate
 from pza_split import layout
 
 
-def decode(blob, arch, base, start, end):
+def decode(blob, arch, base, start, end, *, region=None):
     """Forward scan of selected constant address terms. Loops not unrolled."""
+    lo, hi = region if region is not None else (0x6B4000, 0x6E1841)
+    arg_end = hi if region is not None else 0x6E0000
     arm = arch == "thumb"
     md = (
         cs.Cs(cs.CS_ARCH_ARM, cs.CS_MODE_THUMB | cs.CS_MODE_MCLASS)
@@ -54,12 +56,12 @@ def decode(blob, arch, base, start, end):
         if not arm and op in ("blraa", "blr", "bl", "braa"):
             for k in range(3):
                 val = regs.get("x" + str(k), 0)
-                if 0x6B4000 <= val < 0x6E0000:
+                if lo <= val < arg_end:
                     yield p, op, val, "arg" + str(k)
         if op.startswith(("ld", "st")) and "[" in r:
             mem = r.split("[", 1)[1].split("]")[0].split(", ")
             a = combine(mem) - mask
-            if 0x6B4000 <= a <= 0x6E1840:
+            if lo <= a < hi:
                 yield p, op, a, r
             if op.startswith("ld"):
                 regs.pop(dst, None)

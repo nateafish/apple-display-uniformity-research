@@ -4,6 +4,10 @@ Dot 的待验证问题见 [LOCAL_EXPERIMENTS.md](LOCAL_EXPERIMENTS.md)。本页�
 
 ## 2026-12-20 · J604 · macOS 27.4（26D5036g）
 
+### LED 二维增益与 BLM 分区偏移
+
+[2016 个相同增益和两路复制单元](evidence/local/2026-12-20-bcal/pza-led-gain.md) · J604 两套 LED 初始化都向 0x479b00 写 2016 个相同值和 784 个零。模拟里 PCC2DLedAccelOut 改变附加输出，BLM 和 BRC 的上游仍相同。第 24 号块能改裁剪参数，没有改这张表。实机未切换。
+
 ### 用户校准工具的两条数据路径
 
 [第 22 号块和 ADCL 加载](evidence/local/2026-12-20-bcal/pza-led-route.md) · 模拟 PCC 模式 3 时，只有旁路正常 LED 处理才写入 2800 个字，目标区与 PZA 分开。加载 ADCL 的短分支仍经第 47 号块，且涉及供电请求。没有在实机调用。
