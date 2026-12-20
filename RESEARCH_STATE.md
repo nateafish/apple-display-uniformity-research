@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 20 日 18:40，北京时间）
+## 当前结论与恢复点（12 月 20 日 18:50，北京时间）
 
-**最新一轮：** 18:40 [读 WebKit 的实际 CABackdropLayer 实现，确认页面坐标与窗口服务器背景不可混为一层](evidence/webkit-backdrop-local-coordinate.md)。Mac 页面分支显式关闭 WindowServer aware，bounds 和位置来自页面矩形。是内容绑定的负对照，不是可改变私有标志的建议。无设备或新实验；下一轮查正常宿主布局映射。
+**最新一轮：** 18:50 [核对 Apple 窗口 backing 文档与面板固定性判读](evidence/spatial-grid-layout-synthetic.md#1850窗口背板像素屏幕报告像素与固定在玻璃上的区域)。移动底窗不能区分上层固定与面板固定；各位置独立基线避免亮斑污染。保留为将来入口通过后的判读，不扩大当前实验或操作设备。
+
+- 18:40 [读 WebKit 的实际 CABackdropLayer 实现，确认页面坐标与窗口服务器背景不可混为一层](evidence/webkit-backdrop-local-coordinate.md)。Mac 页面分支显式关闭 WindowServer aware，bounds 和位置来自页面矩形。是内容绑定的负对照，不是可改变私有标志的建议。无设备或新实验；下一轮查正常宿主布局映射。
 
 - 18:30 [核实 Panasonic 量产工作流可按区域和信号档直接配置 RGB，并区分几何绑定](evidence/panasonic-device-local-rgb-uniformity.md)。正常接口可以是输入调节值，也可以像 NEC 输入测量；不据此假定 M4 可写。下一轮回查 Mac 观察到的位置绑定，不再收集比较手册，未操作设备。
 
