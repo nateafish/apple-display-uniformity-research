@@ -1,0 +1,199 @@
+{
+  "led": {
+    "mode0_brcOff0_absent": {
+      "shared_word": "0x4000",
+      "input_tags": [
+        105,
+        105
+      ],
+      "output_fields": [
+        3,
+        1
+      ],
+      "first": [
+        [
+          "0x40479a84",
+          1
+        ],
+        [
+          "0x40479884",
+          1
+        ],
+        [
+          "0x40479684",
+          1
+        ]
+      ],
+      "later": [
+        [
+          "0x40479684",
+          1
+        ],
+        [
+          "0x4047991c",
+          60
+        ],
+        [
+          "0x40479884",
+          1
+        ]
+      ]
+    },
+    "mode1_brcOff0_absent": {
+      "shared_word": "0x4800",
+      "input_tags": [
+        105,
+        105
+      ],
+      "output_fields": [
+        3,
+        0
+      ],
+      "first": [
+        [
+          "0x40479a84",
+          1
+        ],
+        [
+          "0x40479884",
+          1
+        ],
+        [
+          "0x40479684",
+          1
+        ]
+      ],
+      "later": [
+        [
+          "0x40479684",
+          1
+        ]
+      ]
+    },
+    "mode0_brcOff1_absent": {
+      "shared_word": "0x4400",
+      "input_tags": [
+        105,
+        105
+      ],
+      "output_fields": [
+        2,
+        1
+      ],
+      "first": [
+        [
+          "0x40479a84",
+          1
+        ],
+        [
+          "0x40479884",
+          1
+        ],
+        [
+          "0x40479684",
+          1
+        ]
+      ],
+      "later": [
+        [
+          "0x4047991c",
+          60
+        ],
+        [
+          "0x40479884",
+          1
+        ]
+      ]
+    },
+    "mode1_brcOff1_absent": {
+      "shared_word": "0x4c00",
+      "input_tags": [
+        105,
+        105
+      ],
+      "output_fields": [
+        2,
+        0
+      ],
+      "first": [
+        [
+          "0x40479a84",
+          1
+        ],
+        [
+          "0x40479884",
+          1
+        ],
+        [
+          "0x40479684",
+          1
+        ]
+      ],
+      "later": []
+    },
+    "mode0_brcOff0_lookup0": {
+      "shared_word": "0x4800",
+      "input_tags": [
+        105,
+        105
+      ],
+      "output_fields": [
+        3,
+        0
+      ],
+      "first": [
+        [
+          "0x40479a84",
+          1
+        ],
+        [
+          "0x40479884",
+          1
+        ],
+        [
+          "0x40479684",
+          1
+        ]
+      ],
+      "later": [
+        [
+          "0x40479684",
+          1
+        ]
+      ]
+    }
+  },
+  "ksf": [
+    {
+      "disabled": false,
+      "other_command": null,
+      "led_flags": 7,
+      "raised": 32
+    },
+    {
+      "disabled": true,
+      "other_command": 191,
+      "led_flags": 5,
+      "raised": 0
+    }
+  ],
+  "calclut": [
+    [
+      49,
+      255
+    ],
+    [
+      48,
+      254
+    ]
+  ],
+  "reported": {
+    "ModeBlm": 0,
+    "PCC2DEnable": true,
+    "DisablePCC2DBrc": false,
+    "BypassPCC2DLed": false,
+    "PCC2DLedAccelOut": 0,
+    "DisableCalClut": "absent",
+    "disableBLKSFComp": false
+  }
+}
