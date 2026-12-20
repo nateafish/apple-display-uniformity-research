@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 20 日 22:40，北京时间）
+## 当前结论与恢复点（12 月 20 日 22:50，北京时间）
 
-**最新一轮：** 22:40 [用旧数据检验共享灰阶曲线](evidence/gray-curve-codebook-baseline.md)，近区四模板平均最坏误差 0.330，对照四个固定偏移 0.497；仅跨同批定位布局，不是新实拍或已实现的动态 LUT。[独立核对 Chromium 背景矩阵](evidence/chromium-same-tree-backdrop-matrix.md)限同树并对某些掩膜回退，不能代替跨窗方案或实际渐变开销。无硬件操作/新增任务。
+**最新一轮：** 22:50 [复核另一张 2,016 区 LED 增益表](evidence/local-results-independent-review-1910.md#2250另一张-2016-区增益表不是-bcal-原表)。固定初始化 2,016 项同值、784 项零尾；这层在 BRC 与 BLM 共用上游，观察输出选择不等于改变双路信号。留正式非等值输入为待查，不当 BCAL 开关或实机成因。无设备操作。
+
+- 22:40 [用旧数据检验共享灰阶曲线](evidence/gray-curve-codebook-baseline.md)，近区四模板平均最坏误差 0.330，对照四个固定偏移 0.497；仅跨同批定位布局，不是新实拍或已实现的动态 LUT。[独立核对 Chromium 背景矩阵](evidence/chromium-same-tree-backdrop-matrix.md)限同树并对某些掩膜回退，不能代替跨窗方案或实际渐变开销。无硬件操作/新增任务。
 
 - 22:30 [复核用户校准工具的两路数据都未隔离分区补偿](evidence/local-results-independent-review-1910.md#2230用户校准工具的数据路径不能当成分区补偿入口)。相似大小的直接块落在另一 LED 处理对象；整包短分支仍涉及供电请求。不给实机试写，不把这两条当可逆入口；保持光学与普通 API 替代对照。
 
