@@ -243,3 +243,9 @@ Apple [ScreenCaptureKit 示例](https://developer.apple.com/documentation/screen
 [Aurora iomfb_m4.c：`dcp_m4_plan_edr`](https://github.com/aurora-silicon/linux/blob/main/drivers/gpu/drm/apple/iomfb_m4.c#L2455)，检视 blob `1ba26c74befb8bce6bf35ebe5c64171960cc9989`；[dcp-edr.h](https://github.com/aurora-silicon/linux/blob/main/drivers/gpu/drm/apple/dcp-edr.h) blob `fc5dc03e6f53f75ae39a79e4dbc226f460cca3cf`。T8132 26.6.2 的内部路径按当前 SDR 白和面板峰值选择整屏余量 H，提交的亮度为 SDR 白×H（受峰值约束），图像反向缩放 1/H，并携带 H。亮度开启后的初次提交还等背光状态，不能把 HDR 切换时的过渡误作空间系数变化。例：假设 200 nit、H 由 1 到 2，目标变 400 nit、图像系数 0.5；理想乘积为 200 nit，但只属于代数示意，未测过渡、局部光学或映射。系数是每次提交的标量，不是按位置索引的灰阶/RGB 表。源码把现代与旧固件爬升逻辑分开，不把该 26.6.2 模型外推到本机 27.4。
 
 另外 [dcp-m4-frame.h](https://github.com/aurora-silicon/linux/blob/main/drivers/gpu/drm/apple/dcp-m4-frame.h) blob `6ddee3922df7decdc9cd75248ad6467ddc3c278c` 对齐出图矩形用 dst_y 保留刘海位置，要求总高度等于面板高度；该字段不是空间补偿的网格原点。至此未发现本后端 EDR 或画面布局中能提交二维校准的正常路径，不安排试验。
+
+### 03:00 J604 有独立面板描述但 Aurora 属性回调不是校准写入
+
+[Aurora dcp-m4-profile.h](https://github.com/aurora-silicon/linux/blob/main/drivers/gpu/drm/apple/dcp-m4-profile.h#L113)，blob `7a44fa883c79a0de9dd994345672432a20b73d8c`：板型 J604 不是用 Air 的亮度配置，独立定义了 3024×1964、120 Hz 参考时序和 1000 nit 的整屏侧亮度上限，后者是源码配置值，不是本机测量。另查 [dcp-m4-property.h](https://github.com/aurora-silicon/linux/blob/main/drivers/gpu/drm/apple/dcp-m4-property.h)，blob `7650e29225fc4cb3766b9acba4e3ab3e28b74c46`，以及 [iomfb_m4.c](https://github.com/aurora-silicon/linux/blob/main/drivers/gpu/drm/apple/iomfb_m4.c) blob `1ba26c74befb8bce6bf35ebe5c64171960cc9989` 的 1377–1408、2925 附近。属性回调把固件发送的标量/二进制记录镜像到主机内存，并按已有消费者供时序、外屏亮度描述等读取。没有定位到由这条路径正常发送自定义 DUCl 或 BCAL。它不是正向写表接口；不能因看到通用缓存就假定任何记录均可上载。M4 匹配的 ADCL 仍以原来独立证据为准。
+
+本轮至此把这个分支当作 J604 模式/亮度/EDR 的参考，不安装 Linux，也不把更多同簇属性枚举当突破。可在出现明确空间校准功能或对应显示版本的实机结果时复查。未操作设备。
