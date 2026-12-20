@@ -180,3 +180,9 @@ libplacebo 源文档定义 PREOUTPUT 为转到目标色彩空间之后、alpha �
 这不是 Apple DCP。Qualcomm 的 [MSM DCP Linux v3 提案，2026-11-26](https://lore.jethome.com/lkml/20261126-jshekhar-v3-dcp-v3-8-f1e9d7505039@oss.qualcomm.com/T/) 说明显示控制器由固件编程，主机通过 VirtIO 上的 HFI 转译 KMS。该提案同时列出 Demura 的配置、表和背光三个不同的属性；我在串中检索表符号只定位到定义，并复查了 CRTC atomic flush：可见的是递增扫描序号和开启自动刷新，不是发送校准表。这里确认的是设计上区分控制、表与背光，并且普通扫描提交和校准路径不同；未确认载荷格式、实际送表客户端、量产启用或面向用户的接口。也不能仅据一个补丁线程断言高通所有实现都不支持它。
 
 对 M4 的启发是，继续把“选择背光通道”“像素均匀度开关”“提交每屏系数”当作三个问题。若只出现属性名或布尔值，不把它升级成真正的表接口。下一步只追有正常生产调用点或实际可复用结果的路线，不以另一家平台的属性编号推测 Apple 接口。无设备操作，本机实验索引无新增。
+
+### 01:10 Amlogic 启动代码实际给 TCON 提交 Demura
+
+[Android TV U-Boot 的 Amlogic TCON 源码](https://android.googlesource.com/platform/external/u-boot/%2B/refs/heads/android-tv-s-beta3/drivers/display/lcd/aml_lcd_tcon.c#651)，blob `1167391765d42e2073dfff85d417207eb04da3d4`，TL1/TM2 同组选项。不同于只见消息定义的高通提案，此处有调用与消费者：`lcd_tcon_enable_tl1()` 开机时调用 `lcd_tcon_data_load()`，在广义控制器初始化之后按有效标记分别提交 Demura 设置及其 LUT；另走一条 ACC gamma LUT 调用。Demura 设置和 LUT 各有独立缓冲、校验返回和硬件写函数（128–199、460–519、651–726 行）。若准备设置或 LUT 失败，代码会关闭 Demura 并调整其他初始化项；还把 Demura 有效状态传给 VAC 处理分支。因此“有单独使能位”不代表关闭后只有空间校准变化。这个对照是可读的正常实现，不是建议伪造失败或调寄存器。
+
+没有从此文件确认数据生产、完整空间表格式、本案电视硬件的运行结果或用户接口；对 M4 不作可移植推断。它提供一条排查原则：把用于**验证开关独立性**的证据扩展至同一加载周期受影响的相邻补偿和出光，而非在 Apple 侧照找同名参数。未操作设备。
