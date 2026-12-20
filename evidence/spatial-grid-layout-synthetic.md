@@ -26,3 +26,9 @@
 - [J604 板型源码](https://github.com/aurora-silicon/linux/blob/87711b7868fb29c03b15b562c43587a758e8504d/arch/arm64/boot/dts/apple/t8132-j604.dts#L68-L96)明确区分固件初始 framebuffer 的 3024×1890 区域和 3024×1964 的全屏，注明 74 行在桌面之上。同一面板的不同高度具有同一 PPI，注释不是按短高度缩放。
 - [`dcp_notch_free_mode` 与 `dcp_notch_offset`](https://github.com/aurora-silicon/linux/blob/87711b7868fb29c03b15b562c43587a758e8504d/drivers/gpu/drm/apple/dcp-notch.h#L348-L401) 的正常实现缩短活动区、调整垂直同步起点而保留整帧总行数，并在短模式条件满足时返回刘海行数。[`iomfb_template.c` 的正常呈现分支](https://github.com/aurora-silicon/linux/blob/87711b7868fb29c03b15b562c43587a758e8504d/drivers/gpu/drm/apple/iomfb_template.c#L5693-L5710)分别复制源与目标矩形，然后只给**目的 y**加刘海偏移，未按 1890/1964 改源矩形的比例。这给 15:30 的「裁切/平移 versus 缩放」提供了 J604、同类系统的实际软件实现证据。
 - **边界：** 这是 Aurora 特定提交和模式判断，不等同于证明 macOS 27.4 任意 App 当前采用何种合成映射。更不能把驱动已用于呈现的目的矩形 y，当成 DUCl 两项几何查询已经追到同一对象的证据。普通操作中先按“可能是物理平移”检查定位点，不依据尺寸硬拉伸或设定固定 74。后续离线寻找正常显示对象的哪个几何进入校正器；未发出显示命令或更改本地机器。
+
+## 16:00：可见坐标的状态应以正常提交结果为准，不只读模式意图
+
+沿 [Aurora `dcp_swapped`](https://github.com/aurora-silicon/linux/blob/87711b7868fb29c03b15b562c43587a758e8504d/drivers/gpu/drm/apple/iomfb_template.c#L4241-L4282) 核对：准备路径算出短模式偏移并保存；若 DCP 回拒，立即返回且保留上一帧的刘海几何；只有已接受分支调用 `dcp_notch_scanned_out`。该调用位于普通提交回调，在后续 present completion 等事件之前；它比用户模式选择更强，但不能以函数名断定最后一个像素已上屏。这给观察链增加一条可借鉴边界：**请求了模式、提交可接受、画面实见**要分别记录。存在拒绝时，“当前设置”或缓存几何不一定是刚刚那帧的面板坐标。
+
+另对照同仓库 [`dcp-panel-adt.c` 的面板属性消费](https://github.com/aurora-silicon/linux/blob/87711b7868fb29c03b15b562c43587a758e8504d/drivers/gpu/drm/apple/dcp-panel-adt.c#L93-L122)：显示毫米尺寸从 `width-mm/height-mm` 独立读取，是面板标识信息分支，不是像素网格查表或 DUCl 几何查询。不同来源均称 display size 不代表单位或时序相同。本轮对照的是固定 Linux 版本、不是推断 macOS 的回调语义；不重跑已授权实机工作，没有发系统调用或修改设置。
