@@ -1,0 +1,77 @@
+{
+  "host": {
+    "toolbox_payload_bytes": 11200,
+    "toolbox_direct_block": 22,
+    "block_descriptors": {
+      "22": [
+        "0x7b1bbb0",
+        1,
+        16,
+        24
+      ],
+      "24": [
+        "0x7b1bbb8",
+        1,
+        16,
+        24
+      ],
+      "47": [
+        "0x7b1bbf0",
+        1,
+        272,
+        268
+      ]
+    },
+    "adcl_bcal_block": 47,
+    "windowserver_signed_profile": "windowserver",
+    "release_block_profiles": {
+      "22": [
+        "windowserver"
+      ],
+      "24": [],
+      "47": [
+        "iomfb_fdr_loader"
+      ]
+    },
+    "toolbox_adcl_calls": [
+      {
+        "source": "input",
+        "power_request": true,
+        "direct_write_ean": false
+      },
+      {
+        "source": "read_ean",
+        "power_request": false,
+        "direct_write_ean": false
+      },
+      {
+        "source": "input",
+        "power_request": true,
+        "direct_write_ean": true
+      }
+    ]
+  },
+  "pcc_mode3": [
+    {
+      "bypass": 0,
+      "pending": 0,
+      "led_config": "0x4003",
+      "data_words": 0,
+      "data_range": null,
+      "notify": null,
+      "m3_branch": "0x102034"
+    },
+    {
+      "bypass": 1,
+      "pending": 4,
+      "led_config": "0x5003",
+      "data_words": 2800,
+      "data_range": [
+        "0x50790c",
+        "0x50a4c8"
+      ],
+      "notify": "0x50f584",
+      "m3_branch": "0x102024"
+    }
+  ]
+}

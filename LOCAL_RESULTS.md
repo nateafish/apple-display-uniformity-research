@@ -4,6 +4,10 @@ Dot 的待验证问题见 [LOCAL_EXPERIMENTS.md](LOCAL_EXPERIMENTS.md)。本页�
 
 ## 2026-12-20 · J604 · macOS 27.4（26D5036g）
 
+### 用户校准工具的两条数据路径
+
+[第 22 号块和 ADCL 加载](evidence/local/2026-12-20-bcal/pza-led-route.md) · 模拟 PCC 模式 3 时，只有旁路正常 LED 处理才写入 2800 个字，目标区与 PZA 分开。加载 ADCL 的短分支仍经第 47 号块，且涉及供电请求。没有在实机调用。
+
 ### BCAL 的接收入口与分区数据的发送
 
 [第 47 号块、背光 M3 与 SPI](evidence/local/2026-12-20-bcal/pza-inputs.md) · 15 个背光块中 10 个登记了设置函数。第 47 号接收整份 BCAL，活动检查前先清有效标志。模拟中单相选项改变分包，两种方式的有效数据都是 4032 字节。尚无实机单项开关，未试写。
