@@ -1,0 +1,115 @@
+{
+  "manager": {
+    "tag": "A121",
+    "blm_registrations_with_null_abort": [
+      "0x2c5964",
+      "0x2c5a1c",
+      "0x2cfb28",
+      "0x2cfbf0",
+      "0x2cfcb8",
+      "0x2cfd70",
+      "0x2cfe28",
+      "0x2cfee0",
+      "0x2cff48",
+      "0x2cffb0",
+      "0x2d0074",
+      "0x2d012c",
+      "0x2d0188",
+      "0x2d0240",
+      "0x2d02f8",
+      "0x2d03b0",
+      "0x2d0474"
+    ],
+    "release_set_profiles_for_57": 0
+  },
+  "block57": {
+    "default_scalars": [
+      1,
+      2097151,
+      28,
+      1311
+    ],
+    "read_status": "0x0",
+    "compared": 2211,
+    "differences": 0
+  },
+  "jobs": {
+    "PL": {
+      "caller": "0x101c7a",
+      "selected_bits": [],
+      "callback_slot": "0x688c",
+      "when_scalar_1311_zeroed": []
+    },
+    "RXTC": {
+      "caller": "0x101d4a",
+      "selected_bits": [
+        21
+      ],
+      "callback_slot": "0x6898",
+      "when_scalar_1311_zeroed": [
+        [
+          "0x6b41dc",
+          "0x51f01",
+          "0x1"
+        ]
+      ]
+    },
+    "mapper": {
+      "caller": "0x10219a",
+      "selected_bits": [
+        16
+      ],
+      "callback_slot": "0x6890",
+      "when_scalar_1311_zeroed": [
+        [
+          "0x6b41dc",
+          "0x51f01",
+          "0x1"
+        ]
+      ]
+    },
+    "LTS": {
+      "caller": "0x1037b8",
+      "selected_bits": [
+        16
+      ],
+      "callback_slot": "0x6890",
+      "when_scalar_1311_zeroed": [
+        [
+          "0x6b41dc",
+          "0x51f01",
+          "0x1"
+        ]
+      ]
+    },
+    "LAS": {
+      "caller": "0x103f3c",
+      "selected_bits": [
+        10
+      ],
+      "callback_slot": "0x6894",
+      "when_scalar_1311_zeroed": [
+        [
+          "0x6b41dc",
+          "0x51f01",
+          "0x1"
+        ]
+      ]
+    },
+    "AH": {
+      "caller": "0x104744",
+      "selected_bits": [
+        7,
+        16
+      ],
+      "callback_slot": "0x6888",
+      "when_scalar_1311_zeroed": [
+        [
+          "0x6b41dc",
+          "0x51f01",
+          "0x1"
+        ]
+      ]
+    }
+  }
+}
