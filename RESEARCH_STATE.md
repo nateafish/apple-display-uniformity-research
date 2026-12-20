@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 20 日 11:20，北京时间）
+## 当前结论与恢复点（12 月 20 日 11:30，北京时间）
 
-**最新一轮：** 11:20 [排除官方微调的色度 x/y 为屏幕二维坐标](evidence/bcal-downstream-consumers.md#12-月-20-日-1120公开微调的-xy-是色度坐标不是屏幕位置)。公开微调不足以修正局部左右差；UFTG 未连到 DUCl。下一轮回到 BCAL 逐屏供数来源，未改设备。
+**最新一轮：** 11:30 [九份随系统安装的 J604 ADCL 资产完整解析，无 BCAL](evidence/m4-fdr-loader-observed.md#12-月-20-日-1130系统随附的-j604-校准文件能解释-pdcc但没有-bcal-区表)。OD 内有大量 PDCc，启动 PDCc 不足以证明读取逐屏 FDR。下一轮查能区分两种输入的正常证据，未读逐屏记录或改设备。
+
+- 11:20 [排除官方微调的色度 x/y 为屏幕二维坐标](evidence/bcal-downstream-consumers.md#12-月-20-日-1120公开微调的-xy-是色度坐标不是屏幕位置)。公开微调不足以修正局部左右差；UFTG 未连到 DUCl。下一轮回到 BCAL 逐屏供数来源，未改设备。
 
 - 11:10 [UFTG 亮度列必须严格递增](evidence/bcal-downstream-consumers.md#12-月-20-日-1110uftg-的索引确为亮度不应先并入-ducl)。解析后走独立接收路径，未证明和 DUCl 网格相乘或构成逐灰阶 LUT。下轮查运行时使用端。未改设备。
 
