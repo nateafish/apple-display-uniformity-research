@@ -1,0 +1,83 @@
+{
+  "properties": {
+    "BLMAHMode": 2,
+    "BLMAHOutputLogEnable": false,
+    "BLMAHStatsLogEnable": false,
+    "BLMAHOutputFreq": 0
+  },
+  "descs_59_60_64": [
+    [
+      1,
+      12,
+      8
+    ],
+    [
+      1,
+      12,
+      8
+    ],
+    [
+      1,
+      12,
+      8
+    ]
+  ],
+  "mode_masked": 6,
+  "mode_cases": [
+    [
+      "0x80000100",
+      9,
+      "0xe00002e2"
+    ],
+    [
+      "0x80000100",
+      9,
+      "0xe00002e2"
+    ],
+    [
+      "0x80000100",
+      9,
+      "0xe00002e2"
+    ]
+  ],
+  "other_statuses": {
+    "inactive": [
+      "0x80000007",
+      8,
+      "0xe00002d8"
+    ],
+    "invalid_version": [
+      "0x8000000b",
+      2,
+      "0xe00002c7"
+    ],
+    "bad_length": [
+      "0x8000000a",
+      1,
+      "0xe00002bc"
+    ],
+    "too_small": [
+      "0x80000101",
+      7,
+      "0xe00002bd"
+    ],
+    "timeout": [
+      "0x8000000f",
+      12,
+      "0xe00002d6"
+    ]
+  },
+  "diagnose_getbufblock_ids": [
+    58,
+    107,
+    66,
+    67,
+    71,
+    140,
+    185,
+    134,
+    66,
+    67,
+    68
+  ]
+}

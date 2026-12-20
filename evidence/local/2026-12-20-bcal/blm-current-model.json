@@ -1,0 +1,15 @@
+{
+  "synthetic_cases": 20,
+  "all_match": true,
+  "different_distributions_same_sum": [
+    106,
+    106,
+    106
+  ],
+  "factor_control": [
+    0,
+    12,
+    106,
+    618
+  ]
+}
