@@ -249,3 +249,9 @@ Apple [ScreenCaptureKit 示例](https://developer.apple.com/documentation/screen
 [Aurora dcp-m4-profile.h](https://github.com/aurora-silicon/linux/blob/main/drivers/gpu/drm/apple/dcp-m4-profile.h#L113)，blob `7a44fa883c79a0de9dd994345672432a20b73d8c`：板型 J604 不是用 Air 的亮度配置，独立定义了 3024×1964、120 Hz 参考时序和 1000 nit 的整屏侧亮度上限，后者是源码配置值，不是本机测量。另查 [dcp-m4-property.h](https://github.com/aurora-silicon/linux/blob/main/drivers/gpu/drm/apple/dcp-m4-property.h)，blob `7650e29225fc4cb3766b9acba4e3ab3e28b74c46`，以及 [iomfb_m4.c](https://github.com/aurora-silicon/linux/blob/main/drivers/gpu/drm/apple/iomfb_m4.c) blob `1ba26c74befb8bce6bf35ebe5c64171960cc9989` 的 1377–1408、2925 附近。属性回调把固件发送的标量/二进制记录镜像到主机内存，并按已有消费者供时序、外屏亮度描述等读取。没有定位到由这条路径正常发送自定义 DUCl 或 BCAL。它不是正向写表接口；不能因看到通用缓存就假定任何记录均可上载。M4 匹配的 ADCL 仍以原来独立证据为准。
 
 本轮至此把这个分支当作 J604 模式/亮度/EDR 的参考，不安装 Linux，也不把更多同簇属性枚举当突破。可在出现明确空间校准功能或对应显示版本的实机结果时复查。未操作设备。
+
+### 03:40 镜像观察角应与定位布局和亮块对照分开
+
+[AAPM TG18 技术报告](https://www.aapm.org/pubs/reports/OR_03.pdf#page=98) §4.4 分别处理屏面位置的不均、以及随观察角变动的出光和反差。它不是 M4 的测量。本仓库旧相机表的两个定位布局只证实同条件配准；换 27/50 mm 也不是同机位、等角度反转的正式对照。固定点的亮差若依赖视角，某个相机机位拟合出的全部补偿不一定适合日常坐姿。
+
+若日后本机已有同区同灰阶的左右对称机位配对，可用 `(q(+θ)+q(−θ))/2` 和 `(q(+θ)−q(−θ))/2` 分开不随方向反转与随方向反转的量，同时独立保留正视 q(0)。合成例：若固定差 .80、横向偏角每度额外 .15，对称 ±5° 的 q=.05/1.55，均值 .80，半差 .75。只换定位图、亮块位置或镜头焦距都不是这个对照。角度反转项大并不定位是液晶、涂层、镜头还是反射；均值也不能当纯发光，因为角度偶次项仍在。价值在于检验补偿图随实际视角能否迁移，不再用一张相片判面板硬件成因。没有额外安排相机实验或动设备。
