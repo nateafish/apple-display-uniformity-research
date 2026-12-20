@@ -204,3 +204,9 @@ libplacebo 源文档定义 PREOUTPUT 为转到目标色彩空间之后、alpha �
 Apple [ScreenCaptureKit 示例](https://developer.apple.com/documentation/screencapturekit/capturing-screen-content-in-macos)正常能选择显示、排除自身窗口程序；[sourceRect 文档](https://developer.apple.com/documentation/screencapturekit/scstreamconfiguration/sourcerect)支持指定显示区域但对单窗被忽略；[WWDC24 同屏 HDR](https://developer.apple.com/videos/play/wwdc2024/10088/)明确区分同一显示器回放与面向其他显示器的规范空间。由此有一个备选但不同的类别：只取近区，再在应用自有纹理做真正逐通道乘法并回放。它仍必须经过录屏授权，且回放是第二次呈现，并非给扫描输出或原厂数据配置系数。排除自身只能防递归，不保证同屏捕获与回放一帧同步；HDR 输出类型可配置也不保证经过回放不被重复映射。
 
 仅估算未计行对齐、压缩、零拷贝和 GPU 复用的逻辑像素数据：同机 3024×1964 与已有 560×336 pt 小窗换算 1120×672 px，区域面积约为全屏 12.7%。按每像素 4 字节、60 fps 单向逻辑流量约为 1.425/0.181 GB/s；8 字节则 2.851/0.361 GB/s。数字不是实际内存带宽、功耗或时延；系统可能先合成再裁剪，裁剪区域不能保证底层诸阶段的开销都同比下降。因为权限、输入和刷新时序改变，优先级低于无需捕获的背景混合；不申请权限、不安排 Codex、不读取屏幕。
+
+### 02:00 Asahi 现有正常硬件色彩写入的能力边界
+
+[Asahi 提交 a390290](https://github.com/AsahiLinux/linux/commit/a390290)把 KWin 的显示级 CTM 接到 iomfb `set_matrix`。提交的 `iomfb_set_matrix_req` 只有 R/G/B 三行各三个系数、控制字段和填充，未载 x/y、目标矩形或纹理。在[公开 asahi 分支 appledrm](https://github.com/AsahiLinux/linux/blob/asahi/drivers/gpu/drm/apple/apple_drv.c)的 `apple_probe_per_dcp` 也可见 `drm_crtc_enable_color_mgmt(...,0,true,0)` 只发布矩阵，不发布前后两条 LUT。在 [plane.c](https://github.com/AsahiLinux/linux/blob/asahi/drivers/gpu/drm/apple/plane.c) 的 `apple_plane_init`，发布的像素混合为无像素 alpha 与条件支持的预乘 alpha；`apple_plane_atomic_update` 的矩形是图层出图范围，不会为已合成背景指定分色增益。结论限这版公开驱动，不排除固件别的能力，也不证明 macOS/J604 同一消息可用。
+
+据此把此前的“DCP 能配置颜色”精确分成已确认可从外部配置的全显示 CTM，与仍要追的可配置空间系数。相同 RGB 码值出现在刘海左右，固定矩阵把它们改成完全相同的另一值，无法逆向指定左右不同的修正；如果显示对新码值的反应不同，观测差可能变化，但这是间接效应，不能代替空间补偿。没有安装 Asahi、调用接口或修改系统。
