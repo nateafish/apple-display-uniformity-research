@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 20 日 18:30，北京时间）
+## 当前结论与恢复点（12 月 20 日 18:40，北京时间）
 
-**最新一轮：** 18:30 [核实 Panasonic 量产工作流可按区域和信号档直接配置 RGB，并区分几何绑定](evidence/panasonic-device-local-rgb-uniformity.md)。正常接口可以是输入调节值，也可以像 NEC 输入测量；不据此假定 M4 可写。下一轮回查 Mac 观察到的位置绑定，不再收集比较手册，未操作设备。
+**最新一轮：** 18:40 [读 WebKit 的实际 CABackdropLayer 实现，确认页面坐标与窗口服务器背景不可混为一层](evidence/webkit-backdrop-local-coordinate.md)。Mac 页面分支显式关闭 WindowServer aware，bounds 和位置来自页面矩形。是内容绑定的负对照，不是可改变私有标志的建议。无设备或新实验；下一轮查正常宿主布局映射。
+
+- 18:30 [核实 Panasonic 量产工作流可按区域和信号档直接配置 RGB，并区分几何绑定](evidence/panasonic-device-local-rgb-uniformity.md)。正常接口可以是输入调节值，也可以像 NEC 输入测量；不据此假定 M4 可写。下一轮回查 Mac 观察到的位置绑定，不再收集比较手册，未操作设备。
 
 - 18:20 [找到 NEC 量产显示器正常开放用户二维测量并在屏内重算的链路](evidence/nec-spectraview-user-uniformity.md)。3–10 横纵测点、机内存储、工厂/用户活动状态可读，不等于开放系数格式；苹果公开校准没有同等级空间证据。未碰设备，下一轮找正常接口是否能辨认有效状态而不限于校准入口。
 
