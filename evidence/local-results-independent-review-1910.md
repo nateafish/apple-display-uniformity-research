@@ -267,3 +267,9 @@ Apple [ScreenCaptureKit 示例](https://developer.apple.com/documentation/screen
 [Apple 照片格式说明](https://developer.apple.com/documentation/appkit/applying-apple-hdr-effect-to-your-photos)的旧式 HDR Gain Map 是 8 位单通道；在解码后的线性域，给同一图像像素三个颜色分量乘同一个由内容和 HDR 余量得出的比例。较新的 [WWDC24 Adaptive HDR 说明](https://developer.apple.com/videos/play/wwdc2024/10177/?time=1195)和[Core Image RGB 导出选项](https://developer.apple.com/documentation/coreimage/ciimagerepresentationoption/hdrgainmapimage?changes=la&language=objc)确实支持 RGB 格式，解决的是照片在不同余量下展开成什么样。[CIImage.applyingGainMap](https://developer.apple.com/documentation/coreimage/ciimage/applyinggainmap%28_%3A%29)处理传给它的图及所需元数据，没有接口向显示系统注册跨窗口面板地图。
 
 辨识点是坐标归属：按 WWDC 示例，裁剪图像时必须对应裁剪 Gain Map；屏幕均匀度补偿则应在内容裁剪或拖动之后保持固定面板位置。故已有公开 RGB Gain Map（每图像）不能支持私有 CAGainMapLayer 能用于任意活动显示的结论，也不应把 HDR 图片 API 当成硬件暗角入口。它最多可用于自有图像渲染的比较，没必要重复造一个照片格式来修桌面。无设备操作。
+
+### 04:50 刘海边缘的 gain map 也不等于屏幕均匀度表
+
+[Apple US10303013B2](https://patents.google.com/patent/US10303013B2/en) 图 17–18 给出圆角／缺口轮廓的像素抗锯齿：可由遮光层开口先降低边缘像素透光，再用显示驱动或其他控制逻辑对个别像素乘一个数字增益。例如 40% 物理开口相对强度 × 50% 数字增益，合成 20% 边缘像素。该设计的输入是**边缘几何**而非逐屏相机均匀度测量；同时存在物理与数字贡献，照片看到边缘变暗不能单独断言数字层，哪怕边缘被固定在面板也不是证据。
+
+和 [已核对的 GainBorder/系统合成接口记录](../INTERFACES.md)并读，可以解释为何边缘填充几何可能有效而仍无用户 RGB 自定义网格。对 M4 没有证明采用该专利，也未将旧照片中以 y=96 px 为起点的中心测区误当成一个物理像素宽的边界带；后续正常源证据若只说明圆角抗锯齿，应记为相邻机制而非修复宽灰斑的突破。无本机操作。
