@@ -1,0 +1,26 @@
+{
+  "profile_adcl_flags": [
+    1,
+    0,
+    0
+  ],
+  "simulated_cases": [
+    "no query",
+    "no query",
+    "no descriptor",
+    "length error",
+    "ADCL resource 7"
+  ],
+  "request": 31,
+  "resource": 7,
+  "descriptor_bytes": [
+    24,
+    20
+  ],
+  "same_simulated_display": [
+    "whole parser returned 0",
+    "whole parser returned 1",
+    "already set"
+  ],
+  "hardware_io": false
+}
