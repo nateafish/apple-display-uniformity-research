@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 21 日 16:30，北京时间）
+## 当前结论与恢复点（12 月 21 日 16:40，北京时间）
 
-**最新一轮：** 16:30 另从普通 macOS 工具的生产代码核对可调用上游：[MonitorControl `AppleDisplay.swift` 第 14–41 行](https://github.com/MonitorControl/MonitorControl/blob/main/MonitorControl/Model/AppleDisplay.swift#L14-L41)在原生 Apple 显示路径把亮度限为 0–1 的 `Float`，交给 `DisplayServicesSetBrightness(display, value)`；读取也只返回单值。这与旧代 Asahi 的 DAC 目标都是每显示器一项，不是可相互互换的物理量，但都没有空间索引。正常调光可用于确定操作点，不能用「第三方可控原生亮度」推论第三方可关 PZA、也不能把数码值当亮度证据。未调用 API 或操作设备。
+**最新一轮：** 16:40 补核此前同族[华为 CN115240603A](https://patents.google.com/patent/CN115240603A/en)的工厂方法：驱动电流同时包含基准、全局增益、通道校准及混合调光增益。在工厂把所有通道的**校准项设成同一初值**，先拍各区，再调整局部增益并重测；不在调节范围的面板筛掉。这提供 PZA 反事实的精确定义：独立改变校准项，其他工作点和调光链保持一致。把整屏变暗或改变场景不满足；让全部通道初值相同也不等于物理 LED 输出相同。专利是他厂设想、不证明特定产品量产、不能对应 M4 参数或操作。源码与本机结果未见新开关；无设备操作。
+
+- 16:30 另从普通 macOS 工具的生产代码核对可调用上游：[MonitorControl `AppleDisplay.swift` 第 14–41 行](https://github.com/MonitorControl/MonitorControl/blob/main/MonitorControl/Model/AppleDisplay.swift#L14-L41)在原生 Apple 显示路径把亮度限为 0–1 的 `Float`，交给 `DisplayServicesSetBrightness(display, value)`；读取也只返回单值。这与旧代 Asahi 的 DAC 目标都是每显示器一项，不是可相互互换的物理量，但都没有空间索引。正常调光可用于确定操作点，不能用「第三方可控原生亮度」推论第三方可关 PZA、也不能把数码值当亮度证据。未调用 API 或操作设备。
 
 - 16:20 用 Asahi 已实现的旧代亮度驱动作可核对照。[`dcp_backlight.c`](https://github.com/AsahiLinux/linux/blob/asahi/drivers/gpu/drm/apple/dcp_backlight.c#L203)把一个亮度值通过 `calculate_dac` 插值得到一个 `brightness.dac`，通过 DRM 提交更新；[`iomfb_template.c`](https://github.com/AsahiLinux/linux/blob/asahi/drivers/gpu/drm/apple/iomfb_template.c#L1416)再把这一个值附在交换请求。这里的亮度查表纵轴是整屏 DAC 目标，没有分区坐标；普通亮度在另一系统能调，不代表同代可以改 PZA，更不能外推到当前尚没有完整驱动的 J604。源码与公开功能矩阵已对齐，继续跟踪独立背光操作，而不是把更多普通亮度字段当入口。无设备操作。
 
