@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 21 日 17:10，北京时间）
+## 当前结论与恢复点（12 月 21 日 17:20，北京时间）
 
-**最新一轮：** 17:10 把另一支支持 M4 板型的 Aurora 与上游 Asahi 严格分开。[Aurora `iomfb_m4_swap`](https://github.com/aurora-silicon/linux/blob/main/drivers/gpu/drm/apple/iomfb_m4.c#L4074-L4097)在同一次输出提交中分别传帧、`present.nits` 和 EDR 计划；接受后按序列结束这次**整屏亮度请求**。`iomfb_m4_configure_backlight` 明示其分支对应的 26.6.2 固件。这里能定位 Aurora 正常的应用→亮度→帧链，但未找到逐区电流图随同传输，亮度完成亦不是 PZA 回执；不能外推到目标 27.4 或确认同一硬件表现。未执行或安装 Aurora。
+**最新一轮：** 17:20 继续核对[Aurora `dcp_m4_plan_edr`](https://github.com/aurora-silicon/linux/blob/main/drivers/gpu/drm/apple/iomfb_m4.c#L2455-L2532)的含义：计划结构含 PQ 标记、亮度标量、尺度、headroom、上限与过渡状态；`has_frame=false` 路径可清理 EDR 尺度和 headroom，代码明说不同时更新背光目标，亮屏帧再按状态推进。由此排除一个常见替代证据：帧间 HDR 尺度变化、或一个亮度状态归一，并不能说明空间补偿重载或关闭。这里确认的是 Aurora 源码在其分支中表达的区别，不是 macOS 27.4 实机路径，未运行设备或新增接口。
+
+- 17:10 把另一支支持 M4 板型的 Aurora 与上游 Asahi 严格分开。[Aurora `iomfb_m4_swap`](https://github.com/aurora-silicon/linux/blob/main/drivers/gpu/drm/apple/iomfb_m4.c#L4074-L4097)在同一次输出提交中分别传帧、`present.nits` 和 EDR 计划；接受后按序列结束这次**整屏亮度请求**。`iomfb_m4_configure_backlight` 明示其分支对应的 26.6.2 固件。这里能定位 Aurora 正常的应用→亮度→帧链，但未找到逐区电流图随同传输，亮度完成亦不是 PZA 回执；不能外推到目标 27.4 或确认同一硬件表现。未执行或安装 Aurora。
 
 - 17:00 核算为什么[旧镜像 60×60 像素格](evidence/local/2026-12-20/README.md#刘海下方的历史实拍)的反号不能逐格指认 PZA。在[原屏 3024×1964](https://support.apple.com/en-gb/121552)上，把 56×36 先假设均匀铺满，则名义节距 54.0×54.56 像素。旧照反号集中的 y=156–216、216–276 两行分别跨名义零基行 2/3 与 3/4/5；中心轴旁第一条 60 像素带即使完美对齐也覆盖 54+6 像素的两个名义列。光扩散和刘海边沿还会进一步破坏简单一对一。这是几何算例，不确定真正 LED 光场或坐标起点，不取代本机构建显示映射。把旧照当局部光学残差，不能把局部异常映射为单一坏电流项。没操作设备。
 
