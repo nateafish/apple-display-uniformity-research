@@ -1,0 +1,813 @@
+{
+  "dcp": {
+    "MBP-24B2083-t604xdcp.im4p": {
+      "packer": "0x243a10",
+      "stride_div": "0x2443ec",
+      "return": "0x244704",
+      "post_store_calls": 24,
+      "full": {
+        "0x242e7c": {
+          "0x242e80": "ldp x29, x30, [sp, #0x10]",
+          "0x242e84": "mov x0, x20",
+          "0x242e88": "mov x1, x19"
+        }
+      },
+      "reload": {
+        "0x24a540": {
+          "0x24a544": "ldr w8, [x19, #0x20]",
+          "0x24a548": "and w8, w8, #0xfffffffd",
+          "0x24a54c": "str w8, [x19, #0x20]"
+        }
+      }
+    },
+    "MacBoo-26C62-t604xdcp.im4p": {
+      "packer": "0x27d9ec",
+      "stride_div": "0x27e2d8",
+      "return": "0x27e624",
+      "post_store_calls": 24,
+      "full": {
+        "0x27ce40": {
+          "0x27ce44": "ldp x29, x30, [sp, #0x10]",
+          "0x27ce48": "mov x0, x20",
+          "0x27ce4c": "mov x1, x19"
+        }
+      },
+      "reload": {
+        "0x284128": {
+          "0x28412c": "ldr w8, [x19, #0x20]",
+          "0x284130": "and w8, w8, #0xfffffffd",
+          "0x284134": "str w8, [x19, #0x20]"
+        }
+      }
+    },
+    "MacBoo-26C62-t6030dcp.im4p": {
+      "packer": "0x276eec",
+      "stride_div": "0x2777d0",
+      "return": "0x277a9c",
+      "post_store_calls": 24,
+      "full": {
+        "0x27634c": {
+          "0x276350": "ldp x29, x30, [sp, #0x10]",
+          "0x276354": "mov x0, x20",
+          "0x276358": "mov x1, x19"
+        }
+      },
+      "reload": {
+        "0x27d2e4": {
+          "0x27d2e8": "ldr w8, [x19, #0x20]",
+          "0x27d2ec": "and w8, w8, #0xfffffffd",
+          "0x27d2f0": "str w8, [x19, #0x20]"
+        }
+      }
+    },
+    "MacBoo-26C62-t603xdcp.im4p": {
+      "packer": "0x2786ec",
+      "stride_div": "0x278fd0",
+      "return": "0x27929c",
+      "post_store_calls": 24,
+      "full": {
+        "0x277b4c": {
+          "0x277b50": "ldp x29, x30, [sp, #0x10]",
+          "0x277b54": "mov x0, x20",
+          "0x277b58": "mov x1, x19"
+        }
+      },
+      "reload": {
+        "0x27eae4": {
+          "0x27eae8": "ldr w8, [x19, #0x20]",
+          "0x27eaec": "and w8, w8, #0xfffffffd",
+          "0x27eaf0": "str w8, [x19, #0x20]"
+        }
+      }
+    },
+    "MacBoo-26C62-t8122dcp.im4p": {
+      "packer": "0x29821c",
+      "stride_div": "0x298b00",
+      "return": "0x298dcc",
+      "post_store_calls": 24,
+      "full": {
+        "0x29767c": {
+          "0x297680": "ldp x29, x30, [sp, #0x10]",
+          "0x297684": "mov x0, x20",
+          "0x297688": "mov x1, x19"
+        }
+      },
+      "reload": {
+        "0x29e670": {
+          "0x29e674": "ldr w8, [x19, #0x20]",
+          "0x29e678": "and w8, w8, #0xfffffffd",
+          "0x29e67c": "str w8, [x19, #0x20]"
+        }
+      }
+    },
+    "MacBoo-26C62-t8152dcp.im4p": {
+      "packer": "0x2cbd58",
+      "stride_div": "0x2cc644",
+      "return": "0x2cc990",
+      "post_store_calls": 24,
+      "full": {
+        "0x2cb1cc": {
+          "0x2cb1d0": "ldp x29, x30, [sp, #0x10]",
+          "0x2cb1d4": "mov x0, x20",
+          "0x2cb1d8": "mov x1, x19"
+        }
+      },
+      "reload": {
+        "0x2d2458": {
+          "0x2d245c": "ldr w8, [x19, #0x20]",
+          "0x2d2460": "and w8, w8, #0xfffffffd",
+          "0x2d2464": "str w8, [x19, #0x20]"
+        }
+      }
+    },
+    "local": {
+      "packer": "0x2c8da0",
+      "stride_div": "0x2c968c",
+      "return": "0x2c99d8",
+      "post_store_calls": 24,
+      "full": {
+        "0x2c81f4": {
+          "0x2c81f8": "ldp x29, x30, [sp, #0x10]",
+          "0x2c81fc": "mov x0, x20",
+          "0x2c8200": "mov x1, x19"
+        }
+      },
+      "reload": {
+        "0x2cf474": {
+          "0x2cf478": "ldr w8, [x19, #0x20]",
+          "0x2cf47c": "and w8, w8, #0xfffffffd",
+          "0x2cf480": "str w8, [x19, #0x20]"
+        }
+      }
+    },
+    "MacBoo-26C62-t8132dcp.im4p": {
+      "packer": "0x2c9a08",
+      "stride_div": "0x2ca2f4",
+      "return": "0x2ca640",
+      "post_store_calls": 24,
+      "full": {
+        "0x2c8e5c": {
+          "0x2c8e60": "ldp x29, x30, [sp, #0x10]",
+          "0x2c8e64": "mov x0, x20",
+          "0x2c8e68": "mov x1, x19"
+        }
+      },
+      "reload": {
+        "0x2d00dc": {
+          "0x2d00e0": "ldr w8, [x19, #0x20]",
+          "0x2d00e4": "and w8, w8, #0xfffffffd",
+          "0x2d00e8": "str w8, [x19, #0x20]"
+        }
+      }
+    },
+    "iPad16-21F84-t8132dcp.im4p": {
+      "packer": "0x2805c0",
+      "stride_div": "0x280f84",
+      "return": "0x2812a4",
+      "post_store_calls": 24,
+      "full": {
+        "0x27f900": {
+          "0x27f904": "ldp x29, x30, [sp, #0x10]",
+          "0x27f908": "mov x0, x20",
+          "0x27f90c": "mov x1, x19"
+        }
+      },
+      "reload": {
+        "0x286df4": {
+          "0x286df8": "ldr w8, [x19, #0x20]",
+          "0x286dfc": "and w8, w8, #0xfffffffd",
+          "0x286e00": "str w8, [x19, #0x20]"
+        }
+      }
+    },
+    "iPad14-20B82-ipad14dcp.im4p": {
+      "packer": "0xf1270",
+      "stride_div": "0xf1ad0",
+      "return": "0xf1d90",
+      "post_store_calls": 24,
+      "full": {
+        "0xef930": {
+          "0xef934": "mov x0, x20",
+          "0xef938": "mov x1, x19",
+          "0xef93c": "ldp x29, x30, [sp, #0x10]"
+        }
+      },
+      "reload": {
+        "0xeeb74": {
+          "0xeeb78": "ldurh w8, [x19, #0x69]",
+          "0xeeb7c": "and w8, w8, #0xfffffffd",
+          "0xeeb80": "sturh w8, [x19, #0x69]"
+        }
+      }
+    },
+    "iPad14-24C69-ipad14dcp.im4p": {
+      "packer": "0x2957e4",
+      "stride_div": "0x2960d8",
+      "return": "0x2963a4",
+      "post_store_calls": 24,
+      "full": {
+        "0x2952ac": {
+          "0x2952b0": "ldp x29, x30, [sp, #0x10]",
+          "0x2952b4": "mov x0, x20",
+          "0x2952b8": "mov x1, x19"
+        }
+      },
+      "reload": {
+        "0x29a4bc": {
+          "0x29a4c0": "ldr w8, [x19, #0x20]",
+          "0x29a4c4": "and w8, w8, #0xfffffffd",
+          "0x29a4c8": "str w8, [x19, #0x20]"
+        }
+      }
+    },
+    "iPad13-19A346-ipad13dcp.im4p": {
+      "packer": "0x1302b0",
+      "stride_div": "0x130b20",
+      "return": "0x130dd0",
+      "post_store_calls": 24,
+      "full": {
+        "0x12e88c": {
+          "0x12e890": "mov x0, x20",
+          "0x12e894": "mov x1, x19",
+          "0x12e898": "ldp x29, x30, [sp, #0x10]"
+        }
+      },
+      "reload": {
+        "0x12dbec": {
+          "0x12dbf0": "ldrb w8, [x19, #0x69]",
+          "0x12dbf4": "and w8, w8, #0xfffffffd",
+          "0x12dbf8": "strb w8, [x19, #0x69]"
+        }
+      }
+    },
+    "iPad13-24C69-ipad13dcp.im4p": {
+      "packer": "0x2806ec",
+      "stride_div": "0x280fe0",
+      "return": "0x2812ac",
+      "post_store_calls": 24,
+      "full": {
+        "0x28015c": {
+          "0x280160": "ldp x29, x30, [sp, #0x10]",
+          "0x280164": "mov x0, x20",
+          "0x280168": "mov x1, x19"
+        }
+      },
+      "reload": {
+        "0x285394": {
+          "0x285398": "ldr w8, [x19, #0x20]",
+          "0x28539c": "and w8, w8, #0xfffffffd",
+          "0x2853a0": "str w8, [x19, #0x20]"
+        }
+      }
+    }
+  },
+  "blm_by_program_sha256": {
+    "163826274c975a7d85764076c47b8258bd4803d0a1a83a7c36baa16334d99c0c": {
+      "examined_in": "MBP-24B2083-t604xdcp.im4p",
+      "start": "0x3162a8",
+      "matches": [
+        "MBP-24B2083-t604xdcp.im4p"
+      ],
+      "control_reads": {
+        "0xa04": "cache_bit20",
+        "0xa56": "save_word",
+        "0xc42": "rmw_bit16",
+        "0xc66": "rmw_bit7",
+        "0xc8e": "rmw_bit10",
+        "0xcb6": "rmw_bit21",
+        "0xd92": "test_bit20",
+        "0xdd6": "rmw_bit21",
+        "0xdee": "rmw_bit22",
+        "0xe2c": "rmw_bit22",
+        "0x322e": "test_bit6",
+        "0x5724": "rmw_bit12",
+        "0x575c": "rmw_bit12",
+        "0x5828": "rmw_bit12"
+      },
+      "descriptor": "0x31e7f4",
+      "row_count": 7,
+      "lec": "0x1d70",
+      "lec_callback": "0x2e24",
+      "exit_landmarks": [
+        [
+          "0x1d94"
+        ],
+        [
+          "0x216a",
+          "0x2188",
+          "0x218c"
+        ]
+      ],
+      "spi": "0x2198",
+      "spi_callback": "0x2ece",
+      "send": "0x22ba",
+      "send_target": "0x1578",
+      "direct_spi_or_send": [
+        "0x22ba"
+      ],
+      "spi_irq": {
+        "vector": 90,
+        "handler": "0x1648",
+        "callback_slot_offset": "0x68a8",
+        "calls": [
+          "0x16a8",
+          "0x16b4"
+        ]
+      }
+    },
+    "71046c74ba613a15861abedee5ae271c81df0efdcb46375d18b9ba5dd9c84697": {
+      "examined_in": "MacBoo-26C62-t604xdcp.im4p",
+      "start": "0x350fc0",
+      "matches": [
+        "MacBoo-26C62-t604xdcp.im4p",
+        "local",
+        "MacBoo-26C62-t8132dcp.im4p"
+      ],
+      "control_reads": {
+        "0xa0c": "cache_bit20",
+        "0xa5e": "save_word",
+        "0xc3e": "rmw_bit16",
+        "0xc62": "rmw_bit7",
+        "0xc8a": "rmw_bit10",
+        "0xcb2": "rmw_bit21",
+        "0xd8e": "test_bit20",
+        "0xdd0": "rmw_bit21",
+        "0xde8": "rmw_bit22",
+        "0xe26": "rmw_bit22",
+        "0x318c": "test_bit6",
+        "0x56d0": "rmw_bit12",
+        "0x5708": "rmw_bit12",
+        "0x57d8": "rmw_bit12"
+      },
+      "descriptor": "0x3594fe",
+      "row_count": 7,
+      "lec": "0x1d58",
+      "lec_callback": "0x2e02",
+      "exit_landmarks": [
+        [
+          "0x1d7e"
+        ],
+        [
+          "0x217c",
+          "0x219a",
+          "0x219e"
+        ]
+      ],
+      "spi": "0x21aa",
+      "spi_callback": "0x2eac",
+      "send": "0x22c8",
+      "send_target": "0x155e",
+      "direct_spi_or_send": [
+        "0x22c8"
+      ],
+      "spi_irq": {
+        "vector": 90,
+        "handler": "0x1626",
+        "callback_slot_offset": "0x68a8",
+        "calls": [
+          "0x1686",
+          "0x1692"
+        ]
+      }
+    },
+    "9978f7ce0298c2aee9d6a291a450e2d65e625cebf6ac19ef3e533e5751a105b4": {
+      "examined_in": "MacBoo-26C62-t6030dcp.im4p",
+      "start": "0x328cc0",
+      "matches": [
+        "MacBoo-26C62-t6030dcp.im4p",
+        "MacBoo-26C62-t603xdcp.im4p",
+        "MacBoo-26C62-t8122dcp.im4p"
+      ],
+      "control_reads": {
+        "0x830": "cache_bit20",
+        "0x882": "save_word",
+        "0xa62": "rmw_bit16",
+        "0xa86": "rmw_bit7",
+        "0xaae": "rmw_bit10",
+        "0xad6": "rmw_bit21",
+        "0xbb2": "test_bit20",
+        "0xbf4": "rmw_bit21",
+        "0xc0c": "rmw_bit22",
+        "0xc4a": "rmw_bit22",
+        "0x2f98": "test_bit6",
+        "0x52ee": "rmw_bit12",
+        "0x5326": "rmw_bit12",
+        "0x53f6": "rmw_bit12"
+      },
+      "descriptor": "0x330dd9",
+      "row_count": 7,
+      "lec": "0x1b64",
+      "lec_callback": "0x2c0e",
+      "exit_landmarks": [
+        [
+          "0x1b8a"
+        ],
+        [
+          "0x1f88",
+          "0x1fa6",
+          "0x1faa"
+        ]
+      ],
+      "spi": "0x1fb6",
+      "spi_callback": "0x2cb8",
+      "send": "0x20d4",
+      "send_target": "0x1382",
+      "direct_spi_or_send": [
+        "0x20d4"
+      ],
+      "spi_irq": {
+        "vector": 48,
+        "handler": "0x144a",
+        "callback_slot_offset": "0x68a8",
+        "calls": [
+          "0x14aa",
+          "0x14b6"
+        ]
+      }
+    },
+    "f76781c5b632eaa50768e9f01ff58b2537d1b4f04d8b954998be01e23f16480b": {
+      "examined_in": "MacBoo-26C62-t8152dcp.im4p",
+      "start": "0x3e923c",
+      "matches": [
+        "MacBoo-26C62-t8152dcp.im4p"
+      ],
+      "control_reads": {
+        "0x90c": "rmw_bit12",
+        "0x944": "rmw_bit12",
+        "0xa12": "rmw_bit12",
+        "0x18ca": "cache_bit20",
+        "0x191a": "save_word",
+        "0x1afa": "rmw_bit16",
+        "0x1b1e": "rmw_bit7",
+        "0x1b46": "rmw_bit10",
+        "0x1b6e": "rmw_bit21",
+        "0x1c4a": "test_bit20",
+        "0x1c8c": "rmw_bit21",
+        "0x1ca4": "rmw_bit22",
+        "0x1ce2": "rmw_bit22",
+        "0x404a": "test_bit6"
+      },
+      "descriptor": "0x3f167f",
+      "row_count": 7,
+      "lec": "0x2c1c",
+      "lec_callback": "0x3cc2",
+      "exit_landmarks": [
+        [
+          "0x2c42"
+        ],
+        [
+          "0x3040",
+          "0x305e",
+          "0x3062"
+        ]
+      ],
+      "spi": "0x306e",
+      "spi_callback": "0x3d6c",
+      "send": "0x318c",
+      "send_target": "0x2416",
+      "direct_spi_or_send": [
+        "0x318c"
+      ],
+      "spi_irq": {
+        "vector": 90,
+        "handler": "0x24de",
+        "callback_slot_offset": "0x78dc",
+        "calls": [
+          "0x253e",
+          "0x254a"
+        ]
+      }
+    },
+    "e4b29d77598425973085c9fd5fd5cd3a25ce47c4bbe5eaa9a0271f477ed1daa5": {
+      "examined_in": "iPad16-21F84-t8132dcp.im4p",
+      "start": "0x36c6b0",
+      "matches": [
+        "iPad16-21F84-t8132dcp.im4p"
+      ],
+      "control_reads": {
+        "0x9bc": "cache_bit20",
+        "0xa0e": "save_word",
+        "0xbf8": "rmw_bit16",
+        "0xc1c": "rmw_bit7",
+        "0xc44": "rmw_bit10",
+        "0xd34": "test_bit20",
+        "0x30f6": "test_bit6",
+        "0x54be": "rmw_bit12",
+        "0x54f6": "rmw_bit12",
+        "0x55c2": "rmw_bit12"
+      },
+      "descriptor": "0x3743f9",
+      "row_count": 7,
+      "lec": "0x1bf0",
+      "lec_callback": "0x2cf0",
+      "exit_landmarks": [
+        [
+          "0x1c18"
+        ],
+        [
+          "0x202a",
+          "0x2048",
+          "0x204c"
+        ]
+      ],
+      "spi": "0x2058",
+      "spi_callback": "0x2d9a",
+      "send": "0x217a",
+      "send_target": "0x14c2",
+      "direct_spi_or_send": [
+        "0x217a"
+      ],
+      "spi_irq": {
+        "vector": 90,
+        "handler": "0x1592",
+        "callback_slot_offset": "0x68a4",
+        "calls": [
+          "0x15f2",
+          "0x15fe"
+        ]
+      }
+    },
+    "d5e70f1cc0b91d15b9d911b92fb73598978754140b65396803f68e293e407819": {
+      "examined_in": "iPad14-20B82-ipad14dcp.im4p",
+      "start": "0x1c7f70",
+      "matches": [
+        "iPad14-20B82-ipad14dcp.im4p"
+      ],
+      "control_reads": {
+        "0x7e6": "cache_bit20",
+        "0xa54": "rmw_bit16",
+        "0xa76": "rmw_bit7",
+        "0xa9c": "rmw_bit10",
+        "0xb6e": "test_bit20",
+        "0x2bc4": "test_bit6",
+        "0x4d04": "rmw_bit12",
+        "0x4d3c": "rmw_bit12",
+        "0x4e06": "rmw_bit12"
+      },
+      "descriptor": "0x1cf410",
+      "row_count": 6,
+      "lec": "0x1996",
+      "lec_callback": "0x2826",
+      "exit_landmarks": [
+        [
+          "0x19be"
+        ],
+        [
+          "0x1cda",
+          "0x1cf6",
+          "0x1cfa"
+        ]
+      ],
+      "spi": "0x1d06",
+      "spi_callback": "0x28d0",
+      "send": "0x1dfc",
+      "send_target": "0x12ea",
+      "direct_spi_or_send": [
+        "0x1dfc"
+      ],
+      "spi_irq": {
+        "vector": 48,
+        "handler": "0x13b8",
+        "callback_slot_offset": "0x91ec",
+        "calls": [
+          "0x1418",
+          "0x1424"
+        ]
+      }
+    },
+    "3830afd22e4888b622338724a6de1b090476e8aa9a0f0fba62a83c86bb402d72": {
+      "examined_in": "iPad14-24C69-ipad14dcp.im4p",
+      "start": "0x33a750",
+      "matches": [
+        "iPad14-24C69-ipad14dcp.im4p"
+      ],
+      "control_reads": {
+        "0x7fe": "cache_bit20",
+        "0xa0c": "rmw_bit16",
+        "0xa2e": "rmw_bit7",
+        "0xa54": "rmw_bit10",
+        "0xb26": "test_bit20",
+        "0x2ace": "test_bit6",
+        "0x4c28": "rmw_bit12",
+        "0x4c60": "rmw_bit12",
+        "0x4d2e": "rmw_bit12"
+      },
+      "descriptor": "0x341afa",
+      "row_count": 6,
+      "lec": "0x191a",
+      "lec_callback": "0x279a",
+      "exit_landmarks": [
+        [
+          "0x1942"
+        ],
+        [
+          "0x1c70",
+          "0x1c8c",
+          "0x1c90"
+        ]
+      ],
+      "spi": "0x1c9c",
+      "spi_callback": "0x2844",
+      "send": "0x1d96",
+      "send_target": "0x1272",
+      "direct_spi_or_send": [
+        "0x1d96"
+      ],
+      "spi_irq": {
+        "vector": 48,
+        "handler": "0x1338",
+        "callback_slot_offset": "0x91ec",
+        "calls": [
+          "0x1398",
+          "0x13a4"
+        ]
+      }
+    },
+    "ae6fcd2308bc34f020ab564857b8199afe94857d359d90f18dc5af4ff1fc3cb4": {
+      "examined_in": "iPad13-19A346-ipad13dcp.im4p",
+      "start": "0x1bb534",
+      "matches": [
+        "iPad13-19A346-ipad13dcp.im4p"
+      ],
+      "control_reads": {
+        "0x9b2": "rmw_bit16",
+        "0x9d2": "rmw_bit7",
+        "0x9f6": "rmw_bit10",
+        "0x42b0": "rmw_bit12",
+        "0x42e8": "rmw_bit12",
+        "0x43b2": "rmw_bit12"
+      },
+      "descriptor": "0x1bb404",
+      "row_count": 6,
+      "lec": "0x16c2",
+      "lec_callback": "0x2370",
+      "exit_landmarks": [
+        [
+          "0x16ea"
+        ],
+        [
+          "0x1a1a",
+          "0x1a36",
+          "0x1a3a"
+        ]
+      ],
+      "spi": "0x1a46",
+      "spi_callback": "0x241a",
+      "send": "0x1b3c",
+      "send_target": "0x120a",
+      "direct_spi_or_send": [
+        "0x1b3c"
+      ],
+      "spi_irq": {
+        "vector": 48,
+        "handler": "0x12d4",
+        "callback_slot_offset": "0x91b4",
+        "calls": [
+          "0x1334",
+          "0x1340"
+        ]
+      }
+    },
+    "2779f2b8a3127826799eef757013be1216b33cf21cb04e3fc5d79f8a8ba45da7": {
+      "examined_in": "iPad13-19A346-ipad13dcp.im4p",
+      "start": "0x1c2082",
+      "matches": [
+        "iPad13-19A346-ipad13dcp.im4p"
+      ],
+      "control_reads": {
+        "0x7ea": "cache_bit20",
+        "0xa50": "rmw_bit16",
+        "0xa72": "rmw_bit7",
+        "0xa98": "rmw_bit10",
+        "0xb6a": "test_bit20",
+        "0x2a44": "test_bit6",
+        "0x4ba4": "rmw_bit12",
+        "0x4bdc": "rmw_bit12",
+        "0x4ca6": "rmw_bit12"
+      },
+      "descriptor": "0x1c1f1e",
+      "row_count": 6,
+      "lec": "0x198a",
+      "lec_callback": "0x26a2",
+      "exit_landmarks": [
+        [
+          "0x19b2"
+        ],
+        [
+          "0x1ce2",
+          "0x1cfe",
+          "0x1d02"
+        ]
+      ],
+      "spi": "0x1d0e",
+      "spi_callback": "0x274c",
+      "send": "0x1e04",
+      "send_target": "0x12e6",
+      "direct_spi_or_send": [
+        "0x1e04"
+      ],
+      "spi_irq": {
+        "vector": 48,
+        "handler": "0x13b0",
+        "callback_slot_offset": "0x91e8",
+        "calls": [
+          "0x1410",
+          "0x141c"
+        ]
+      }
+    },
+    "c0aa8adb76222f6a42ee21ad333d2bed67376a7f8ca421f48453f2055915d279": {
+      "examined_in": "iPad13-24C69-ipad13dcp.im4p",
+      "start": "0x3221e8",
+      "matches": [
+        "iPad13-24C69-ipad13dcp.im4p"
+      ],
+      "control_reads": {
+        "0x9a2": "rmw_bit16",
+        "0x9c2": "rmw_bit7",
+        "0x9e6": "rmw_bit10",
+        "0x4248": "rmw_bit12",
+        "0x4280": "rmw_bit12",
+        "0x434e": "rmw_bit12"
+      },
+      "descriptor": "0x328b4c",
+      "row_count": 6,
+      "lec": "0x1686",
+      "lec_callback": "0x2380",
+      "exit_landmarks": [
+        [
+          "0x16ae"
+        ],
+        [
+          "0x19dc",
+          "0x19f8",
+          "0x19fc"
+        ]
+      ],
+      "spi": "0x1a08",
+      "spi_callback": "0x242a",
+      "send": "0x1b02",
+      "send_target": "0x11d2",
+      "direct_spi_or_send": [
+        "0x1b02"
+      ],
+      "spi_irq": {
+        "vector": 48,
+        "handler": "0x1298",
+        "callback_slot_offset": "0x91b8",
+        "calls": [
+          "0x12f8",
+          "0x1304"
+        ]
+      }
+    },
+    "0df0a04a4243b4fa38d838936e338098a9bc3b98d6d497a1d001433a88c09281": {
+      "examined_in": "iPad13-24C69-ipad13dcp.im4p",
+      "start": "0x328c7c",
+      "matches": [
+        "iPad13-24C69-ipad13dcp.im4p"
+      ],
+      "control_reads": {
+        "0x7fe": "cache_bit20",
+        "0xa0c": "rmw_bit16",
+        "0xa2e": "rmw_bit7",
+        "0xa54": "rmw_bit10",
+        "0xb26": "test_bit20",
+        "0x2ace": "test_bit6",
+        "0x4c28": "rmw_bit12",
+        "0x4c60": "rmw_bit12",
+        "0x4d2e": "rmw_bit12"
+      },
+      "descriptor": "0x330026",
+      "row_count": 6,
+      "lec": "0x191a",
+      "lec_callback": "0x279a",
+      "exit_landmarks": [
+        [
+          "0x1942"
+        ],
+        [
+          "0x1c70",
+          "0x1c8c",
+          "0x1c90"
+        ]
+      ],
+      "spi": "0x1c9c",
+      "spi_callback": "0x2844",
+      "send": "0x1d96",
+      "send_target": "0x1272",
+      "direct_spi_or_send": [
+        "0x1d96"
+      ],
+      "spi_irq": {
+        "vector": 48,
+        "handler": "0x1338",
+        "callback_slot_offset": "0x91ec",
+        "calls": [
+          "0x1398",
+          "0x13a4"
+        ]
+      }
+    }
+  }
+}
