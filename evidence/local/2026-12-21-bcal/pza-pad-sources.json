@@ -1,0 +1,161 @@
+{
+  "18E199-ipad13.dcp": [
+    {
+      "entry": "0x11dd60",
+      "count_offset": "0x176",
+      "read_sites": {
+        "0x11e224": 1,
+        "0x11e5bc": 1,
+        "0x11e714": 2016
+      },
+      "conditional": "0x11e71c",
+      "different_words": 4032,
+      "other_differences": 0,
+      "restored": true
+    },
+    {
+      "entry": "0x122948",
+      "count_offset": "0x18e",
+      "read_sites": {
+        "0x122e08": 1,
+        "0x1231a0": 1,
+        "0x1232f8": 2016
+      },
+      "conditional": "0x123300",
+      "different_words": 4032,
+      "other_differences": 0,
+      "restored": true
+    }
+  ],
+  "21A559-t600x.dcp": [
+    {
+      "entry": "0x151240",
+      "count_offset": "0x176",
+      "read_sites": {
+        "0x15170c": 1,
+        "0x151ab0": 1,
+        "0x151c08": 2016
+      },
+      "conditional": "0x151c10",
+      "different_words": 4032,
+      "other_differences": 0,
+      "restored": true
+    },
+    {
+      "entry": "0x157be8",
+      "count_offset": "0x196",
+      "read_sites": {
+        "0x1580b0": 1,
+        "0x158454": 1,
+        "0x1585ac": 2016
+      },
+      "conditional": "0x1585b4",
+      "different_words": 4032,
+      "other_differences": 0,
+      "restored": true
+    }
+  ],
+  "23A344-t602x.dcp": [
+    {
+      "entry": "0x17c2b8",
+      "count_offset": "0x19e",
+      "read_sites": {
+        "0x17c740": 1,
+        "0x17cac8": 1,
+        "0x17cbfc": 2016
+      },
+      "conditional": "0x17cc04",
+      "different_words": 4032,
+      "other_differences": 0,
+      "restored": true
+    }
+  ],
+  "24B2083-t8132.dcp": [
+    {
+      "entry": "0x278244",
+      "count_offset": "0x19e",
+      "read_sites": {
+        "0x2787f8": 1,
+        "0x278c40": 1,
+        "0x278da0": 2016
+      },
+      "conditional": "0x278da8",
+      "different_words": 4032,
+      "other_differences": 0,
+      "restored": true
+    }
+  ],
+  "26C62-t600x.dcp": [
+    {
+      "entry": "0x28b174",
+      "count_offset": "0x17e",
+      "read_sites": {
+        "0x28b6a8": 1,
+        "0x28baa4": 1,
+        "0x28bbe8": 2016
+      },
+      "conditional": "0x28bbf0",
+      "different_words": 4032,
+      "other_differences": 0,
+      "restored": true
+    },
+    {
+      "entry": "0x2902fc",
+      "count_offset": "0x19e",
+      "read_sites": {
+        "0x29082c": 1,
+        "0x290c14": 1,
+        "0x290d64": 2016
+      },
+      "conditional": "0x290d6c",
+      "different_words": 4032,
+      "other_differences": 0,
+      "restored": true
+    }
+  ],
+  "26C62-t605x.bundle": [
+    {
+      "entry": "0x2ef2d4",
+      "count_offset": "0x19e",
+      "read_sites": {
+        "0x2ef7f4": 1,
+        "0x2efbe4": 1,
+        "0x2efd5c": 2016
+      },
+      "conditional": "0x2efd68",
+      "different_words": 4032,
+      "other_differences": 0,
+      "restored": true
+    }
+  ],
+  "26C62-t8142.bundle": [
+    {
+      "entry": "0x2eed60",
+      "count_offset": "0x19e",
+      "read_sites": {
+        "0x2ef280": 1,
+        "0x2ef670": 1,
+        "0x2ef7e8": 2016
+      },
+      "conditional": "0x2ef7f4",
+      "different_words": 4032,
+      "other_differences": 0,
+      "restored": true
+    }
+  ],
+  "26D5036g-t8132.dcp": [
+    {
+      "entry": "0x2c8da0",
+      "count_offset": "0x19e",
+      "read_sites": {
+        "0x2c92c0": 1,
+        "0x2c96b0": 1,
+        "0x2c9828": 2016
+      },
+      "conditional": "0x2c9834",
+      "different_words": 4032,
+      "other_differences": 0,
+      "restored": true
+    }
+  ]
+}

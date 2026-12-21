@@ -157,7 +157,7 @@ def fetch(spec):
     return data.raw[:count]
 
 
-def replay(d, base, control, state, entry, valid, samples, begin, end, late):
+def packer_fixture(d, base, state, entry, valid, samples, begin):
     m = uc.Uc(uc.UC_ARCH_ARM64, uc.UC_MODE_ARM)
     m.ctl_set_cpu_model(arm.UC_CPU_ARM64_MAX)
     page = begin & ~4095
@@ -183,6 +183,11 @@ def replay(d, base, control, state, entry, valid, samples, begin, end, late):
     put(m, STREAM, "Q", OUTPUT)
     raw = state[0xF9C : 0xF9C + SIZE]
     m.mem_write(OBJ + samples, raw)
+    return m, out, shared, raw
+
+
+def replay(d, base, control, state, entry, valid, samples, begin, end, late):
+    m, out, shared, raw = packer_fixture(d, base, state, entry, valid, samples, begin)
     # Execute the control-building fragment separately, without calling external services.
     built = []
     for v in (0, 1):

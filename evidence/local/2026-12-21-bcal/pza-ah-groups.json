@@ -1,0 +1,74 @@
+{
+  "factory_writes": 842,
+  "scenarios": 9,
+  "active_set_direct_writes": 0,
+  "frame_pza_writes": 0,
+  "static_exact_match": true,
+  "mode": {
+    "name": "BLMAHMode",
+    "site": "0x2d06c0",
+    "callback": "0x2d0b48"
+  },
+  "groups": {
+    "adjacent": {
+      "groups": 9,
+      "shared_mode_field": [
+        0,
+        1,
+        3
+      ],
+      "after_restart_writes": 1020,
+      "reciprocal_code": 113595,
+      "forced_m3_sums": [
+        10,
+        26,
+        42,
+        58,
+        74,
+        90,
+        106,
+        122,
+        138
+      ]
+    },
+    "interleaved": {
+      "groups": 9,
+      "shared_mode_field": [
+        0,
+        1,
+        3
+      ],
+      "after_restart_writes": 1020,
+      "reciprocal_code": 113595,
+      "forced_m3_sums": [
+        58,
+        62,
+        66,
+        70,
+        74,
+        78,
+        82,
+        86,
+        90
+      ]
+    },
+    "six": {
+      "groups": 6,
+      "shared_mode_field": [
+        0,
+        1,
+        3
+      ],
+      "after_restart_writes": 1020,
+      "reciprocal_code": 170393,
+      "forced_m3_sums": [
+        21,
+        57,
+        93,
+        129,
+        165,
+        201
+      ]
+    }
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "live": {
+    "BLMStandbyEnable": false,
+    "BLMPowergateEnable": true,
+    "BLMAHMode": 2,
+    "PCC2DEnable": true,
+    "ModeBlm": 0,
+    "enableLAC": true,
+    "enableBLMSloper": true,
+    "IOMFBSupports2DBL": true
+  },
+  "entry": {
+    "name": "BLMStandbyEnable",
+    "site": "0x2d06e8",
+    "callback": "0x2d09b0"
+  },
+  "simulated": {
+    "factory": {
+      "nonzero_current": 4032,
+      "pending": 0,
+      "transitions": [
+        {
+          "state": 1,
+          "ctrl": "0x1003c",
+          "direct_writes": [
+            "0x10"
+          ],
+          "events": [
+            [
+              24,
+              14,
+              0
+            ]
+          ],
+          "dcp_flags": [
+            1,
+            0,
+            1
+          ],
+          "guard_status": "0x8000000b",
+          "valid_after_refusal": 0,
+          "callback": "BLM On --> Standby"
+        },
+        {
+          "state": 2,
+          "ctrl": "0x1103c",
+          "direct_writes": [
+            "0x10",
+            "0x5c",
+            "0x58"
+          ],
+          "events": [
+            [
+              24,
+              15,
+              0
+            ]
+          ],
+          "dcp_flags": [
+            1,
+            0,
+            1
+          ],
+          "guard_status": "0x8000000b",
+          "valid_after_refusal": 0,
+          "callback": "BLM Standby --> On"
+        }
+      ],
+      "wake_service_stub": [
+        6
+      ],
+      "quiesce_event_flags": [
+        1,
+        1,
+        1
+      ],
+      "power_off_accepts_factory": true
+    },
+    "staged": {
+      "nonzero_current": 0,
+      "pending": 2,
+      "transitions": [
+        {
+          "state": 1,
+          "ctrl": "0x1003c",
+          "direct_writes": [
+            "0x10"
+          ],
+          "events": [
+            [
+              24,
+              14,
+              0
+            ]
+          ],
+          "dcp_flags": [
+            1,
+            0,
+            1
+          ],
+          "guard_status": "0x8000000b",
+          "valid_after_refusal": 0,
+          "callback": "BLM On --> Standby"
+        },
+        {
+          "state": 2,
+          "ctrl": "0x1103c",
+          "direct_writes": [
+            "0x10",
+            "0x5c",
+            "0x58"
+          ],
+          "events": [
+            [
+              24,
+              15,
+              0
+            ]
+          ],
+          "dcp_flags": [
+            1,
+            0,
+            1
+          ],
+          "guard_status": "0x8000000b",
+          "valid_after_refusal": 0,
+          "callback": "BLM Standby --> On"
+        }
+      ],
+      "wake_service_stub": [
+        6
+      ],
+      "quiesce_event_flags": [
+        1,
+        1,
+        1
+      ],
+      "power_off_accepts_factory": true
+    }
+  }
+}
