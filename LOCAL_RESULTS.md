@@ -4,6 +4,14 @@ Dot 的待验证问题见 [LOCAL_EXPERIMENTS.md](LOCAL_EXPERIMENTS.md)。本页�
 
 ## 2026-12-21 · J604 · macOS 27.4（26D5036g）
 
+### 二维温度表、相邻背光数据与跨代控制字
+
+[二维温度表的重装](evidence/local/2026-12-21-bcal/pza-temperature-route.md) · 本机报告二维温度补偿开启。模拟中的属性变化写入独立 18×18 网格及其附属数据，共 344 个字，保留 PZA 重装位和两组表。实机未切换。
+
+[相邻第 54、55、57 号块](evidence/local/2026-12-21-bcal/pza-indirect-inputs.md) · 第 54、55 号块使用独立 LUS 行缓冲，第 57 号块的复制范围止于 PZA 样本之前。这些接收路径未提供 S3 至 S6 的独立补零入口。
+
+[M5 控制字与外接 T8150](evidence/local/2026-12-21-bcal/pza-split-bits.md) · 两份 M5 固件仍用同一个有效值生成第 2 至 5 位。两段 M3 共 22 处直接写入保留这四位。外接 T8150 的 BCAL、BLAH 调用号均比 Mac 少 1，对应描述符的长度分别相同。
+
 ### 启动参数与唤醒重装
 
 [启动、唤醒和 SPI 完成通知](evidence/local/2026-12-21-bcal/pza-boot-switch.md) · 通用启动属性晚于首次上电配置。核对 324 个常规属性和较早的背光专用参数，未发现只选择 S3 至 S6 的项。冷启动清固件对象，唤醒仍可重装其缓存中的原表。SPI 两路中断与发送和接收完成定义一致。实机未切换。
