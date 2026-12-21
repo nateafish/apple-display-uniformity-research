@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 21 日 14:00，北京时间）
+## 当前结论与恢复点（12 月 21 日 14:10，北京时间）
 
-**最新一轮：** 14:00 核对 RGB 合成旁路的公开契约：[AppKit `behindWindow`](https://developer.apple.com/documentation/appkit/nsvisualeffectview/blendingmode-swift.enum/behindwindow)确实跨窗口混合/模糊，但相叠的同类视图由层级更低者胜出；这不承诺三个独立公共视图串联读取上一步结果。[Core Animation `backgroundFilters`](https://developer.apple.com/documentation/quartzcore/calayer/backgroundfilters)提供背景滤镜，但描述的通常是父图层内容，并不承诺把背景矩阵应用到其他进程窗口。不能简单拼两个 API 文档就把已有 LX-01 的私有合成验证宣称成公共跨窗口 RGB，也不能用此说明本机正常接口没有任何办法。仍以已通过的双窗口 SDR 样机作为合成对照（不是扫描输出），不改实机配置、不把此旁路取代 PZA 研究。
+**最新一轮：** 14:10 复核四条最新 Codex 记录：[旧款 Pro Display XDR](evidence/local/2026-12-21-bcal/pza-legacy-xdr.md)确有一组分支把 3×3 处理的旁路从另一项选择拆开；单独控制是同厂正例，无法对应到 J604 的 S3–S6。[内屏可见统计](evidence/local/2026-12-21-bcal/pza-readout-scope.md)可查亮度与睡醒行为，未见可识别的逐区采用状态；[主机亮度路径](evidence/local/2026-12-21-bcal/pza-host-observation.md)仍只证实全局标量。[启动控制和厂商数据](evidence/local/2026-12-21-bcal/pza-boot-inputs.md)未发现单独电流输入，厂商数据仍整份交付。此前的假成功证据（函数返回、统计正常、开关同名）均不能升级。阶段决定：非实机探索优先追有已知正常可调用上游的空间图像路径，不再按相邻字段重复试探。无设备操作。
+
+- 14:00 核对 RGB 合成旁路的公开契约：[AppKit `behindWindow`](https://developer.apple.com/documentation/appkit/nsvisualeffectview/blendingmode-swift.enum/behindwindow)确实跨窗口混合/模糊，但相叠的同类视图由层级更低者胜出；这不承诺三个独立公共视图串联读取上一步结果。[Core Animation `backgroundFilters`](https://developer.apple.com/documentation/quartzcore/calayer/backgroundfilters)提供背景滤镜，但描述的通常是父图层内容，并不承诺把背景矩阵应用到其他进程窗口。不能简单拼两个 API 文档就把已有 LX-01 的私有合成验证宣称成公共跨窗口 RGB，也不能用此说明本机正常接口没有任何办法。仍以已通过的双窗口 SDR 样机作为合成对照（不是扫描输出），不改实机配置、不把此旁路取代 PZA 研究。
 
 - 13:50 补查贴近刘海形状的像素路径。[Apple US10283062《Display with pixel dimming for curved edges》](https://patents.justia.com/patent/10283062)描述显示硬件把像素亮度与按样条边界计算的空间因子相乘，用来平滑弧形边缘。该因子按几何位置而非逐屏相机测量，无当前灰阶选择的证据；即使量产存在同类模块，也不能把几何边缘抗锯齿直接当成刘海下方亮斑校正、用户可写地图或 BCAL/PZA。从图形边缘过渡走向面板内部补偿，至少须有正常的独立任意区域配置或从实测得到的增益图证据。本轮将该专利保留为像素乘法的结构对照，不升格为 M4 候选入口。未操作设备。
 
