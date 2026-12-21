@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 22 日 00:10，北京时间）
+## 当前结论与恢复点（12 月 22 日 00:40，北京时间）
 
-**最新一轮：** 00:10 将 [22:40 的基线](https://github.com/nateafish/apple-display-uniformity-research/commit/f1e33f619f691d68f8ab8de89263451b3497d12b)与本轮开始时的 [main](https://github.com/nateafish/apple-display-uniformity-research/commit/2e6b24105e4d24de0131b76849567d9085338119)做完整文件差异核对：两次提交只改了研究笔记，没有尚未纳入索引的实机或源证文件。已排查的退出码、作业完成和温度状态均不重复解读。恢复点：优先核对能对应同一 J604 正常状态的 BCAL 交付或消费新证据，或有确切文档的独立控制；若没有新增，只登记检查状态，不追加旁支或旧数据计算。未动设备。
+**最新一轮：** 00:40 核对主分支与 [00:10 基线](https://github.com/nateafish/apple-display-uniformity-research/commit/0cf1c602fe5627aaaf8e28ea9feb1e402ca0e843)一致，没有新本机结果。复查 [Asahi 的 M4 设备支持表](https://github.com/AsahiLinux/docs/blob/main/docs/platform/feature-support/m4.md#m4-devices)：14 英寸基础 M4 MacBook Pro 仍列启动帧缓冲，完整内屏驱动与亮度均待支持。该公开路径目前不能为目标机提供对照性的分区电流观察或控制；不据此推断 macOS 内部不存在支持。后续只在出现具体支持变更或新的正常 J604 证据时重开对应分支。未复算、未操作设备。
+
+- 00:10 将 [22:40 的基线](https://github.com/nateafish/apple-display-uniformity-research/commit/f1e33f619f691d68f8ab8de89263451b3497d12b)与本轮开始时的 [main](https://github.com/nateafish/apple-display-uniformity-research/commit/2e6b24105e4d24de0131b76849567d9085338119)做完整文件差异核对：两次提交只改了研究笔记，没有尚未纳入索引的实机或源证文件。已排查的退出码、作业完成和温度状态均不重复解读。恢复点：优先核对能对应同一 J604 正常状态的 BCAL 交付或消费新证据，或有确切文档的独立控制；若没有新增，只登记检查状态，不追加旁支或旧数据计算。未动设备。
 
 - 12 月 21 日 23:40 回到同一 J604 构建 26D5036g 的[自然启动证据](evidence/m4-fdr-loader-observed.md)，区分逐屏来源与本机加载：两条 FFR/PDCc 回退发生在系统 OD 文件打开之后、下一系统文件打开之前，且解析器在该区间使用的是同一个读取流；它们证明系统 OD 被处理，不证明逐屏 FDR 返回样本。两条 FDR 提示只证实发起请求，不能与已找到的逐屏 ADCL 记录拼接成「本次启动已加载 S3–S6」。这份既有启动窗口已收束，不复查；如以后自然出现新的正常状态，优先比较是否有匹配面板的 BCAL 交付与消费证据，而不是看进程退出或 OD/FFR 处理。本机索引未更新，无新控制入口，不复算、不操作设备。
 
