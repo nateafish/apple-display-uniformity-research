@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 21 日 10:50，北京时间）
+## 当前结论与恢复点（12 月 21 日 11:00，北京时间）
 
-**最新一轮：** 10:50 找到实际硬件正例：[Synaptics SB7900，SID 2025 P-56，图 1、6、7 与表 1](https://sid.org/Portals/sid/Files/SID-Digest/docs/P-56.pdf)。车载 LCD 芯片先算随画面改变的分区目标，再在背光输出路径按 LED 做静态均匀度修正；LCD 图像处理走并行路径。作者还用实测全亮图检查四组分区图重建，不能匹配则弃用。实测 600 nit 的不均匀度 `1−Lmin/Lmax` 从未校正 40.89%、传统校正 14.14% 到该方法 5.66%；100/1000 nit 亦有类似结果。它推翻「局部调光与分区均匀度必须二选一」的通用推论，但论文的动态局部调光证据是结构图，不是复杂混合画面跨帧实测；无终端用户 API 或 M4 同构证据。优先追该结构的亮度修正位于重建使用的背光估计之前还是之后，并保留实拍全亮作模型检验而非反推 PZA。未操作设备。
+**最新一轮：** 11:00 交叉核对 SB7900：[原厂产品说明](https://www.synaptics.com/company/news/synaptics-launches-smartbridge-sb7900-local-dimming-ic-enable-larger-higher-contrast-higher-resolution-automotive-touch-displays)确认芯片同时驱动背光与 LCD，并使图像参数与背光计算同步，但未说明逐区修正后的值是否反馈至 LCD 亮度重建。标准 eDP 输入和 AUX 支持本身不是逐区写入协议。[同组作者专利 US12592205B2](https://patentsgazette.uspto.gov/week13/OG/html/1544-5/US12592205-20260331.html)用同一位置四灯／两灯／一灯的相对实测拟合扩散滤波器；这与论文用于拼装逐灯响应的四组测试图不是一回事。前者标定光扩散，后者与其结合算逐 LED 修正；两者不是同一张表，也不能据此给 M4 的 PSFA/PZA 推定字段。结论维持：同管线两类功能可设计共存，写入与重建反馈均无可迁移的公开证据。未操作设备。
+
+- 10:50 找到实际硬件正例：[Synaptics SB7900，SID 2025 P-56，图 1、6、7 与表 1](https://sid.org/Portals/sid/Files/SID-Digest/docs/P-56.pdf)。车载 LCD 芯片先算随画面改变的分区目标，再在背光输出路径按 LED 做静态均匀度修正；LCD 图像处理走并行路径。作者还用实测全亮图检查四组分区图重建，不能匹配则弃用。实测 600 nit 的不均匀度 `1−Lmin/Lmax` 从未校正 40.89%、传统校正 14.14% 到该方法 5.66%；100/1000 nit 亦有类似结果。它推翻「局部调光与分区均匀度必须二选一」的通用推论，但论文的动态局部调光证据是结构图，不是复杂混合画面跨帧实测；无终端用户 API 或 M4 同构证据。优先追该结构的亮度修正位于重建使用的背光估计之前还是之后，并保留实拍全亮作模型检验而非反推 PZA。未操作设备。
 
 - 10:40 找到一个已经量产、但不满足本项目约束的对照。[ASUS PA32UCXR 原厂手册 §3.1.2 Image / Settings](https://dlcdnets.asus.com/pub/ASUS/LCD%20Monitors/PA32UCXR/PA32UCXR_UG_English.pdf?model=PA32UCXR#page=43)有公开的 `Uniformity Compensation` 显示器菜单，但明确要求关掉它才能启用 `Dynamic Dimming`。这个对照确认厂商可以提供正常的均匀度开关，却不证明能边做局部调光边启用此均匀度模式，也不证明开关对应分区电流偏移或允许导入自定义图。该方法不作为 M4 PZA 目标的等效解；后续优先找两种功能能独立共存且有实测的对照。未操作设备。
 
