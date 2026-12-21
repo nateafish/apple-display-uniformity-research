@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 21 日 19:20，北京时间）
+## 当前结论与恢复点（12 月 21 日 19:30，北京时间）
 
-**最新一轮：** 19:20 补两台量产设备的能力对照。[ASUS PA32UCX 手册 §3.1「Uniformity Compensation」](https://dlcdnets.asus.com/pub/ASUS/LCD%20Monitors/PA32UCX/PA32UCX_English.pdf#page=27)明确有用户可选空间均匀补偿，但启用须关 Dynamic Dimming 和 HDR，不能作为两者同开范例。[EIZO CG1](https://www.eizo.com/products/coloredge/cg1/)宣称 DUE 校正全屏各色调差异，仍可用于 HDR，但明确在不使用局部调光的架构下达到目标。反过来，[苹果 Studio Display XDR 白皮书](https://www.apple.com/studio-display-xdr/pdf/Studio_Display_XDR_Technology_Overview_White_Paper.pdf#page=8)描述的是出厂校准所有 2304 分区、与局部背光控制共存，并未提供用户 2D 调整。设备存在均匀补偿、用户能开关、能与局调同时工作，是三个不同条件；后续查替代方案优先确认第三点，不用他厂设置反推 J604。没有新本机结果或设备操作。
+**最新一轮：** 19:30 核对 [Codex 新的寄存器流对照](evidence/local/2026-12-21-bcal/pza-register-stream-mode.md)及此前[首个 LEC 作业](evidence/local/2026-12-21-bcal/pza-first-lec.md)。显示运行模式安装的三处队列是批量传输上下文；已追到的 PZA 电流表走同一配置流的直接写出，不经过这条批量数据队列，且地址上下文由 S1/S2 与共用参数共同使用。并非找到另一份独立电流表或普通用户控制。把两份证据合看：能解释软件怎样形成并送出表，也能定位作业提交，但首个作业模拟保留了起始选择状态而非读取/确认表；两个软件事件拼接并不能证明硬件实际采用或关闭了哪一组。新证据让普通运行模式队列降级，不做重放、寄存器修改或用于规避保护的路径追踪；仍看正常可观测性和等效实现。
+
+- 19:20 补两台量产设备的能力对照。[ASUS PA32UCX 手册 §3.1「Uniformity Compensation」](https://dlcdnets.asus.com/pub/ASUS/LCD%20Monitors/PA32UCX/PA32UCX_English.pdf#page=27)明确有用户可选空间均匀补偿，但启用须关 Dynamic Dimming 和 HDR，不能作为两者同开范例。[EIZO CG1](https://www.eizo.com/products/coloredge/cg1/)宣称 DUE 校正全屏各色调差异，仍可用于 HDR，但明确在不使用局部调光的架构下达到目标。反过来，[苹果 Studio Display XDR 白皮书](https://www.apple.com/studio-display-xdr/pdf/Studio_Display_XDR_Technology_Overview_White_Paper.pdf#page=8)描述的是出厂校准所有 2304 分区、与局部背光控制共存，并未提供用户 2D 调整。设备存在均匀补偿、用户能开关、能与局调同时工作，是三个不同条件；后续查替代方案优先确认第三点，不用他厂设置反推 J604。没有新本机结果或设备操作。
 
 - 19:10 复核一个不用拆屏的背光时序观测思路，先给它明确边界。[Zhao 等，Optics Express 2024](https://pubmed.ncbi.nlm.nih.gov/38859422/)在 8×20 Mini-LED 原型上独立调制背光，证实通过前方液晶仍可由滚动快门恢复其约 34 kHz 时序；这是该原型刻意发送的信号，不是 Mac 的频率。离线关系：若一个短时间窗内液晶透过率 `T` 固定、相机黑位已扣除，则 `Y(t)=T·B(t)`，谐波振幅除以均值可消去 `T`。若 PZA 仅按比例改同一波形的电流与光强，归一波形同样会不变，因此时序读出最多能检验分组／调制是否变化，独自不能测出绝对分区电流或 PZA 是否关闭。现有长曝光历史照不提供这种时序，不能事后拿来分析。未安排拍摄、购买仪器或切换设备。
 
