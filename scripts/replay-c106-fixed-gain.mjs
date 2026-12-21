@@ -32,7 +32,14 @@ function evaluateFixedGain(csv) {
       const scores=g.flatMap(t=>[["A","B"],["B","A"]].map(([a,b])=>{
         const obs=f=>tones.map(key=>{const v=t[s][f][key];if(!Number.isFinite(v))throw Error("Missing tone");return v;});
         const train=obs(a),test=obs(b);
-        return {baseline:loss(test),fixed:loss(test,mid(train)),oracleFixed:loss(test,mid(test)),perGray:loss(test.map((v,i)=>v-train[i]))};
+        const sharedLoss=peers=>{
+          const included=peers.filter(p=>p!==t);
+          if(!included.length)throw Error("Shared tone model requires another tile");
+          const shared=tones.map(key=>mean(included.map(p=>p[s][a][key]-p[s][a].white)));
+          const offset=mid(train.map((v,i)=>v-shared[i]));
+          return loss(test.map((v,i)=>v-shared[i]),offset);
+        };
+        return {baseline:loss(test),fixed:loss(test,mid(train)),sharedAll:sharedLoss(data),sharedGroup:sharedLoss(g),oracleFixed:loss(test,mid(test)),perGray:loss(test.map((v,i)=>v-train[i]))};
       }));
       result[name][s]={...Object.fromEntries(Object.keys(scores[0]).map(key=>[key,mean(scores.map(r=>r[key]))])),improved:scores.filter(r=>r.fixed<r.baseline).length,nSplits:scores.length};
     }
