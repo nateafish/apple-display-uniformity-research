@@ -1,0 +1,313 @@
+{
+  "frame_properties": {
+    "245": [
+      "BLMAHOutputLogEnable",
+      "0x2d0da8"
+    ],
+    "199": [
+      "BLMAHOutputFreq",
+      "0x2d0d28"
+    ],
+    "246": [
+      "BLMAHStatsLogEnable",
+      "0x2d0cb4"
+    ]
+  },
+  "panel_registry_flags_observed": {
+    "BLMAHOutputLogEnable": false,
+    "BLMAHStatsLogEnable": false,
+    "enableLAC": true,
+    "enableBLMSloper": true
+  },
+  "panel_matched_ADCL_top_level_counts": {
+    "BCAL": 1,
+    " PRC": 72,
+    "PSFM": 1,
+    "PSFA": 1
+  },
+  "staged_kernel_profiles": {
+    "47": [
+      "iomfb_fdr_loader"
+    ],
+    "96": [
+      "iomfb_fdr_loader"
+    ]
+  },
+  "RXTK": {
+    "payload_version_in_parser_0x1bb44c": 2,
+    "scale_at_payload_relative": "0x8",
+    "six_words_at_payload_relative": "0x4c",
+    "axis_destinations": [
+      "0x6b5714",
+      "0x6b56d0"
+    ],
+    "control_bits": [
+      21,
+      22
+    ]
+  },
+  "protected_half_open_ranges": [
+    [
+      "0x6b4010",
+      "0x6b4014"
+    ],
+    [
+      "0x6b42c4",
+      "0x6b42c8"
+    ],
+    [
+      "0x6b44c8",
+      "0x6b454c"
+    ],
+    [
+      "0x6b8800",
+      "0x6be680"
+    ],
+    [
+      "0x6c0b40",
+      "0x6d4640"
+    ]
+  ],
+  "model": "Mac16,1",
+  "build": "26D5036g",
+  "text_half_open": [
+    "0x2c587c",
+    "0x2d8f50"
+  ],
+  "helpers": {
+    "0x1a3a7c": 39,
+    "0x1a3ca8": 5
+  },
+  "groups": {
+    "RXTK_v1": 6,
+    "RXTK_default": 6,
+    "RXTK_v2": 6,
+    "M3_shared": 16,
+    "LUS": 1,
+    "temperature_axis": 8,
+    "temperature_grid": 1
+  },
+  "dynamic_count_sites": 14,
+  "site_to_group_stream_offset_word_count": {
+    "0x2c8768": [
+      "RXTK_v1",
+      "0x6b56fc",
+      "block96+0x34"
+    ],
+    "0x2c8780": [
+      "RXTK_v1",
+      "0x6b5714",
+      "block96+0x34"
+    ],
+    "0x2c879c": [
+      "RXTK_v1",
+      "0x6b572c",
+      "block96+0x34 - 1"
+    ],
+    "0x2c87b4": [
+      "RXTK_v1",
+      "0x6b56b8",
+      "block96+0x38"
+    ],
+    "0x2c87cc": [
+      "RXTK_v1",
+      "0x6b56d0",
+      "block96+0x38"
+    ],
+    "0x2c87e8": [
+      "RXTK_v1",
+      "0x6b56e8",
+      "block96+0x38 - 1"
+    ],
+    "0x2c8a00": [
+      "RXTK_default",
+      "0x6b56fc",
+      6
+    ],
+    "0x2c8a14": [
+      "RXTK_default",
+      "0x6b5714",
+      6
+    ],
+    "0x2c8a28": [
+      "RXTK_default",
+      "0x6b572c",
+      5
+    ],
+    "0x2c8a3c": [
+      "RXTK_default",
+      "0x6b56b8",
+      6
+    ],
+    "0x2c8a50": [
+      "RXTK_default",
+      "0x6b56d0",
+      6
+    ],
+    "0x2c8a64": [
+      "RXTK_default",
+      "0x6b56e8",
+      5
+    ],
+    "0x2c8ba4": [
+      "RXTK_v2",
+      "0x6b56fc",
+      6
+    ],
+    "0x2c8bb8": [
+      "RXTK_v2",
+      "0x6b5714",
+      6
+    ],
+    "0x2c8bcc": [
+      "RXTK_v2",
+      "0x6b572c",
+      5
+    ],
+    "0x2c8be0": [
+      "RXTK_v2",
+      "0x6b56b8",
+      6
+    ],
+    "0x2c8bf4": [
+      "RXTK_v2",
+      "0x6b56d0",
+      6
+    ],
+    "0x2c8c08": [
+      "RXTK_v2",
+      "0x6b56e8",
+      5
+    ],
+    "0x2c9cb4": [
+      "LUS",
+      "0x6e8000",
+      200
+    ],
+    "0x2cd0d0": [
+      "M3_shared",
+      "0x7aa36c",
+      11
+    ],
+    "0x2cd0f0": [
+      "M3_shared",
+      "0x7aa340",
+      11
+    ],
+    "0x2cd110": [
+      "M3_shared",
+      "0x7aa398",
+      10
+    ],
+    "0x2cd6ec": [
+      "M3_shared",
+      "0x7aa3e4",
+      70
+    ],
+    "0x2cd710": [
+      "M3_shared",
+      "0x7aa4fc",
+      70
+    ],
+    "0x2cd818": [
+      "M3_shared",
+      "0x7aa614",
+      16
+    ],
+    "0x2cdbb4": [
+      "M3_shared",
+      "0x7aa3e4",
+      70
+    ],
+    "0x2cdbd8": [
+      "M3_shared",
+      "0x7aa4fc",
+      70
+    ],
+    "0x2cddb0": [
+      "M3_shared",
+      "0x7aa654",
+      16
+    ],
+    "0x2ce170": [
+      "M3_shared",
+      "0x7aa3e4",
+      70
+    ],
+    "0x2ce190": [
+      "M3_shared",
+      "0x7aa4fc",
+      70
+    ],
+    "0x2ce2dc": [
+      "M3_shared",
+      "0x7aa614",
+      11
+    ],
+    "0x2ce320": [
+      "M3_shared",
+      "0x7aa654",
+      11
+    ],
+    "0x2cf5dc": [
+      "temperature_axis",
+      "0x6b4c38",
+      "axis count"
+    ],
+    "0x2cf5fc": [
+      "temperature_axis",
+      "0x6b4bb0",
+      "axis count"
+    ],
+    "0x2cf614": [
+      "temperature_axis",
+      "0x6b4c38",
+      "axis count"
+    ],
+    "0x2cf62c": [
+      "temperature_axis",
+      "0x6b4bb0",
+      "axis count"
+    ],
+    "0x2cf6c4": [
+      "temperature_axis",
+      "0x6b4c7c",
+      "axis count"
+    ],
+    "0x2cf6e8": [
+      "temperature_axis",
+      "0x6b4bf4",
+      "axis count"
+    ],
+    "0x2cf700": [
+      "temperature_axis",
+      "0x6b4c7c",
+      "axis count"
+    ],
+    "0x2cf714": [
+      "temperature_axis",
+      "0x6b4bf4",
+      "axis count"
+    ],
+    "0x2cf83c": [
+      "temperature_grid",
+      "0x6b4cc0",
+      324
+    ],
+    "0x2d8384": [
+      "M3_shared",
+      "0x7a56ac",
+      1
+    ],
+    "0x2d83b4": [
+      "M3_shared",
+      "0x7a5044",
+      1
+    ],
+    "0x2d8400": [
+      "M3_shared",
+      "0x7a4c34",
+      1
+    ]
+  }
+}
