@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 22 日 00:40，北京时间）
+## 当前结论与恢复点（12 月 22 日 01:10，北京时间）
 
-**最新一轮：** 00:40 核对主分支与 [00:10 基线](https://github.com/nateafish/apple-display-uniformity-research/commit/0cf1c602fe5627aaaf8e28ea9feb1e402ca0e843)一致，没有新本机结果。复查 [Asahi 的 M4 设备支持表](https://github.com/AsahiLinux/docs/blob/main/docs/platform/feature-support/m4.md#m4-devices)：14 英寸基础 M4 MacBook Pro 仍列启动帧缓冲，完整内屏驱动与亮度均待支持。该公开路径目前不能为目标机提供对照性的分区电流观察或控制；不据此推断 macOS 内部不存在支持。后续只在出现具体支持变更或新的正常 J604 证据时重开对应分支。未复算、未操作设备。
+**最新一轮：** 01:10 核对 [J604 待机记录](evidence/local/2026-12-21-bcal/pza-standby.md)作为自然睡醒证据的边界：该记录只在模拟中分别观察待机通知与接收器状态，前者成立时后者仍可报告背光已启用；两者不能互相替代，也没观测到实机合盖必经此分支。因此普通睡醒若只多一条待机通知，不能当作电流表清空、重装或失效的对照。下一轮不追睡醒计数本身，仅核对能确认具体表在同一面板被交付或消费的新增证据。主分支未出现新实机提交或独立控制；无复算、无设备操作。
+
+- 00:40 核对主分支与 [00:10 基线](https://github.com/nateafish/apple-display-uniformity-research/commit/0cf1c602fe5627aaaf8e28ea9feb1e402ca0e843)一致，没有新本机结果。复查 [Asahi 的 M4 设备支持表](https://github.com/AsahiLinux/docs/blob/main/docs/platform/feature-support/m4.md#m4-devices)：14 英寸基础 M4 MacBook Pro 仍列启动帧缓冲，完整内屏驱动与亮度均待支持。该公开路径目前不能为目标机提供对照性的分区电流观察或控制；不据此推断 macOS 内部不存在支持。后续只在出现具体支持变更或新的正常 J604 证据时重开对应分支。未复算、未操作设备。
 
 - 00:10 将 [22:40 的基线](https://github.com/nateafish/apple-display-uniformity-research/commit/f1e33f619f691d68f8ab8de89263451b3497d12b)与本轮开始时的 [main](https://github.com/nateafish/apple-display-uniformity-research/commit/2e6b24105e4d24de0131b76849567d9085338119)做完整文件差异核对：两次提交只改了研究笔记，没有尚未纳入索引的实机或源证文件。已排查的退出码、作业完成和温度状态均不重复解读。恢复点：优先核对能对应同一 J604 正常状态的 BCAL 交付或消费新证据，或有确切文档的独立控制；若没有新增，只登记检查状态，不追加旁支或旧数据计算。未动设备。
 
