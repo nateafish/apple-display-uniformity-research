@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 21 日 11:10，北京时间）
+## 当前结论与恢复点（12 月 21 日 11:20，北京时间）
 
-**最新一轮：** 11:10 同厂硬件对照强于 SB7900：[Apple Studio Display XDR 白皮书第 8–10 页](https://www.apple.com/studio-display-xdr/pdf/Studio_Display_XDR_Technology_Overview_White_Paper.pdf#page=8)明确区分 TCON 同步驱动的 LCD 与 LED、保存并应用像素校准及 2304 区光特性数据，并保留局部调光。[Codex 的 DP865/DP855 对照](evidence/local/2026-12-21-bcal/pza-external.md)在外接屏固件识别到 PWM 增益与偏移的独立处理；本机 J604 只读匹配 DP855，未见对应的可逆独立入口。外接产品的原厂应用是已确认事实，独立控制是代码证据，不是用户权限或本机实测；不能移用命令、也不把外接屏的刷新率相关调光节拍等同于 M4 的载波。未操作设备。后续优先比对已公开的同厂空间校准用法，并保留 WPC、RGB 合成与显示光学路径。
+**最新一轮：** 11:20 核对同厂两条公开再校准路径。[Apple Pro Display Calibrator](https://support.apple.com/en-euro/guide/mac-help/mchlff4659b7/mac)面向部分 MacBook Pro 及外接屏，Full Calibration 公布范围是白点、原色、亮度与伽马；[Studio Display XDR 白皮书 Custom Calibration](https://www.apple.com/studio-display-xdr/pdf/Studio_Display_XDR_Technology_Overview_White_Paper.pdf#page=24)说明外接屏的三种校准均保存在屏内，却与单列的出厂像素／LED 区校准不同。[Apple 向 FDA 提交的 K253582 第 5–6 节](https://www.accessdata.fda.gov/cdrh_docs/pdf25/K253582.pdf#page=6)则把医学 DICOM 校准列为指定桌面屏软件，明确排除笔记本内屏；公开说明未把二维增益导入列作功能。故「校准能写到屏里」不足以支持经同一入口写自定义 PZA。这一轮把公开校准工具从候选入口降为光学基准，未更改任何设置。
+
+- 11:10 同厂硬件对照强于 SB7900：[Apple Studio Display XDR 白皮书第 8–10 页](https://www.apple.com/studio-display-xdr/pdf/Studio_Display_XDR_Technology_Overview_White_Paper.pdf#page=8)明确区分 TCON 同步驱动的 LCD 与 LED、保存并应用像素校准及 2304 区光特性数据，并保留局部调光。[Codex 的 DP865/DP855 对照](evidence/local/2026-12-21-bcal/pza-external.md)在外接屏固件识别到 PWM 增益与偏移的独立处理；本机 J604 只读匹配 DP855，未见对应的可逆独立入口。外接产品的原厂应用是已确认事实，独立控制是代码证据，不是用户权限或本机实测；不能移用命令、也不把外接屏的刷新率相关调光节拍等同于 M4 的载波。未操作设备。后续优先比对已公开的同厂空间校准用法，并保留 WPC、RGB 合成与显示光学路径。
 
 - 11:00 交叉核对 SB7900：[原厂产品说明](https://www.synaptics.com/company/news/synaptics-launches-smartbridge-sb7900-local-dimming-ic-enable-larger-higher-contrast-higher-resolution-automotive-touch-displays)确认芯片同时驱动背光与 LCD，并使图像参数与背光计算同步，但未说明逐区修正后的值是否反馈至 LCD 亮度重建。标准 eDP 输入和 AUX 支持本身不是逐区写入协议。[同组作者专利 US12592205B2](https://patentsgazette.uspto.gov/week13/OG/html/1544-5/US12592205-20260331.html)用同一位置四灯／两灯／一灯的相对实测拟合扩散滤波器；这与论文用于拼装逐灯响应的四组测试图不是一回事。前者标定光扩散，后者与其结合算逐 LED 修正；两者不是同一张表，也不能据此给 M4 的 PSFA/PZA 推定字段。结论维持：同管线两类功能可设计共存，写入与重建反馈均无可迁移的公开证据。未操作设备。
 
