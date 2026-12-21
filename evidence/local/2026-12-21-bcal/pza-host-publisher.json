@@ -1,0 +1,17 @@
+{
+  "host": {
+    "loader_registry_set_calls": 4,
+    "loader_bcal_block": 47,
+    "brightness_control_property_get_command": "0x42",
+    "brightness_control_property_set_command": "0x43",
+    "brightness_control_inline_request_max_bytes": 490,
+    "bcal_sample_bytes_minimum": 24192
+  },
+  "firmware": {
+    "iboot_long_resource_service": "disp0-service",
+    "iboot_long_resource_command": 31,
+    "iboot_adcl_resource": 7,
+    "dcp_whole_adcl_parser": "0x1c4484",
+    "active_bcal_receiver_clears_valid_before_refusing": true
+  }
+}

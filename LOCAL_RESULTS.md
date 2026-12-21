@@ -6,6 +6,8 @@ Dot 的待验证问题见 [LOCAL_EXPERIMENTS.md](LOCAL_EXPERIMENTS.md)。本页�
 
 ### 独立关闭电流表还有哪些已排查的入口
 
+[主机端的 ADCL 送入路径](evidence/local/2026-12-21-bcal/pza-host-publisher.md) · AP 与 DCP 的 Expert 端点由电源和遥测请求对应。BrightnessControl 的内联属性设置最多 490 字节。iBoot 向 disp0-service 另送整包，加载器通过帧缓冲接口提交第 47 号块。没找到运行时只归零电流组的正常入口。
+
 [启动阶段的 ADCL Provider](evidence/local/2026-12-21-bcal/pza-provider-route.md) · 显示服务从 DCP 内部的 dcpexpert-service 读取 ADCL。dcpexpert-epic 的常规属性通道能写入同一个字典，显示端有整包重读分支。待定位主机上实际发布 ADCL 的组件。
 
 [本机诊断与亮度修正](evidence/local/2026-12-21-bcal/pza-host-observation.md) · 三项追踪入口直接返回不支持。寄存器打印经 A505 转发，匹配的 DCP 方法直接返回。亮度修正向属性 19 传四字节标量，未提供电流组偏移。
