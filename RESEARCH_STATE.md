@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 21 日 16:20，北京时间）
+## 当前结论与恢复点（12 月 21 日 16:30，北京时间）
 
-**最新一轮：** 16:20 用 Asahi 已实现的旧代亮度驱动作可核对照。[`dcp_backlight.c`](https://github.com/AsahiLinux/linux/blob/asahi/drivers/gpu/drm/apple/dcp_backlight.c#L203)把一个亮度值通过 `calculate_dac` 插值得到一个 `brightness.dac`，通过 DRM 提交更新；[`iomfb_template.c`](https://github.com/AsahiLinux/linux/blob/asahi/drivers/gpu/drm/apple/iomfb_template.c#L1416)再把这一个值附在交换请求。这里的亮度查表纵轴是整屏 DAC 目标，没有分区坐标；普通亮度在另一系统能调，不代表同代可以改 PZA，更不能外推到当前尚没有完整驱动的 J604。源码与公开功能矩阵已对齐，继续跟踪独立背光操作，而不是把更多普通亮度字段当入口。无设备操作。
+**最新一轮：** 16:30 另从普通 macOS 工具的生产代码核对可调用上游：[MonitorControl `AppleDisplay.swift` 第 14–41 行](https://github.com/MonitorControl/MonitorControl/blob/main/MonitorControl/Model/AppleDisplay.swift#L14-L41)在原生 Apple 显示路径把亮度限为 0–1 的 `Float`，交给 `DisplayServicesSetBrightness(display, value)`；读取也只返回单值。这与旧代 Asahi 的 DAC 目标都是每显示器一项，不是可相互互换的物理量，但都没有空间索引。正常调光可用于确定操作点，不能用「第三方可控原生亮度」推论第三方可关 PZA、也不能把数码值当亮度证据。未调用 API 或操作设备。
+
+- 16:20 用 Asahi 已实现的旧代亮度驱动作可核对照。[`dcp_backlight.c`](https://github.com/AsahiLinux/linux/blob/asahi/drivers/gpu/drm/apple/dcp_backlight.c#L203)把一个亮度值通过 `calculate_dac` 插值得到一个 `brightness.dac`，通过 DRM 提交更新；[`iomfb_template.c`](https://github.com/AsahiLinux/linux/blob/asahi/drivers/gpu/drm/apple/iomfb_template.c#L1416)再把这一个值附在交换请求。这里的亮度查表纵轴是整屏 DAC 目标，没有分区坐标；普通亮度在另一系统能调，不代表同代可以改 PZA，更不能外推到当前尚没有完整驱动的 J604。源码与公开功能矩阵已对齐，继续跟踪独立背光操作，而不是把更多普通亮度字段当入口。无设备操作。
 
 - 16:10 把 Asahi 的发布说明落到代码：[J604 补丁](https://lore-kernel.gnuweeb.org/asahi/20260705-apple-m4-initial-devicetrees-v1-2-e5655ee56523@cyberchaos.dev/t/)引入 `t8132-jxxx.dtsi`；[上游源码](https://github.com/torvalds/linux/blob/master/arch/arm64/boot/dts/apple/t8132-jxxx.dtsi)的 `chosen` 中是默认关闭的 `apple,simple-framebuffer` 占位。[Linux 绑定规范](https://www.kernel.org/doc/Documentation/devicetree/bindings/display/simple-framebuffer.yaml)对这类节点的前提是固件或启动器已设置硬件从内存扫描，并在接管时退让给真实驱动。这样可以明确区分「系统能向已有 framebuffer 放像素」与「系统设置了本机的背光控制状态」；源码未证明前置状态是否用了 PZA。未试跑启动器或本机。
 
