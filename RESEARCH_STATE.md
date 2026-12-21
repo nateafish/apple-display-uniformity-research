@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 21 日 21:20，北京时间）
+## 当前结论与恢复点（12 月 21 日 21:30，北京时间）
 
-**最新一轮：** 21:20 为相邻的低开销补偿路线补一项计算比较。3024×1964、120 Hz、RGBA16F，若额外处理整个独立帧缓冲、每像素一次读写，逻辑搬运为 `3024×1964×120×16 = 11.40 GB/s`；若候选能在图像链中实际将处理区域限制到旧照近刘海的 1080×240，逻辑读写比较量为 `0.50 GB/s`（约 4.4%）。这是相同帧率和纹理格式的逻辑吞吐，不是 DRAM 带宽或实测负载，尤其不保证屏幕捕获或系统合成只处理请求裁剪区。[Apple tile-memory 文档](https://developer.apple.com/documentation/apple-silicon/porting-your-metal-code-to-apple-silicon)解释为什么合并渲染阶段能避免额外写回。筛选替代路径时应优先问能否贴近已有合成阶段并限定真实处理区，而不是看到裁剪 API 就宣称低开销；未锁定新接口或安排设备实验。PZA 无新本机结果。
+**最新一轮：** 21:30 排查「用已有的硬件 3D LUT 当二维增益图」这条常见替代。Linux [DRM UAPI 的 `DRM_COLOROP_3D_LUT`](https://cdn.kernel.org/doc/html/latest/gpu/drm-uapi.html#c.drm_colorop_type)明确按 `R+n(G+nB)` 查表；[AMDGPU DCN 3.0+ 的具体 pipeline](https://docs.kernel.org/gpu/amdgpu/display/display-manager.html#amd-plane-color-pipeline)有可选传递曲线、矩阵和 17³ 色表，但没有画面坐标输入。同一色值在同一平面上的两位置传同值，即使切 HDR 曲线也不能实现刘海左右分开校正。另一种设计是系统合成器把同一画面分到不同硬件平面、分别用色表，但这需要拥有全帧并控制平面，且不自然支持平滑二维图，不能转用作 M4 入口。这是对照实现提供的架构界限，不是 Apple 私有模块排除证据。本机 PZA 无新结果，无设备操作。
+
+- 21:20 为相邻的低开销补偿路线补一项计算比较。3024×1964、120 Hz、RGBA16F，若额外处理整个独立帧缓冲、每像素一次读写，逻辑搬运为 `3024×1964×120×16 = 11.40 GB/s`；若候选能在图像链中实际将处理区域限制到旧照近刘海的 1080×240，逻辑读写比较量为 `0.50 GB/s`（约 4.4%）。这是相同帧率和纹理格式的逻辑吞吐，不是 DRAM 带宽或实测负载，尤其不保证屏幕捕获或系统合成只处理请求裁剪区。[Apple tile-memory 文档](https://developer.apple.com/documentation/apple-silicon/porting-your-metal-code-to-apple-silicon)解释为什么合并渲染阶段能避免额外写回。筛选替代路径时应优先问能否贴近已有合成阶段并限定真实处理区，而不是看到裁剪 API 就宣称低开销；未锁定新接口或安排设备实验。PZA 无新本机结果。
 
 - 21:10 已向 Nathan 汇报共用灰阶项。核对了一条不依赖私有接口的**算法正控**：[Apple `CIKernel`](https://developer.apple.com/documentation/CoreImage/CIKernel)以调用者提供的图像和输出坐标逐像素运算，可以在自有测试画面中评价「共用灰阶响应＋空间图」本身，但没有给各进程合成后的桌面、物理扫描或 PZA 提供输入。若将来具备新的跨窗方案，把同一目标先做自有渲染参考再验收，能区分模型不对和跨窗取样／处理不对；现有 LX-01 不另开本机任务。公开的计算能力不能替代正常桌面接入与设备光学验证两个后续级别。PZA 本机仍无新结果或正常独立入口，没有设备操作。
 
