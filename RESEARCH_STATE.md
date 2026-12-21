@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 21 日 10:00，北京时间）
+## 当前结论与恢复点（12 月 21 日 10:10，北京时间）
 
-**最新一轮：** 10:00 [Apple 零件记录](https://support.apple.com/en-gb/123123)明确说逐件原厂校准数据在制造时上传、维修时取回。[11 月版 Repair Assistant](https://support.apple.com/en-au/123128#qualifying-parts)新增的 `display profile transfer` 则明确限列出的 2026 PROLED XDR 机型，2024 M4 仅列显示器为可完成校准的维修件。不能把后者外推为 M4 的自定义二维图导入，也未公开说明服务数据究竟包含哪些 PZA 记录。将正常维修取回原厂校准和正常用户编辑分开；无设备操作或维修触发。
+**最新一轮：** 10:10 [非拆机光学测量对照](evidence/backlight-psf-vs-system-response.md#12-月-21-日-1010非拆机不等于只靠桌面图案可读出单区扩散)：Nichia 在不拆屏的条件下获得背光光分布，但依赖独立控制 LCD 驱动与背光；普通 M4 屏幕图案不具备这个条件。实测文献还有中心眩光和顺序测色造成亮度倒置的反例。已有 RAW 可优先比较同帧左右，不把普通亮晕当成 BCAL 或单区背光证据。未操作设备；没有新 PZA 配置入口。
+
+- 10:00 [Apple 零件记录](https://support.apple.com/en-gb/123123)明确说逐件原厂校准数据在制造时上传、维修时取回。[11 月版 Repair Assistant](https://support.apple.com/en-au/123128#qualifying-parts)新增的 `display profile transfer` 则明确限列出的 2026 PROLED XDR 机型，2024 M4 仅列显示器为可完成校准的维修件。不能把后者外推为 M4 的自定义二维图导入，也未公开说明服务数据究竟包含哪些 PZA 记录。将正常维修取回原厂校准和正常用户编辑分开；无设备操作或维修触发。
 
 - 09:50 独立复核 Codex 新提交的[分组隔离](evidence/local/2026-12-21-bcal/pza-output-filter.md)与[待机/标量对照](evidence/local/2026-12-21-bcal/pza-standby.md)：25 个模拟步骤与 8 份固件 11 个入口支持 S3–S6 分区输出可在模型中单独归零，双轴组、35 个统计字与上界不变；这是人为提供的模拟条件，不存在已确认的正常开关。待机前后四组状态检查都仍视为启用，回退整屏上界造成 21 处其他变化且两组分区字不变。只降低整屏倍率或再尝试待机都不能验证或关闭这一项。未复跑固件、未操作实机；保持 Codex 原记录。
 
