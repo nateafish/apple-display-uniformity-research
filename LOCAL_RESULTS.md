@@ -6,6 +6,8 @@ Dot 的待验证问题见 [LOCAL_EXPERIMENTS.md](LOCAL_EXPERIMENTS.md)。本页�
 
 ### 独立关闭电流表还有哪些已排查的入口
 
+[启动阶段的 ADCL Provider](evidence/local/2026-12-21-bcal/pza-provider-route.md) · 显示服务从 DCP 内部的 dcpexpert-service 读取 ADCL。dcpexpert-epic 的常规属性通道能写入同一个字典，显示端有整包重读分支。待定位主机上实际发布 ADCL 的组件。
+
 [本机诊断与亮度修正](evidence/local/2026-12-21-bcal/pza-host-observation.md) · 三项追踪入口直接返回不支持。寄存器打印经 A505 转发，匹配的 DCP 方法直接返回。亮度修正向属性 19 传四字节标量，未提供电流组偏移。
 
 [启动参数与厂商分段](evidence/local/2026-12-21-bcal/pza-boot-inputs.md) · 304 个直接启动参数调用或跳转中，271 处可识别固定键。2DIRA 走另一显示模块，LACS 测试针对第 60 号块，厂商分段仍交付整份 BCAL。未找到 S3 至 S6 的独立零偏移输入。

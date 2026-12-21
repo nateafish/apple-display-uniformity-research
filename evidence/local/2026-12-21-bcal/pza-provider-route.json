@@ -1,0 +1,41 @@
+{
+  "display_service_requests": [
+    {
+      "command": 3,
+      "length": 16,
+      "iboot_call": "0x100350",
+      "dcp_handler": "0x339ffc"
+    },
+    {
+      "command": 6,
+      "length": 64,
+      "iboot_call": "0x100a28",
+      "dcp_handler": "0x33a458"
+    },
+    {
+      "command": 24,
+      "length": 16,
+      "iboot_call": "0x100af0",
+      "dcp_handler": "0x1b3ce8"
+    }
+  ],
+  "long_resource_positive_control": {
+    "command": 31,
+    "dcp_handler": "0x339a8c"
+  },
+  "property_paths": {
+    "set_property_dispatch": 11,
+    "set_property_words": 2,
+    "display_service": "disp0-service",
+    "display_service_provider": "dcpexpert-service",
+    "provider_descriptor_pair": [
+      "0xb16c00",
+      "0xb381c0"
+    ],
+    "provider_local_property_lookup": "0x192840",
+    "provider_property_endpoint": "dcpexpert-epic",
+    "provider_local_property_write": "0x19251c",
+    "property_change_message": "0x40004001",
+    "display_property_change_handler": "0x337f90"
+  }
+}
