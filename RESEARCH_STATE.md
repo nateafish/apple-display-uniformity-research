@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 21 日 13:30，北京时间）
+## 当前结论与恢复点（12 月 21 日 13:40，北京时间）
 
-**最新一轮：** 13:30 把参考模式分成两个不同控制对象。[Studio Display XDR 白皮书 12–13 页](https://www.apple.com/studio-display-xdr/pdf/Studio_Display_XDR_Technology_Overview_White_Paper.pdf#page=12)称普通高质量参考模式为同步 LCD 和背光可增加少量帧延迟；特定 DICOM 预置则明确关闭局部调光，同时换灰阶传递曲线并抬高黑位。于是即使某一预置观察到亮斑/延迟变化，也不能当作只关闭出厂分区补偿的对照。[Codex 的跨代对照](evidence/local/2026-12-21-bcal/pza-split-bits.md)另外在两份 M5 固件里仍看到相关选择共用有效标志，此证据不是跨代独立开关；不能由另一机型的预置推断 J604 正常可用。无设备操作。接续研究以减少像素路线与背光路线的误归因为主，不反复计算旧照片的同一结果。
+**最新一轮：** 13:40 [Apple micro‑LED 专利 US12236850B2](https://patents.google.com/patent/US12236850B2/en)给出独立的二维温度处理实例：稀疏传感估计经时间滤波和二维插值，按全屏平均值改模拟供给，再按局部温度分布改像素亮度。这是 micro‑LED 举例，不是 J604 参数或控制。结合已验证的内屏 18×18 模拟支路，温度／历史可以改变空间结果而不重写 PZA；因此即使同图案在热机、冷机下左右差不同，也不能把变化自动归给原厂分区偏移，且「静态」表会因电流工作点变化而产生动态输出。区分两者需要温度、图案历史和工作点的同次观测；旧白场帧不能承担此归因。只做来源核对，无设备操作或新配置入口。
+
+- 13:30 把参考模式分成两个不同控制对象。[Studio Display XDR 白皮书 12–13 页](https://www.apple.com/studio-display-xdr/pdf/Studio_Display_XDR_Technology_Overview_White_Paper.pdf#page=12)称普通高质量参考模式为同步 LCD 和背光可增加少量帧延迟；特定 DICOM 预置则明确关闭局部调光，同时换灰阶传递曲线并抬高黑位。于是即使某一预置观察到亮斑/延迟变化，也不能当作只关闭出厂分区补偿的对照。[Codex 的跨代对照](evidence/local/2026-12-21-bcal/pza-split-bits.md)另外在两份 M5 固件里仍看到相关选择共用有效标志，此证据不是跨代独立开关；不能由另一机型的预置推断 J604 正常可用。无设备操作。接续研究以减少像素路线与背光路线的误归因为主，不反复计算旧照片的同一结果。
 
 - 13:20 给 RGB 旁路补足验收边界。[Ohno 与 Brown 的 NIST 色度计研究](https://www.nist.gov/publications/four-color-matrix-method-correction-tristimulus-colorimeters-part-2-0)以实测响应和光谱模拟不同屏种，发现为一种屏拟合的四色校正矩阵不能有效矫正另一种。[Apple 测量说明](https://support.apple.com/en-qa/105101)也明确要求仪器的色匹配函数与预置一致，Studio Display XDR/PROLED 的 Apple CMF 2026 不能默认套到 M4 旧照。已有 RAW 若日后能取同一白/灰帧的多个响应通道，先看 `ln(R_L/R_R)−ln(G_L/G_R)` 与蓝绿同类指标；在已去黑电平、无饱和的线性响应、乘数对各波段相同时，公共明暗倍率抵消。非零只能说明不符合这一简单模型，可能来自屏、光路或相机，不能直接当色差值、也不能归因 PZA。只比较新增验收条件，未要求设备操作。
 
