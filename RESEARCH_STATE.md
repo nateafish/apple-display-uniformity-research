@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 21 日 08:40，北京时间）
+## 当前结论与恢复点（12 月 21 日 08:50，北京时间）
 
-**最新一轮：** 08:40 [核对 TI/ADI 量产芯片逐通道校正](evidence/local-results-independent-review-1910.md#0840-量产驱动有独立逐通道校正不必替换局部调光算法)。物理上可把峰值电流修正和逐帧 PWM 分开，目标比 SIM2 的整套渲染替换更贴切；不为 M4 提供芯片型号或可写入口。下一步针对 J604 正常配置的分离性和确认回读，不重复同样的预置与统计检查。未改设备。
+**最新一轮：** 08:50 排除一个具体误线索：Asahi [J604 初始设备树补丁 v3](https://lore-kernel.gnuweeb.org/linux-gpio/20260811-apple-m4-initial-devicetrees-v3-9-6bf32d45ad0b@cyberchaos.dev/T/) 中出现的 `pwm-leds`/`fpwm1` 明确标为 `kbd_backlight`，不是屏幕 LED。iFixit [2021](https://www.ifixit.com/Teardown/MacBook%2BPro%2B14-Inch%2B2021%2BChip%2BID/145718) 与 [2023 M3 Pro](https://www.ifixit.com/Teardown/MacBook%2BPro%2B14-Inch%2BLate%2B2023%2BM3%2BPro%2BChip%2BID/167049) 标出的 TI 器件也不是 J604 实证；现查到的 [J604 官方手册](https://support.apple.com/en-ca/120922) 不提供区驱动型号。保留实际区驱动身份为未知，不从键盘、相邻机型或 UI 字段推断。下一轮以仓库两版 DCP 已有数据对照为入口，未操作设备。
+
+- 08:40 [核对 TI/ADI 量产芯片逐通道校正](evidence/local-results-independent-review-1910.md#0840-量产驱动有独立逐通道校正不必替换局部调光算法)。物理上可把峰值电流修正和逐帧 PWM 分开，目标比 SIM2 的整套渲染替换更贴切；不为 M4 提供芯片型号或可写入口。下一步针对 J604 正常配置的分离性和确认回读，不重复同样的预置与统计检查。未改设备。
 
 - 08:36 [核对异机实际可控双层显示与 PSFM 尺寸](evidence/local-results-independent-review-1910.md#0836-实测异机正对照与-psfm-容量下界)。SIM2 有正常路径可分别指定光源和像素、且实拍亮度计证据支持，但替换了原自动算法，不是 PZA 单项关闭。J604 的 PSFM 体积排除逐区一张 16 位 27×27 密集裸核（以已核对的 2,010 个非刘海区为下界），只缩小格式假设，不排除共享或稀疏模型。未动设备。
 
