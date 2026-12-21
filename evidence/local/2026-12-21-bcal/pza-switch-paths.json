@@ -1,0 +1,928 @@
+{
+  "j604": {
+    "branch_targets": {
+      "0x2c8da0": [
+        "0x2c81f4",
+        "0x2cf474"
+      ],
+      "0x2c9820": [
+        "0x2c97c4"
+      ],
+      "0x2c9858": [
+        "0x2c9910"
+      ],
+      "0x2c988c": [
+        "0x2c986c"
+      ],
+      "0x2c9890": [
+        "0x2c9888"
+      ],
+      "0x2c98ec": [
+        "0x2c98b8"
+      ],
+      "0x2c98f0": [
+        "0x2c98e8"
+      ],
+      "0x2c9914": [
+        "0x2c98f8"
+      ],
+      "0x2c991c": [
+        "0x2c9834"
+      ],
+      "0x2c993c": [
+        "0x2c9990"
+      ],
+      "0x2c9984": [
+        "0x2c9960"
+      ]
+    },
+    "packer_adr_or_page_refs": [],
+    "packer_aligned_slots": [],
+    "block47": {
+      "0x2cfaa0": "mov w8, #0x2f",
+      "0x2cfac0": "str w8, [x0, #0x1c]",
+      "0x2cfb10": "adrp x16, #0x2d7000",
+      "0x2cfb14": "add x16, x16, #0xc4c",
+      "0x2cfb1c": "stp xzr, x16, [x21, #0x40]",
+      "0x2cfb20": "stp xzr, xzr, [x21, #0x50]",
+      "0x2d7c5c": "ldrb w9, [x0, #0xc0]",
+      "0x2d7c68": "strb wzr, [x0, #0x1d0]",
+      "0x2d7c6c": "tbnz w9, #0, #0x2d7f28"
+    },
+    "initial_clear": {
+      "0x2d856c": "add x0, x19, #0xc4",
+      "0x2d8570": "mov w1, #0x110",
+      "0x2d8574": "bl #0x57c0",
+      "0x2d8584": "add x9, x19, #0xf9c",
+      "0x2d8594": "str q0, [x9, x11]",
+      "0x2d85a0": "add x0, x19, #0x1d4"
+    },
+    "direct_count_stores": {
+      "0x2d7e64": "strb w8, [x0, #0x19e]"
+    },
+    "blm_count_reads": {
+      "0x2c92c0": "ldrb w24, [x27, #0x19e]",
+      "0x2c96b0": "ldrb w9, [x27, #0x19e]",
+      "0x2c9828": "ldrb w8, [x27, #0x19e]",
+      "0x2c98e0": "ldrb w9, [x8, #0x19e]",
+      "0x2ccd38": "ldrb w16, [x20, #0x19e]"
+    },
+    "packer_saved_object_stores": {
+      "0x2c9328": "str x27, [sp, #0x20]"
+    },
+    "stream_pointer_stores": {
+      "0x283430": "str x20, [x19, #0x6380]",
+      "0x28e6e4": "str xzr, [x19, #0x6380]",
+      "0x295f28": "str xzr, [x19, #0x6380]"
+    },
+    "source": {
+      "0x1b74c8": "ldrb w2, [x9]",
+      "0x1b74cc": "strb w2, [sp, #0xe2]",
+      "0x1b7594": "ldrb w10, [sp, #0xe2]",
+      "0x1b759c": "madd w8, w9, w8, w10",
+      "0x1b75a0": "lsr w9, w11, #1",
+      "0x1b75a8": "udiv w9, w9, w8",
+      "0x1b75b0": "str w9, [sp, #0x118]",
+      "0x2d7ce8": "ldr w9, [x8, #0x85c]",
+      "0x2d7cec": "ldr w8, [x8, #0x860]",
+      "0x2d7cf0": "ldr w10, [x1, #0x118]",
+      "0x2d7cf4": "mul w8, w8, w9",
+      "0x2d7cf8": "cmp w10, w8",
+      "0x2d7cfc": "b.ne #0x2d7ea8",
+      "0x2d7e38": "add x8, x0, #0x126",
+      "0x2d7e3c": "str x9, [x8, #0x70]",
+      "0x2d7e60": "ldrb w8, [x1, #0xe2]",
+      "0x2d7e64": "strb w8, [x0, #0x19e]",
+      "0x2d7e78": "cmp w8, #6",
+      "0x2d8100": "add x0, x8, #0xf9c",
+      "0x2d8104": "bl #0x59fc",
+      "0x2d8114": "orr w10, w10, #2",
+      "0x2d8120": "strb w10, [x9, #0x1d0]"
+    },
+    "entry_and_padding": {
+      "0x2c81e8": "bl #0x2c8214",
+      "0x2c81f4": "bl #0x2c8da0",
+      "0x2cf468": "tbz w8, #1, #0x2cf3c8",
+      "0x2cf474": "bl #0x2c8da0",
+      "0x2c8dc8": "ldrb w8, [x0, #0x1d0]",
+      "0x2c8de4": "mov x27, x0",
+      "0x2c92c0": "ldrb w24, [x27, #0x19e]",
+      "0x2c92f4": "str w2, [x9, w8, uxtw]",
+      "0x2c9328": "str x27, [sp, #0x20]",
+      "0x2c9438": "ldr x27, [sp, #0x20]",
+      "0x2c96ac": "mul w25, w10, w9",
+      "0x2c96b0": "ldrb w9, [x27, #0x19e]",
+      "0x2c96b8": "add x23, x27, #0xf9c",
+      "0x2c96bc": "add w28, w25, w9",
+      "0x2c96c4": "str w28, [sp, #8]",
+      "0x2c9820": "ldr x27, [sp, #0x20]",
+      "0x2c9828": "ldrb w8, [x27, #0x19e]",
+      "0x2c9834": "cbz w8, #0x2c991c",
+      "0x2c98ec": "and x9, x8, #0xff",
+      "0x2c98f0": "add x27, x27, #2",
+      "0x2c98f4": "cmp x27, x9",
+      "0x2c98f8": "b.hs #0x2c9914",
+      "0x2c9914": "lsr w8, w27, #1",
+      "0x2c9918": "ldr x27, [sp, #0x20]",
+      "0x2c991c": "ldr w9, [sp, #0x10]",
+      "0x2c9938": "and w22, w22, #0xe000e000",
+      "0x2c9958": "str w22, [x10, w8, uxtw]",
+      "0x2ccd38": "ldrb w16, [x20, #0x19e]"
+    },
+    "observer": {
+      "different_call": {
+        "0x194d2c": "movk x17, #0x63c9, lsl #48",
+        "0x194d34": "ldr x9, [x16, #0x10]!",
+        "0x194d38": "movk x16, #0xf4c9, lsl #48",
+        "0x194d3c": "blraa x9, x16",
+        "0x194d40": "str x0, [x19, #0x18]"
+      },
+      "other_table_slot_zero_tag": "0x6324",
+      "object_type_use_count": 643,
+      "slot_zero_and_method_tag": 643,
+      "same_method_tag": [
+        "0x85c9c8"
+      ],
+      "different_object_constructor": {
+        "0x130368": "adrp x16, #0x85c000",
+        "0x13036c": "add x16, x16, #0x9a8",
+        "0x130370": "add x16, x16, #0x10",
+        "0x130378": "movk x17, #0x63c9, lsl #48",
+        "0x130384": "stp x16, x8, [x0]"
+      },
+      "stream_ctor": {
+        "0x2833e0": "stp xzr, xzr, [x20, #8]",
+        "0x2833e4": "str xzr, [x20, #0x18]",
+        "0x283428": "str x0, [x20]",
+        "0x283430": "str x20, [x19, #0x6380]"
+      },
+      "write_and_notify": {
+        "0x2c98b0": "str w22, [x11, w9, uxtw]",
+        "0x2c98b4": "ldr x0, [x20, #0x18]",
+        "0x2c98b8": "cbz x0, #0x2c98ec",
+        "0x2c98c8": "movk x17, #0x2017, lsl #48",
+        "0x2c98cc": "autda x16, x17",
+        "0x2c98d0": "ldr x8, [x16]",
+        "0x2c98d4": "movk x16, #0xf4c9, lsl #48",
+        "0x2c98d8": "blraa x8, x16",
+        "0x2c98dc": "ldr x8, [sp, #0x20]",
+        "0x2c98e0": "ldrb w9, [x8, #0x19e]",
+        "0x2c9958": "str w22, [x10, w8, uxtw]",
+        "0x2c9980": "blraa x8, x16"
+      }
+    }
+  },
+  "local_M3": {
+    "0x3c3ad0": {
+      "descriptor": "0x8794d0",
+      "vector_gap": "0x20",
+      "movt_count": 0,
+      "ctrl_high_half_sites": [],
+      "literal_loads": [
+        [
+          "0x2146",
+          "0x406b553c"
+        ],
+        [
+          "0x36de",
+          "0x406b4010"
+        ]
+      ],
+      "linear_terms": 2,
+      "ctrl_terms": [
+        "0x36e0"
+      ],
+      "axis_or_zone_terms": []
+    },
+    "0x3ccbf0": {
+      "descriptor": "0x879580",
+      "vector_gap": "0x20",
+      "movt_count": 0,
+      "ctrl_high_half_sites": [],
+      "literal_loads": [],
+      "linear_terms": 0,
+      "ctrl_terms": [],
+      "axis_or_zone_terms": []
+    },
+    "0x3d74f0": {
+      "descriptor": "0x879630",
+      "vector_gap": "0x20",
+      "movt_count": 0,
+      "ctrl_high_half_sites": [],
+      "literal_loads": [],
+      "linear_terms": 0,
+      "ctrl_terms": [],
+      "axis_or_zone_terms": []
+    },
+    "0x3e05b4": {
+      "descriptor": "0x879fb8",
+      "vector_gap": "0x2c",
+      "movt_count": 112,
+      "ctrl_high_half_sites": [
+        "0x9b8",
+        "0xb52",
+        "0x3188",
+        "0x56cc",
+        "0x5704",
+        "0x57d4"
+      ],
+      "literal_loads": [],
+      "linear_terms": 248,
+      "ctrl_terms": [
+        "0xa0c",
+        "0xa5e",
+        "0xc3e",
+        "0xc4a",
+        "0xc62",
+        "0xc72",
+        "0xc8a",
+        "0xc9a",
+        "0xcb2",
+        "0xcc6",
+        "0xd8e",
+        "0xdd0",
+        "0xdde",
+        "0xde8",
+        "0xdfe",
+        "0xe22",
+        "0xe26",
+        "0xe32",
+        "0x318c",
+        "0x56d0",
+        "0x56d8",
+        "0x5708",
+        "0x5710",
+        "0x57d8",
+        "0x57de"
+      ],
+      "axis_or_zone_terms": [],
+      "interrupt_writes": {
+        "0x6b4018": [
+          [
+            84,
+            "0x5aea",
+            12
+          ],
+          [
+            83,
+            "0x5b08",
+            11
+          ],
+          [
+            147,
+            "0x5b26",
+            20
+          ],
+          [
+            90,
+            "0x5b44",
+            18
+          ],
+          [
+            75,
+            "0x5b6e",
+            3
+          ],
+          [
+            76,
+            "0x5b98",
+            4
+          ],
+          [
+            77,
+            "0x5bc2",
+            5
+          ],
+          [
+            78,
+            "0x5bec",
+            6
+          ],
+          [
+            79,
+            "0x5c16",
+            7
+          ],
+          [
+            80,
+            "0x5c42",
+            8
+          ],
+          [
+            81,
+            "0x5c6e",
+            9
+          ],
+          [
+            82,
+            "0x5c9a",
+            10
+          ],
+          [
+            94,
+            "0x5cb8",
+            29
+          ],
+          [
+            148,
+            "0x5cd8",
+            22
+          ],
+          [
+            150,
+            "0x5cf6",
+            23
+          ],
+          [
+            86,
+            "0x5d14",
+            14
+          ],
+          [
+            97,
+            "0x5d3a",
+            19
+          ],
+          [
+            73,
+            "0x5d5c",
+            1
+          ],
+          [
+            85,
+            "0x5d76",
+            13
+          ]
+        ],
+        "0x6b4028": [
+          [
+            145,
+            "0x5e5e",
+            15
+          ],
+          [
+            143,
+            "0x5e78",
+            13
+          ],
+          [
+            144,
+            "0x5e98",
+            14
+          ],
+          [
+            130,
+            "0x620c",
+            0
+          ],
+          [
+            131,
+            "0x6228",
+            1
+          ],
+          [
+            132,
+            "0x6244",
+            2
+          ],
+          [
+            133,
+            "0x6260",
+            3
+          ],
+          [
+            134,
+            "0x627c",
+            4
+          ],
+          [
+            135,
+            "0x6298",
+            5
+          ],
+          [
+            136,
+            "0x62b4",
+            6
+          ],
+          [
+            137,
+            "0x62d0",
+            7
+          ],
+          [
+            138,
+            "0x62ee",
+            8
+          ],
+          [
+            139,
+            "0x630c",
+            9
+          ],
+          [
+            140,
+            "0x632a",
+            10
+          ],
+          [
+            141,
+            "0x6348",
+            11
+          ],
+          [
+            142,
+            "0x6362",
+            12
+          ]
+        ],
+        "0x6b4020": [
+          [
+            102,
+            "0x5eb4",
+            4
+          ],
+          [
+            103,
+            "0x5ee8",
+            5
+          ],
+          [
+            104,
+            "0x5f04",
+            6
+          ],
+          [
+            105,
+            "0x5f20",
+            7
+          ],
+          [
+            106,
+            "0x5f3e",
+            8
+          ],
+          [
+            107,
+            "0x5f5c",
+            9
+          ],
+          [
+            108,
+            "0x5f7a",
+            10
+          ],
+          [
+            109,
+            "0x5f98",
+            11
+          ],
+          [
+            110,
+            "0x5fb6",
+            12
+          ],
+          [
+            111,
+            "0x5fd4",
+            13
+          ],
+          [
+            112,
+            "0x5ff2",
+            14
+          ],
+          [
+            113,
+            "0x6010",
+            15
+          ],
+          [
+            114,
+            "0x602e",
+            16
+          ],
+          [
+            115,
+            "0x604c",
+            17
+          ],
+          [
+            116,
+            "0x606a",
+            18
+          ],
+          [
+            117,
+            "0x6088",
+            19
+          ],
+          [
+            118,
+            "0x60a6",
+            20
+          ],
+          [
+            119,
+            "0x60c4",
+            21
+          ],
+          [
+            120,
+            "0x60e2",
+            22
+          ],
+          [
+            121,
+            "0x6100",
+            23
+          ],
+          [
+            122,
+            "0x611e",
+            24
+          ],
+          [
+            123,
+            "0x613c",
+            25
+          ],
+          [
+            124,
+            "0x615a",
+            26
+          ],
+          [
+            125,
+            "0x6178",
+            27
+          ],
+          [
+            126,
+            "0x6196",
+            28
+          ],
+          [
+            127,
+            "0x61b4",
+            29
+          ],
+          [
+            128,
+            "0x61d2",
+            30
+          ],
+          [
+            129,
+            "0x61f0",
+            31
+          ]
+        ]
+      },
+      "irq_examples": {
+        "0x5d10": "mov.w r0, #0x4000",
+        "0x5d14": "str r0, [r4]",
+        "0x5d18": "ldr r0, [r4]",
+        "0x5d1a": "lsls r0, r0, #0x11",
+        "0x5d1c": "bmi #0x5d18",
+        "0x5eb2": "movs r1, #0x10",
+        "0x5eb4": "str r1, [r0]",
+        "0x6588": "movs r0, #0x56",
+        "0x6592": "bl #0x7fa0",
+        "0x6598": "bl #0x7f1a",
+        "0x659c": "ldr r0, [r4, #4]",
+        "0x659e": "orr r0, r0, #0x10",
+        "0x65a2": "str r0, [r4, #4]",
+        "0x7f22": "movw r1, #0xe100",
+        "0x7f2c": "movt r1, #0xe000",
+        "0x7f32": "str.w r2, [r1, r3, lsl #2]"
+      }
+    },
+    "0x3e8c6c": {
+      "descriptor": "0x87a148",
+      "vector_gap": "0x2c",
+      "movt_count": 0,
+      "ctrl_high_half_sites": [],
+      "literal_loads": [],
+      "linear_terms": 0,
+      "ctrl_terms": [],
+      "axis_or_zone_terms": []
+    },
+    "0x3f10ec": {
+      "descriptor": "0x87a2c8",
+      "vector_gap": "0x2c",
+      "movt_count": 0,
+      "ctrl_high_half_sites": [],
+      "literal_loads": [],
+      "linear_terms": 0,
+      "ctrl_terms": [],
+      "axis_or_zone_terms": []
+    }
+  },
+  "properties": {
+    "ids": {
+      "198": "BLMVLEDManual",
+      "318": "enablePulseWidthMaximization"
+    },
+    "pulse_method_slots": [
+      "0x876c28",
+      "0x87f338",
+      "0x89c200"
+    ],
+    "pulse_methods": {
+      "0x266e20": "adrp x16, #0x269000",
+      "0x266e24": "add x16, x16, #0x98",
+      "0x266e3c": "mov w1, #0x13e",
+      "0x266e40": "bl #0x21dbfc",
+      "0x2690ac": "mov x17, #0x188",
+      "0x2690c0": "movk x16, #0x3405, lsl #48",
+      "0x264f24": "tbz w1, #0, #0x264f30",
+      "0x264f28": "mov w8, #0xbc",
+      "0x264f34": "strb wzr, [x19, #0xa4]",
+      "0x264f48": "mov x17, #0xd38",
+      "0x264f5c": "mov w8, #0xa8",
+      "0x264f60": "ldr w1, [x19, x8]",
+      "0x264f68": "bl #0x264f7c",
+      "0x264f84": "str w1, [x0, #0xa8]",
+      "0x264f88": "strb w9, [x0, #0xa4]",
+      "0x264f94": "str d0, [x8, #0x30]",
+      "0x264fa0": "str w1, [x8, #0x10]",
+      "0x264fac": "str w1, [x8, #0x28]",
+      "0x264fd4": "mov w0, wzr",
+      "0x264fd8": "ret",
+      "0x25fd20": "movk x17, #0x9e50, lsl #48",
+      "0x25fd28": "cbz w0, #0x25fe14",
+      "0x25fd7c": "adrp x1, #0x3c1000",
+      "0x25fd80": "add x1, x1, #0xfd4",
+      "0x25fdb0": "str w0, [x19, #0xbc]"
+    },
+    "vled_method": {
+      "0x2d0d18": "ldr w8, [x1, #0x40]",
+      "0x2d0d1c": "str w8, [x0, #0x80]",
+      "0x2cbc88": "ldrb w2, [x20, #0x80]",
+      "0x2cbc90": "add w1, w10, #0xd74",
+      "0x2cbc98": "str w2, [x9, w10, uxtw]"
+    },
+    "vled_M3": {
+      "0x43be": "ldr.w r1, [r5, #0xd74]",
+      "0x5898": "ldr.w r0, [r4, #0xd74]",
+      "0x58b8": "ldr.w r0, [r4, #0xd74]",
+      "0x43c6": "uxtb r1, r1",
+      "0x43d4": "str.w r1, [sl, #0x41c]",
+      "0x43d8": "str.w r1, [sl, #0x410]",
+      "0x589c": "uxtb r1, r0",
+      "0x589e": "mov.w r0, #0x2000",
+      "0x58a2": "bl #0x16e4",
+      "0x58bc": "uxtb r1, r0",
+      "0x58be": "mov.w r0, #0x300",
+      "0x58c6": "b.w #0x16e4"
+    }
+  },
+  "BLM_summary": {
+    "containers": 10,
+    "unique_blm_images": 9,
+    "unique_image_store_sites": 73,
+    "store_sites_by_container": 78,
+    "bits": [
+      7,
+      10,
+      12,
+      16,
+      21,
+      22
+    ]
+  },
+  "BLM_images": {
+    "18E199-ipad13.dcp": {
+      "vector": "0x1d6564",
+      "code_end_offset": "0x6126",
+      "m3_sha256": "e782ec59769b58a69e072d041354d973f10879d45761b5323b1e4ade8627d288",
+      "ctrl": "0x40290010",
+      "store_site_bit": {
+        "0x9b4": 16,
+        "0x9fe": 7,
+        "0xa48": 10,
+        "0x3f46": 12,
+        "0x3f7e": 12,
+        "0x4046": 12
+      },
+      "current_bank_address_terms": []
+    },
+    "21A559-t600x.dcp": {
+      "vector": "0x1e79dc",
+      "code_end_offset": "0x6612",
+      "m3_sha256": "276056a3420d580299a336a026dc5231b892010394256dfec831dcddc5fc673a",
+      "ctrl": "0x40290010",
+      "store_site_bit": {
+        "0x9ca": 16,
+        "0x9ee": 7,
+        "0xa12": 10,
+        "0x4388": 12,
+        "0x43c0": 12,
+        "0x4488": 12
+      },
+      "current_bank_address_terms": []
+    },
+    "23A344-t602x.dcp": {
+      "vector": "0x20d038",
+      "code_end_offset": "0x70c6",
+      "m3_sha256": "451e685c03bc9414bbd820b6d5665d061582f5863a09b0c9d14663660027b022",
+      "ctrl": "0x40310010",
+      "store_site_bit": {
+        "0xa28": 16,
+        "0xa4e": 7,
+        "0xa72": 10,
+        "0x4e4a": 12,
+        "0x4e82": 12,
+        "0x4f4a": 12
+      },
+      "current_bank_address_terms": []
+    },
+    "26C62-t600x.dcp": {
+      "vector": "0x3657e0",
+      "code_end_offset": "0x64ba",
+      "m3_sha256": "c0aa8adb76222f6a42ee21ad333d2bed67376a7f8ca421f48453f2055915d279",
+      "ctrl": "0x40290010",
+      "store_site_bit": {
+        "0x9ae": 16,
+        "0x9d2": 7,
+        "0x9f6": 10,
+        "0x4250": 12,
+        "0x4288": 12,
+        "0x4354": 12
+      },
+      "current_bank_address_terms": []
+    },
+    "24B2083-t8132.dcp": {
+      "vector": "0x3860f8",
+      "code_end_offset": "0x8036",
+      "m3_sha256": "163826274c975a7d85764076c47b8258bd4803d0a1a83a7c36baa16334d99c0c",
+      "ctrl": "0x406b4010",
+      "store_site_bit": {
+        "0xc4e": 16,
+        "0xc76": 7,
+        "0xc9e": 10,
+        "0xcca": 21,
+        "0xde4": 21,
+        "0xe04": 22,
+        "0xe28": 21,
+        "0xe38": 22,
+        "0x572c": 12,
+        "0x5764": 12,
+        "0x582e": 12
+      },
+      "current_bank_address_terms": []
+    },
+    "26C62-t605x.bundle": {
+      "vector": "0x4c1af4",
+      "code_end_offset": "0x8076",
+      "m3_sha256": "5c5675b7e8a251eef65bfedafb0dcd254176f267b391810833c94b3217872ce8",
+      "ctrl": "0x40798020",
+      "store_site_bit": {
+        "0x918": 12,
+        "0x950": 12,
+        "0xa1e": 12,
+        "0x1bb6": 16,
+        "0x1bde": 7,
+        "0x1c06": 10,
+        "0x1c32": 21,
+        "0x1d4a": 21,
+        "0x1d6a": 22,
+        "0x1d8e": 21,
+        "0x1d9e": 22
+      },
+      "current_bank_address_terms": []
+    },
+    "26C62-t8142.bundle": {
+      "vector": "0x3f86bc",
+      "code_end_offset": "0x8046",
+      "m3_sha256": "7dbfe403820a4abc00f0d28edc2545c38aa810d1f505977d871dca4d65d43be8",
+      "ctrl": "0x406b8010",
+      "store_site_bit": {
+        "0xc4a": 16,
+        "0xc72": 7,
+        "0xc9a": 10,
+        "0xcc6": 21,
+        "0xdde": 21,
+        "0xdfe": 22,
+        "0xe22": 21,
+        "0xe32": 22,
+        "0x56ec": 12,
+        "0x5724": 12,
+        "0x57f2": 12
+      },
+      "current_bank_address_terms": []
+    },
+    "26D5036g-t8132.dcp": {
+      "vector": "0x3e05b4",
+      "code_end_offset": "0x8032",
+      "m3_sha256": "71046c74ba613a15861abedee5ae271c81df0efdcb46375d18b9ba5dd9c84697",
+      "ctrl": "0x406b4010",
+      "store_site_bit": {
+        "0xc4a": 16,
+        "0xc72": 7,
+        "0xc9a": 10,
+        "0xcc6": 21,
+        "0xdde": 21,
+        "0xdfe": 22,
+        "0xe22": 21,
+        "0xe32": 22,
+        "0x56d8": 12,
+        "0x5710": 12,
+        "0x57de": 12
+      },
+      "current_bank_address_terms": []
+    },
+    "20B29-ipad13.dcp": {
+      "vector": "0x1c754e",
+      "code_end_offset": "0x57e8",
+      "m3_sha256": "edc06a1851f61b23ae1733bddc02aca97d35b629bcf3356530b0cafc4556ef36",
+      "ctrl": "0x40290010",
+      "store_site_bit": {
+        "0x9d6": 16,
+        "0x9fa": 7,
+        "0xa1e": 10,
+        "0x3bac": 12,
+        "0x3be6": 12
+      },
+      "current_bank_address_terms": [],
+      "late_path": {
+        "control_stores": [
+          "0x115f60",
+          "0x117ce0",
+          "0x119c98"
+        ],
+        "stride_padding_and_masks": {
+          "0x115f54": "mov w10, #0x1000",
+          "0x115f58": "movk w10, #1, lsl #16",
+          "0x117a50": "ldrb w10, [x20, #0x156]",
+          "0x117a7c": "madd w8, w9, w8, w10",
+          "0x117ba8": "ldrb w8, [x20, #0x156]",
+          "0x117bb0": "cbz w8, #0x117c3c",
+          "0x117c28": "ldrb w8, [x20, #0x156]",
+          "0x117cd4": "orr w2, w8, #0x3c",
+          "0x119c5c": "ldrb w8, [x27, #0x188]",
+          "0x119c64": "lsl w9, w8, #3",
+          "0x119c68": "orr w9, w9, w8, lsl #2",
+          "0x119c6c": "orr w9, w9, w8, lsl #4",
+          "0x119c70": "orr w8, w9, w8, lsl #5"
+        }
+      }
+    },
+    "20D64-ipad13.dcp": {
+      "vector": "0x1c982e",
+      "code_end_offset": "0x57e8",
+      "m3_sha256": "edc06a1851f61b23ae1733bddc02aca97d35b629bcf3356530b0cafc4556ef36",
+      "ctrl": "0x40290010",
+      "store_site_bit": {
+        "0x9d6": 16,
+        "0x9fa": 7,
+        "0xa1e": 10,
+        "0x3bac": 12,
+        "0x3be6": 12
+      },
+      "current_bank_address_terms": [],
+      "late_path": {
+        "control_stores": [
+          "0x1174fc",
+          "0x11927c",
+          "0x11b234"
+        ],
+        "stride_padding_and_masks": {
+          "0x1174f0": "mov w10, #0x1000",
+          "0x1174f4": "movk w10, #1, lsl #16",
+          "0x118fec": "ldrb w10, [x20, #0x156]",
+          "0x119018": "madd w8, w9, w8, w10",
+          "0x119144": "ldrb w8, [x20, #0x156]",
+          "0x11914c": "cbz w8, #0x1191d8",
+          "0x1191c4": "ldrb w8, [x20, #0x156]",
+          "0x119270": "orr w2, w8, #0x3c",
+          "0x11b1f8": "ldrb w8, [x27, #0x188]",
+          "0x11b200": "lsl w9, w8, #3",
+          "0x11b204": "orr w9, w9, w8, lsl #2",
+          "0x11b208": "orr w9, w9, w8, lsl #4",
+          "0x11b20c": "orr w8, w9, w8, lsl #5"
+        }
+      }
+    }
+  },
+  "readout": {
+    "model": "Mac16,1",
+    "build": "26D5036g",
+    "registry": {
+      "BLMVLEDManual": 220,
+      "enablePulseWidthMaximization": 0,
+      "ModeBlm": 0,
+      "PCC2DEnable": true,
+      "DisablePCC2DBrc": false,
+      "BypassPCC2DLed": false,
+      "BLMStandbyEnable": false,
+      "BLMPLimitCfg": 1,
+      "enableBLMSloper": true,
+      "BLMPowergateEnable": true,
+      "enableLAC": true
+    },
+    "pulse_getter_status": "0x0",
+    "pulse_getter_value": 0
+  }
+}
