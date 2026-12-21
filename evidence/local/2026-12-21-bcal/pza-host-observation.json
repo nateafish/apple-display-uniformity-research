@@ -1,0 +1,68 @@
+{
+  "framework": {
+    "GetDebugTraces": {
+      "status": "0xe00002c7"
+    },
+    "EnableDebugTracing": {
+      "status": "0xe00002c7"
+    },
+    "EnableVBLTraces": {
+      "status": "0xe00002c7"
+    },
+    "printDisplayRegs": {
+      "selector": "0x1a"
+    },
+    "SetDebugFlags": {
+      "selector": "0xf"
+    },
+    "SetBrightnessCorrection": {
+      "selector": "0x32"
+    }
+  },
+  "kernel": {
+    "0xae98060": "add x3, x3, #0x6d0",
+    "0xae996f4": "mov x17, #0xad0",
+    "0xae7cc28": "mov w1, #0x3035",
+    "0xae7cc2c": "movk w1, #0x4135, lsl #16",
+    "0xae7cc34": "mov w3, #0",
+    "0xae7cc3c": "mov w5, #0",
+    "0xae9927c": "mov x17, #0x8f0",
+    "0xae7136c": "str w8, [x0, #0x378]",
+    "0xae71378": "bl #0xae7d364",
+    "0xae7d39c": "mov w1, #0x3139",
+    "0xae7d3a0": "movk w1, #0x4135, lsl #16",
+    "0xae7d3a4": "mov w3, #4",
+    "0xae994f4": "mov x17, #0x9d0",
+    "0xae7b5c8": "mov w1, #0x3738",
+    "0xae7b5cc": "movk w1, #0x4134, lsl #16",
+    "0xae7b5d0": "mov w3, #4"
+  },
+  "dcp": {
+    "dispatch": {
+      "A505": "0x1f4bb4",
+      "A519": "0x1f3d80",
+      "A478": "0x1f6cd0"
+    },
+    "brightness_property": "brightnessCorrectionB",
+    "routes": {
+      "0x1f4bf4": "cmp w9, #1",
+      "0x1f4c50": "bl #0x1eec8c",
+      "0x1eec94": "ldr w8, [x8]",
+      "0x1eecac": "mov x17, #0x610",
+      "0x1eecb8": "movk x16, #0x6cd4, lsl #48",
+      "0x1e39ac": "ret",
+      "0x1f3de8": "mov w9, #0x59f0",
+      "0x1f3df4": "str w8, [x9]",
+      "0x1f3e20": "mov w10, #0x59f0",
+      "0x1f3e2c": "str w8, [x9]",
+      "0x1e32e4": "mov w8, #0x59f0",
+      "0x1e3308": "ldr w8, [x8]",
+      "0x1e330c": "ldr w9, [x19, #0x474]",
+      "0x1f6ce8": "cmp w3, #4",
+      "0x1f6d84": "mov x17, #0x2c8",
+      "0x2977f0": "mov w1, #0x13",
+      "0x297800": "b #0x1ac138",
+      "0x266474": "mov w2, #0x10000"
+    }
+  }
+}

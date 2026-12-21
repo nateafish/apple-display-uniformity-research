@@ -4,6 +4,16 @@ Dot 的待验证问题见 [LOCAL_EXPERIMENTS.md](LOCAL_EXPERIMENTS.md)。本页�
 
 ## 2026-12-21 · J604 · macOS 27.4（26D5036g）
 
+### 独立关闭电流表还有哪些已排查的入口
+
+[本机诊断与亮度修正](evidence/local/2026-12-21-bcal/pza-host-observation.md) · 三项追踪入口直接返回不支持。寄存器打印经 A505 转发，匹配的 DCP 方法直接返回。亮度修正向属性 19 传四字节标量，未提供电流组偏移。
+
+[启动参数与厂商分段](evidence/local/2026-12-21-bcal/pza-boot-inputs.md) · 304 个直接启动参数调用或跳转中，271 处可识别固定键。2DIRA 走另一显示模块，LACS 测试针对第 60 号块，厂商分段仍交付整份 BCAL。未找到 S3 至 S6 的独立零偏移输入。
+
+[2020 Pro Display XDR 旁路对照](evidence/local/2026-12-21-bcal/pza-legacy-xdr.md) · 旧外屏的两个分支只改变第 5 位，用于区分是否旁路 3×3。独立背光程序另有分开的控制字节。两项均未能对应到 J604 的第 2 至 5 位。
+
+[内屏统计通道的可见范围](evidence/local/2026-12-21-bcal/pza-readout-scope.md) · 可见背光和睡醒计数，未找到可按名称或编号识别的分区电流或 LEC 采用状态。既有亮块统计和历史相机白场不能为四个位定性。
+
 ### 首个 LEC 出图请求与待机保存
 
 [首个 Mapper 作业](evidence/local/2026-12-21-bcal/pza-first-lec.md) · 36 次离线对照均在同一个地址启动作业，均保留预置的 PZA 四位，未读写两组表。待机快照保存行分组和两个缩放量。仍未看到电路首次取用电流表的条件，实机未切换。
