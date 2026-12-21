@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 21 日 09:33，北京时间）
+## 当前结论与恢复点（12 月 21 日 09:40，北京时间）
 
-**最新一轮：** 09:33 [核对下部对照的暗场漂移](evidence/local-results-independent-review-1910.md#0933-下部翻号对暗场漂移敏感不当作零效应对照)：未经校正两对为 −0.08580、+0.04250 mA，同码暗场敏感性处理后第二对 −0.08525。近刘海仍约 +0.50 mA。只一条低码暗场及右刺激，诊断分别查询，不当同帧、独立仪表或 PZA 证明。保留小反向差候选而不称作已知零效应。未新增实机任务。
+**最新一轮：** 09:40 [下部暗场反转敏感性](evidence/local-results-independent-review-1910.md#0933-下部翻号对暗场漂移敏感不当作零效应对照)补做阈值计算：第二对原 +0.04250 mA，观测暗场偏移 −0.12775 mA；若仅约三分之一（33.27%）偏移也进入两个亮块的观测，符号即归零，再多就反向。假定偏移影响从零到全量时，第二对为 +0.04250 至 −0.08525 mA，并非置信区间。两类系统诊断各自查询并耗时；现有摘要不能单帧对齐，不必拿该低位对照否定或确认 PZA。设备未动。
+
+- 09:33 [核对下部对照的暗场漂移](evidence/local-results-independent-review-1910.md#0933-下部翻号对暗场漂移敏感不当作零效应对照)：未经校正两对为 −0.08580、+0.04250 mA，同码暗场敏感性处理后第二对 −0.08525。近刘海仍约 +0.50 mA。只一条低码暗场及右刺激，诊断分别查询，不当同帧、独立仪表或 PZA 证明。保留小反向差候选而不称作已知零效应。未新增实机任务。
 
 - 09:30 排除另一种容易误判的对照：Linux AMD [ABM 接口说明](https://kernel.org/doc/html/next/gpu/amdgpu/display/display-manager.html#display-properties)支持正常设置省电等级，[DMUB 分派](https://github.com/torvalds/linux/blob/master/drivers/gpu/drm/amd/display/dc/dce/dmub_abm.c)也列 Mini‑LED；但 [CACP 实际设置](https://github.com/torvalds/linux/blob/master/drivers/gpu/drm/amd/display/dc/dce/dmub_abm_cacp.c)传的是整屏背光量、渐变时间、屏实例，以及 SDR/HDR 各四个强度级，`panel_mask` 选择整块 eDP 屏，不是分区。不能因为有正常 setter、Mini‑LED 路径和数组就当作 PZA 类接口。未找到 M4 新路径，未操作设备。
 
