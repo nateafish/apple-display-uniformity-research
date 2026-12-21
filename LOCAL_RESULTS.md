@@ -6,6 +6,8 @@ Dot 的待验证问题见 [LOCAL_EXPERIMENTS.md](LOCAL_EXPERIMENTS.md)。本页�
 
 ### 独立关闭电流表还有哪些已排查的入口
 
+[运行模式与寄存器流的队列](evidence/local/2026-12-21-bcal/pza-register-stream-mode.md) · 三处队列安装都通往显示管线的运行模式转换。PZA 电流字直接写入映射窗口，和共用标量使用同一个流偏移。优先查 LEC 取表条件。
+
 [DCP 的时序选择与间接写入](evidence/local/2026-12-21-bcal/pza-timing-override.md) · 两套 J604 初始化配置均写入 15 个背光字。时序覆盖分支写其中 9 个，分组可从 20＋16 行切到 24＋12 行。另核对 44 处批量传输调用，第 96 号块的独立缩放值用于行串扰轴。未找到只关闭 S3～S6 的入口。
 
 [主机端的 ADCL 送入路径](evidence/local/2026-12-21-bcal/pza-host-publisher.md) · AP 与 DCP 的 Expert 端点由电源和遥测请求对应。BrightnessControl 的内联属性设置最多 490 字节。iBoot 向 disp0-service 另送整包，加载器通过帧缓冲接口提交第 47 号块。没找到运行时只归零电流组的正常入口。
