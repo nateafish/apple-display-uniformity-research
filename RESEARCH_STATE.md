@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 21 日 17:20，北京时间）
+## 当前结论与恢复点（12 月 21 日 17:30，北京时间）
 
-**最新一轮：** 17:20 继续核对[Aurora `dcp_m4_plan_edr`](https://github.com/aurora-silicon/linux/blob/main/drivers/gpu/drm/apple/iomfb_m4.c#L2455-L2532)的含义：计划结构含 PQ 标记、亮度标量、尺度、headroom、上限与过渡状态；`has_frame=false` 路径可清理 EDR 尺度和 headroom，代码明说不同时更新背光目标，亮屏帧再按状态推进。由此排除一个常见替代证据：帧间 HDR 尺度变化、或一个亮度状态归一，并不能说明空间补偿重载或关闭。这里确认的是 Aurora 源码在其分支中表达的区别，不是 macOS 27.4 实机路径，未运行设备或新增接口。
+**最新一轮：** 17:30 给历史 RAW 反号加上可量化的相机偏差边界。[EMVA 1288 线性标准](https://www.emva.org/wp-content/uploads/EMVA1288Linear_4.0Release.pdf#page=13)把暗信号的空间不均与受光响应的比例不均分开。离线引入一个固定左右差的**加性**残留，设归一白光 1、中灰亮 `0.5^2.2`，若一侧仅多出白场的 0.109%，可在 50% 码值制造约 0.5 个对数百分点的左右差；若残留 0.20%，白、中灰、25% 码值读数分别偏 0.200、0.915、4.136 个对数百分点。未测到历史相机有这样的偏置；这是误差灵敏度，不是它造成了翻号。A/B 同会话不能自动消掉固定加性差，也不应把 25% 告警帧纳入硬件归因。只做离线计算，无相机、设置或其他设备操作。
+
+- 17:20 继续核对[Aurora `dcp_m4_plan_edr`](https://github.com/aurora-silicon/linux/blob/main/drivers/gpu/drm/apple/iomfb_m4.c#L2455-L2532)的含义：计划结构含 PQ 标记、亮度标量、尺度、headroom、上限与过渡状态；`has_frame=false` 路径可清理 EDR 尺度和 headroom，代码明说不同时更新背光目标，亮屏帧再按状态推进。由此排除一个常见替代证据：帧间 HDR 尺度变化、或一个亮度状态归一，并不能说明空间补偿重载或关闭。这里确认的是 Aurora 源码在其分支中表达的区别，不是 macOS 27.4 实机路径，未运行设备或新增接口。
 
 - 17:10 把另一支支持 M4 板型的 Aurora 与上游 Asahi 严格分开。[Aurora `iomfb_m4_swap`](https://github.com/aurora-silicon/linux/blob/main/drivers/gpu/drm/apple/iomfb_m4.c#L4074-L4097)在同一次输出提交中分别传帧、`present.nits` 和 EDR 计划；接受后按序列结束这次**整屏亮度请求**。`iomfb_m4_configure_backlight` 明示其分支对应的 26.6.2 固件。这里能定位 Aurora 正常的应用→亮度→帧链，但未找到逐区电流图随同传输，亮度完成亦不是 PZA 回执；不能外推到目标 27.4 或确认同一硬件表现。未执行或安装 Aurora。
 
