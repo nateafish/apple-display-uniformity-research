@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 21 日 16:00，北京时间）
+## 当前结论与恢复点（12 月 21 日 16:10，北京时间）
 
-**最新一轮：** 16:00 [Asahi 官方 M4 设备矩阵](https://asahilinux.org/docs/platform/feature-support/m4/#m4-devices)已为 2024 14 英寸 M4 MacBook Pro 列出 linux-asahi 7.4 的启动 framebuffer，但完整内屏、亮度与 T8132 的 DCP 仍未提供支持，安装器也显示 `no`。区分启动 framebuffer 与运行完整 DCP 驱动：前者只承接已有显示状态，不构成独立设置背光或还原 PZA 的证据；更换操作系统本身也不等于剥离早期可能应用的校准。当前优先追发布了实际内屏驱动或明确可观测输出路径的变更，不建议为了 PZA 试装系统。未操作设备。
+**最新一轮：** 16:10 把 Asahi 的发布说明落到代码：[J604 补丁](https://lore-kernel.gnuweeb.org/asahi/20260705-apple-m4-initial-devicetrees-v1-2-e5655ee56523@cyberchaos.dev/t/)引入 `t8132-jxxx.dtsi`；[上游源码](https://github.com/torvalds/linux/blob/master/arch/arm64/boot/dts/apple/t8132-jxxx.dtsi)的 `chosen` 中是默认关闭的 `apple,simple-framebuffer` 占位。[Linux 绑定规范](https://www.kernel.org/doc/Documentation/devicetree/bindings/display/simple-framebuffer.yaml)对这类节点的前提是固件或启动器已设置硬件从内存扫描，并在接管时退让给真实驱动。这样可以明确区分「系统能向已有 framebuffer 放像素」与「系统设置了本机的背光控制状态」；源码未证明前置状态是否用了 PZA。未试跑启动器或本机。
+
+- 16:00 [Asahi 官方 M4 设备矩阵](https://asahilinux.org/docs/platform/feature-support/m4/#m4-devices)已为 2024 14 英寸 M4 MacBook Pro 列出 linux-asahi 7.4 的启动 framebuffer，但完整内屏、亮度与 T8132 的 DCP 仍未提供支持，安装器也显示 `no`。区分启动 framebuffer 与运行完整 DCP 驱动：前者只承接已有显示状态，不构成独立设置背光或还原 PZA 的证据；更换操作系统本身也不等于剥离早期可能应用的校准。当前优先追发布了实际内屏驱动或明确可观测输出路径的变更，不建议为了 PZA 试装系统。未操作设备。
 
 - 15:50 对照何谓真正的运行中独立光学读数：[Microsoft 专利 WO2022231771A1 图 3A/3B](https://patents.google.com/patent/WO2022231771A1/en)将分区目标、预计光量、相邻于 LED 的真实光传感器输出分成三项；公开描述既有轮流校准，也有显示内容期间寻找高强度机会，并明确承认邻区串光影响传感。不是 M4 或量产证明。对于 J604，PZA 工作点、LTS 电流统计、温度网格、BRC 重建光量都不能替代这一独立观测。若新证据只显示多了一个「亮度」字而没追到物理传感或有已知驱动的光学测量，不提升 PZA 已生效或已关闭的确信。只核对文献，无设备操作。
 
