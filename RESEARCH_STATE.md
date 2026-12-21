@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 21 日 08:50，北京时间）
+## 当前结论与恢复点（12 月 21 日 09:00，北京时间）
 
-**最新一轮：** 08:50 排除一个具体误线索：Asahi [J604 初始设备树补丁 v3](https://lore-kernel.gnuweeb.org/linux-gpio/20260811-apple-m4-initial-devicetrees-v3-9-6bf32d45ad0b@cyberchaos.dev/T/) 中出现的 `pwm-leds`/`fpwm1` 明确标为 `kbd_backlight`，不是屏幕 LED。iFixit [2021](https://www.ifixit.com/Teardown/MacBook%2BPro%2B14-Inch%2B2021%2BChip%2BID/145718) 与 [2023 M3 Pro](https://www.ifixit.com/Teardown/MacBook%2BPro%2B14-Inch%2BLate%2B2023%2BM3%2BPro%2BChip%2BID/167049) 标出的 TI 器件也不是 J604 实证；现查到的 [J604 官方手册](https://support.apple.com/en-ca/120922) 不提供区驱动型号。保留实际区驱动身份为未知，不从键盘、相邻机型或 UI 字段推断。下一轮以仓库两版 DCP 已有数据对照为入口，未操作设备。
+**最新一轮：** 09:00 [复数跨代打包及传输样本](evidence/local-results-independent-review-1910.md#0900-跨代配置记录没有给出中间状态传输变种也没有另一份区数据)：8 份固件的 11 个入口在最终都把四个校正位同时置位或全不置；其中三条的表后 OR 是时序差异，不是独立配置。四组传输用例净负载同为 4,032 字节，未见另选后端数据。不是实测电流，也不能排除未观察的路径。未动设备。
+
+- 08:50 排除一个具体误线索：Asahi [J604 初始设备树补丁 v3](https://lore-kernel.gnuweeb.org/linux-gpio/20260811-apple-m4-initial-devicetrees-v3-9-6bf32d45ad0b@cyberchaos.dev/T/) 中出现的 `pwm-leds`/`fpwm1` 明确标为 `kbd_backlight`，不是屏幕 LED。iFixit [2021](https://www.ifixit.com/Teardown/MacBook%2BPro%2B14-Inch%2B2021%2BChip%2BID/145718) 与 [2023 M3 Pro](https://www.ifixit.com/Teardown/MacBook%2BPro%2B14-Inch%2BLate%2B2023%2BM3%2BPro%2BChip%2BID/167049) 标出的 TI 器件也不是 J604 实证；现查到的 [J604 官方手册](https://support.apple.com/en-ca/120922) 不提供区驱动型号。保留实际区驱动身份为未知，不从键盘、相邻机型或 UI 字段推断。下一轮以仓库两版 DCP 已有数据对照为入口，未操作设备。
 
 - 08:40 [核对 TI/ADI 量产芯片逐通道校正](evidence/local-results-independent-review-1910.md#0840-量产驱动有独立逐通道校正不必替换局部调光算法)。物理上可把峰值电流修正和逐帧 PWM 分开，目标比 SIM2 的整套渲染替换更贴切；不为 M4 提供芯片型号或可写入口。下一步针对 J604 正常配置的分离性和确认回读，不重复同样的预置与统计检查。未改设备。
 
