@@ -1,0 +1,100 @@
+{
+  "build": "26D5036g",
+  "slots": {
+    "did_boot": [
+      "0x87f1e8",
+      "0x31ed78",
+      "0x24bf"
+    ],
+    "did_power_on": [
+      "0x87f1e0",
+      "0x332d4c",
+      "0xc1aa"
+    ],
+    "blm_did_boot": [
+      "0x87b418",
+      "0x2d8468",
+      "0x5b9f"
+    ],
+    "blm_wake": [
+      "0x87b450",
+      "0x2cefbc",
+      "0x1151"
+    ],
+    "blm_static": [
+      "0x87b448",
+      "0x2cf178",
+      "0x4e2c"
+    ],
+    "blm_power_off": [
+      "0x87b438",
+      "0x2d81d8",
+      "0xb3c6"
+    ],
+    "factory_resource": [
+      "0x880250",
+      "0x2ff888",
+      "0x66f"
+    ],
+    "reload_property": [
+      "0x880ee8",
+      "0x2fc9d4",
+      "0xc83c"
+    ]
+  },
+  "cold_boot": {
+    "0x281a3c": "bl #0x283144",
+    "0x281a74": "cbz w21, #0x281ab8",
+    "0x283918": "blraa x8, x16",
+    "0x28391c": "tbz w0, #0, #0x283b4c",
+    "0x283940": "blraa x8, x16",
+    "0x283944": "tbz w0, #0, #0x283b74",
+    "0x3238d8": "blraa x8, x16",
+    "0x2d856c": "add x0, x19, #0xc4",
+    "0x2d8570": "mov w1, #0x110",
+    "0x2d8574": "bl #0x57c0",
+    "0x2d8580": "mov w10, #0x1c60",
+    "0x2d8584": "add x9, x19, #0xf9c",
+    "0x2d8588": "movk w10, #1, lsl #16",
+    "0x2d8590": "add x8, x8, #8",
+    "0x2d8594": "str q0, [x9, x11]",
+    "0x2d8598": "subs x10, x10, #8",
+    "0x2d859c": "b.ne #0x2d858c",
+    "0x57d0": "eor x1, x1, x1"
+  },
+  "wake": {
+    "0x2902f4": "blraa x8, x16",
+    "0x3331a4": "movk x16, #0x1151, lsl #48",
+    "0x333264": "movk x16, #0x4e2c, lsl #48",
+    "0x2cf020": "strb wzr, [x19, #0xc0]",
+    "0x2d8204": "orr w8, w8, w10",
+    "0x2d826c": "orr w8, w8, w9",
+    "0x2cf474": "bl #0x2c8da0",
+    "0x2cf47c": "and w8, w8, #0xfffffffd"
+  },
+  "calibration": {
+    "0x2ff98c": "bl #0x1c4484",
+    "0x2ff9d0": "strb w20, [x22]",
+    "0x2fcb4c": "bl #0x1c4484",
+    "0x1c4680": "bl #0x1b675c",
+    "0x2ff4c4": "bl #0x1b675c",
+    "0x2ff5a4": "bl #0x1b675c",
+    "0x1b69a0": "b #0x1b7304",
+    "0x2d7c68": "strb wzr, [x0, #0x1d0]",
+    "0x2d8100": "add x0, x8, #0xf9c",
+    "0x2d8114": "orr w10, w10, #2",
+    "0x2d8120": "strb w10, [x9, #0x1d0]",
+    "0x2c81f4": "bl #0x2c8da0",
+    "0x2c8dc8": "ldrb w8, [x0, #0x1d0]",
+    "0x2c8dd0": "b.ne #0x2c99b8",
+    "0x2c8294": "ldrb w8, [x0, #0x1d0]",
+    "0x2cb6bc": "ldrb w8, [x0, #0x1d0]",
+    "0x2ccc80": "ldrb w8, [x20, #0x1d0]",
+    "0x2ccd38": "ldrb w16, [x20, #0x19e]",
+    "0x2c9828": "ldrb w8, [x27, #0x19e]"
+  },
+  "direct_valid_byte_writes_in_blm": [
+    "0x2d7c68",
+    "0x2d8120"
+  ]
+}

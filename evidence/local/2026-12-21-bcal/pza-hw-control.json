@@ -1,0 +1,92 @@
+{
+  "j604": {
+    "linux_spi_comparator": "https://github.com/torvalds/linux/blob/3974a585be78a1dc90a19d5cf1846a99954e3842/drivers/spi/spi-apple.c#L20-L89",
+    "j604_tcon_device_tree": {
+      "parent": "spi4",
+      "parent_compatible": "spi-1,spimc",
+      "child_compatible": "parade,DP855"
+    },
+    "m3_spi_operand": "0x42204000",
+    "lec_output": {
+      "0x22c8": "bl #0x155e",
+      "0x156c": "movs r4, #2",
+      "0x156e": "bic lr, lr, #1",
+      "0x1576": "ldr.w lr, [ip, #4]",
+      "0x157e": "bfi lr, r4, #5, #2",
+      "0x1582": "str.w lr, [ip, #4]",
+      "0x1596": "ldr.w r4, [ip, #0x150]",
+      "0x15a2": "str.w r4, [ip, #0x150]",
+      "0x15b0": "ldr.w r5, [ip, #0x30]",
+      "0x15b8": "bfi r5, r4, #0, #0xb",
+      "0x15bc": "str.w r5, [ip, #0x30]",
+      "0x161a": "orr r1, r0, #1",
+      "0x1620": "str.w r1, [ip]"
+    },
+    "bcon_register_transfer": {
+      "0x10ea": "bl #0x10f2",
+      "0x112e": "movw lr, #0x4000",
+      "0x1132": "movt lr, #0x4220",
+      "0x113e": "bic r5, r5, #1",
+      "0x1142": "str.w r5, [lr]",
+      "0x1146": "ldr.w r5, [lr, #4]"
+    },
+    "spi_irq": {
+      "0x5b34": "bl #0x1626",
+      "0x1636": "ldr r6, [r4]",
+      "0x1638": "ldr r5, [r4, #4]",
+      "0x1642": "lsls r0, r6, #0x1e",
+      "0x164a": "lslsmi.w r0, r5, #0x1e",
+      "0x164e": "bmi #0x167e",
+      "0x1650": "lsls r0, r6, #0x1f",
+      "0x1654": "lslsne.w r0, r5, #0x1f",
+      "0x1658": "bne #0x168a",
+      "0x167e": "ldr.w r0, [r8]",
+      "0x1686": "blx r0",
+      "0x168a": "ldr.w r0, [r8]",
+      "0x1692": "blx r0"
+    }
+  },
+  "dp865": {
+    "cur_switch": {
+      "0x637c": "movw r1, #0x360",
+      "0x6380": "movt r1, #0x4440",
+      "0x6384": "movs r2, #0",
+      "0x6388": "str r2, [r1]",
+      "0x638c": "movw r1, #0x360",
+      "0x6390": "movt r1, #0x4440",
+      "0x6394": "movs r2, #1",
+      "0x6398": "str r2, [r1]"
+    },
+    "cur_init": {
+      "0x639e": "movw ip, #0x360",
+      "0x63a2": "movt ip, #0x4440",
+      "0x63aa": "movs r0, #0",
+      "0x63ac": "str.w r0, [ip]",
+      "0x63b0": "ldr.w r0, [ip]",
+      "0x63b4": "cbz r0, #0x63fa",
+      "0x63b6": "movw lr, #0x3b8",
+      "0x63ba": "movw r3, #0x388",
+      "0x63be": "movw r0, #0x7e00",
+      "0x63c2": "movs r1, #0xb",
+      "0x63c4": "movt lr, #1",
+      "0x63c8": "movt r3, #1",
+      "0x63cc": "movt r0, #0x4442",
+      "0x63d0": "ldr.w r2, [lr, r1, lsl #2]",
+      "0x63d4": "add.w r4, ip, r1, lsl #2",
+      "0x63d8": "str r2, [r4, #4]",
+      "0x63da": "ldr.w r2, [r3, r1, lsl #2]",
+      "0x63de": "str.w r2, [r0, r1, lsl #2]",
+      "0x63e2": "adds r2, r1, #1",
+      "0x63e4": "subs r1, #1",
+      "0x63e6": "cmp r2, #1",
+      "0x63e8": "bhi #0x63d0"
+    },
+    "gain_init": {
+      "0x6cb2": "movw r1, #0x360",
+      "0x6cb6": "movt r1, #0x4440",
+      "0x6cba": "ldr r0, [r1]",
+      "0x6cbc": "lsls r0, r0, #0x1f",
+      "0x6cbe": "bne #0x6cde"
+    }
+  }
+}

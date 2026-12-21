@@ -1,0 +1,221 @@
+{
+  "flow": {
+    "instructions": {
+      "0x281a3c": "bl #0x283144",
+      "0x281a74": "cbz w21, #0x281ab8",
+      "0x283918": "blraa x8, x16",
+      "0x283940": "blraa x8, x16",
+      "0x281c48": "bl #0x33b420",
+      "0x281c4c": "cbz w0, #0x281cbc",
+      "0x281c58": "mov w2, #4",
+      "0x281c5c": "bl #0x19fc0",
+      "0x281c7c": "mov x17, #0x6b8",
+      "0x281c94": "blraa x8, x16",
+      "0x289a9c": "ldr x8, [x0, #0x6560]",
+      "0x289abc": "bl #0x1dd918",
+      "0x1dd95c": "ldrh w8, [x19, #0x18]",
+      "0x1dd960": "cmp w1, w8",
+      "0x1dd968": "ldr x19, [x19, #0x38]",
+      "0x1a3a0": "add x1, x1, #0x6e0",
+      "0x1a3ac": "ldr w2, [x1], #4",
+      "0x1a3b4": "bl #0x59fc"
+    },
+    "display_runtime_apply_slot": "0x6b8",
+    "display_runtime_apply_function": "0x289a80",
+    "arg_source_uses_rtkit_patchbay": "bArg",
+    "arg_slot_bytes": 1024,
+    "arg_slot_nonzero_bytes_in_staged_image": 0
+  },
+  "standalone": {
+    "direct_boot_arg_parser_branch_count": 304,
+    "blm_arg_calls": {
+      "0x2c6920": "iomfb_blm_enable",
+      "0x2c8cb4": "iomfb_blm_row_x_talk_enable",
+      "0x2c8cdc": "iomfb_blm_single_phase_mode_disable",
+      "0x2cb994": "iomfb_blm_single_phase_mode_disable",
+      "0x2cd850": "iomfb_blm_row_x_talk_config",
+      "0x2ce340": "iomfb_blm_row_x_talk_enable",
+      "0x2cf9f8": "iomfb_blm_mode",
+      "0x30cb1c": "iomfb_no_m3_offset"
+    },
+    "anchored_instructions": {
+      "0x2c6944": "strb w8, [x19, #0x70]",
+      "0x2c8264": "mov w28, #0x4010",
+      "0x2c8268": "movk w28, #0x6b, lsl #16",
+      "0x2c8c94": "ldr w20, [x9, w8, uxtw]",
+      "0x2c8d00": "and w9, w20, #0xff9fffff",
+      "0x2c8d08": "orr w9, w9, w8, lsl #21",
+      "0x2c8d0c": "orr w2, w9, w8, lsl #22",
+      "0x2c8d1c": "str w2, [x8, w9, uxtw]",
+      "0x2cdde0": "ubfx w9, w22, #1, #4",
+      "0x2cddec": "eor w2, w9, w10",
+      "0x2cddf8": "mov w11, #0x63c0",
+      "0x2cde10": "str w2, [x9, w10, uxtw]",
+      "0x2ce34c": "mov w8, #0x100000",
+      "0x2ce36c": "add w9, w9, #0xc34",
+      "0x2ce37c": "and w10, w10, #0xffefffff",
+      "0x2ce38c": "str w2, [x11, w8, uxtw]",
+      "0x2cfa14": "strb w8, [x21]",
+      "0x2cfa54": "mov w1, #0xc4",
+      "0x2cfa58": "bl #0x21dbfc"
+    },
+    "iboot_auto_start_gate": [
+      "0x3384c",
+      "0x33860",
+      "0x38ccc",
+      "0x38cd0"
+    ]
+  },
+  "normal_property_names_examined": 324,
+  "separate_idle_detector_ids": [
+    324,
+    325,
+    326,
+    327,
+    328,
+    329,
+    330,
+    331,
+    332,
+    333,
+    334,
+    335
+  ],
+  "target_name_matches": [],
+  "existing_controls": [
+    {
+      "id": 29,
+      "property": "IOMFBBrightnessCompensationEnable",
+      "boot_name_suffix": "brightnessCompensationEnable"
+    },
+    {
+      "id": 36,
+      "property": "enable2DTemperatureCorrection",
+      "boot_name_suffix": "enable2DTemperatureCorrection"
+    },
+    {
+      "id": 43,
+      "property": "uniformity2D",
+      "boot_name_suffix": "uniformity2D"
+    },
+    {
+      "id": 81,
+      "property": "ammoliteStrength",
+      "boot_name_suffix": "ammoliteStrength"
+    },
+    {
+      "id": 119,
+      "property": "RTPLCBLNitsScaler",
+      "boot_name_suffix": "RTPLCBLNitsScaler"
+    },
+    {
+      "id": 162,
+      "property": "PCC2DEnable",
+      "boot_name_suffix": "enablePCC2D"
+    },
+    {
+      "id": 173,
+      "property": "BypassPCC2DLed",
+      "boot_name_suffix": "bypassPCC2DLed"
+    },
+    {
+      "id": 174,
+      "property": "PCC2DLedAccelOut",
+      "boot_name_suffix": "PCC2DLedAccelOut"
+    },
+    {
+      "id": 175,
+      "property": "PCC2DLedAccelLog",
+      "boot_name_suffix": "PCC2DLedLog"
+    },
+    {
+      "id": 176,
+      "property": "DisablePCC2DBrc",
+      "boot_name_suffix": "disablePCC2DBrc"
+    },
+    {
+      "id": 196,
+      "property": "ModeBlm",
+      "boot_name_suffix": "modeBlm"
+    },
+    {
+      "id": 198,
+      "property": "BLMVLEDManual",
+      "boot_name_suffix": "BLMVLEDManual"
+    },
+    {
+      "id": 199,
+      "property": "BLMAHOutputFreq",
+      "boot_name_suffix": "BLMAHOutputFreq"
+    },
+    {
+      "id": 200,
+      "property": "BLMAHMode",
+      "boot_name_suffix": "BLMAHMode"
+    },
+    {
+      "id": 201,
+      "property": "BLMPLimitCfg",
+      "boot_name_suffix": "BLMPLimitCfg"
+    },
+    {
+      "id": 202,
+      "property": "enableBLMSloper",
+      "boot_name_suffix": "enableBLMSloper"
+    },
+    {
+      "id": 204,
+      "property": "BLMAHUPCount",
+      "boot_name_suffix": "BLMAHUPCount"
+    },
+    {
+      "id": 206,
+      "property": "DisableBConBoot",
+      "boot_name_suffix": "DisableBConBoot"
+    },
+    {
+      "id": 207,
+      "property": "BLMPowergateEnable",
+      "boot_name_suffix": "BLMPowergateEnable"
+    },
+    {
+      "id": 245,
+      "property": "BLMAHOutputLogEnable",
+      "boot_name_suffix": "enableBLMAHOutputLog"
+    },
+    {
+      "id": 246,
+      "property": "BLMAHStatsLogEnable",
+      "boot_name_suffix": "enableBLMAHStatsLog"
+    },
+    {
+      "id": 247,
+      "property": "BLMStandbyEnable",
+      "boot_name_suffix": "enableBLMStandby"
+    },
+    {
+      "id": 301,
+      "property": "ADCLLoadAll",
+      "boot_name_suffix": "ADCLLoadAll"
+    },
+    {
+      "id": 315,
+      "property": "calibrationType",
+      "boot_name_suffix": "calibrationType"
+    }
+  ],
+  "exact_literal_counts": {
+    "iBoot": {
+      "bArg": 0,
+      "grAb": 0,
+      "iomfb_RuntimeProperty_": 0,
+      "dcp-auto-boot": 1
+    },
+    "restore_kernel": {
+      "bArg": 0,
+      "grAb": 0,
+      "iomfb_RuntimeProperty_": 0,
+      "dcp-auto-boot": 0
+    }
+  }
+}
