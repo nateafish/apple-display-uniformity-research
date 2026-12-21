@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 21 日 09:00，北京时间）
+## 当前结论与恢复点（12 月 21 日 09:10，北京时间）
 
-**最新一轮：** 09:00 [复数跨代打包及传输样本](evidence/local-results-independent-review-1910.md#0900-跨代配置记录没有给出中间状态传输变种也没有另一份区数据)：8 份固件的 11 个入口在最终都把四个校正位同时置位或全不置；其中三条的表后 OR 是时序差异，不是独立配置。四组传输用例净负载同为 4,032 字节，未见另选后端数据。不是实测电流，也不能排除未观察的路径。未动设备。
+**最新一轮：** 09:10 [复算同高度外区与刘海近区](evidence/local-results-independent-review-1910.md#0910-刘海近区与同高度外区能推翻共同倍率的解释)：两地 S3 左右码差只差约 2.2%，换边时的整屏电流报告差却差约 57.5%，两焦距历史白场的强弱排序还相反。三者不能按同一倍率互换，不否定 PZA 参与。保留同高度外区作为下一次同场光学/电流对照的必要位置，未新增实机任务。
+
+- 09:00 [复数跨代打包及传输样本](evidence/local-results-independent-review-1910.md#0900-跨代配置记录没有给出中间状态传输变种也没有另一份区数据)：8 份固件的 11 个入口在最终都把四个校正位同时置位或全不置；其中三条的表后 OR 是时序差异，不是独立配置。四组传输用例净负载同为 4,032 字节，未见另选后端数据。不是实测电流，也不能排除未观察的路径。未动设备。
 
 - 08:50 排除一个具体误线索：Asahi [J604 初始设备树补丁 v3](https://lore-kernel.gnuweeb.org/linux-gpio/20260811-apple-m4-initial-devicetrees-v3-9-6bf32d45ad0b@cyberchaos.dev/T/) 中出现的 `pwm-leds`/`fpwm1` 明确标为 `kbd_backlight`，不是屏幕 LED。iFixit [2021](https://www.ifixit.com/Teardown/MacBook%2BPro%2B14-Inch%2B2021%2BChip%2BID/145718) 与 [2023 M3 Pro](https://www.ifixit.com/Teardown/MacBook%2BPro%2B14-Inch%2BLate%2B2023%2BM3%2BPro%2BChip%2BID/167049) 标出的 TI 器件也不是 J604 实证；现查到的 [J604 官方手册](https://support.apple.com/en-ca/120922) 不提供区驱动型号。保留实际区驱动身份为未知，不从键盘、相邻机型或 UI 字段推断。下一轮以仓库两版 DCP 已有数据对照为入口，未操作设备。
 
