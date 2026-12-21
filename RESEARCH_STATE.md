@@ -1,5 +1,7 @@
 # RESEARCH_STATE
 
+**专题静态复核：** [J604 的 S3–S6 独立零偏移路径](evidence/j604-zero-offset-static-2026-12-21.md)区分 DCP 写表、LEC 首次实际取表与下游 SPI；汇总 Apple 跨代和公开机制对照。尚无可恢复的独立入口。这不是新增本机实验。
+
 ## 当前结论与恢复点（12 月 21 日 17:50，北京时间）
 
 **最新一轮：** 17:50 有新的本机构建静态证据：[Codex 对照 Provider](evidence/local/2026-12-21-bcal/pza-provider-route.md)把显示服务读 ADCL 接到 DCP 内部的 `dcpexpert-service`，常规属性发布端和读取端指向同一字典；显示端重读的对象是整包，不是单独 S3–S6。与[iBoot 早期资源](evidence/local/2026-12-20-bcal/pza-boot-resource.md)证据并存，不能推定最终采用哪一路，也没有定位普通主机哪个组件正常为这台屏发布 ADCL。整个器件记录的正常供给不等于普通软件可提交自定义分区图。接下来只核对正常生产者、记录版本和应用状态在公开或只读证据里的对应关系，不重放、不绕过保护、不改设备。
