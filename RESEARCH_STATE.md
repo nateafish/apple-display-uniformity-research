@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 21 日 11:30，北京时间）
+## 当前结论与恢复点（12 月 21 日 11:33，北京时间）
 
-**最新一轮：** 11:30 把原生路径的验收指标拆成均匀度与高亮保留。[EIZO CG276 手册 §3-9](https://www.eizo.com/support/db/files/manuals/ColorEdge/CG276/Manual-EN.pdf#page=34)展示真实的两种 DUE 模式：Brightness 为保峰值与对比度不修高灰阶亮度，Uniformity 连高灰阶也修；更换模式后要求重新校准。[ColorEdge 原厂报告说明](https://www.eizo.com/library/management/coloredge-factory-report/)区分多灰阶二维调整与事后换独立传感器做 25 点亮度/色差质检。对 M4 的意义：不能只看白场更平就认为方案胜过 C106；刘海区左右差、同条件下高亮与局部对比度损失须独立报告，验收不要仅重用拟合帧。此处只比较验收与取舍，没有新接口，不触发校准或实机实验。
+**最新一轮：** 11:33 补核三项边界。[LTT Labs 的同厂外接屏实测](https://www.lttlabs.com/articles/2026/04/11/apple-studio-display-xdr-display-testing-results)在所测 SDR 中白窗面积变化不改亮度，同时报告小亮物周边有光晕；另有 HDR Video 约 1000 nits 平坦。峰值曲线不能判断局部调光是否保留。遇到已有 LX-02 匹配材料，分报静态均匀度、白场/高亮、以及移动同样亮块时保持码值不变的近邻与远处暗背景响应；暗背景有变化只证明场景依赖，不足以定位 PZA。[Apple PROLED XDR 技术纸](https://images.apple.com/macbook-pro/proled-xdr-display/pdf/PROLED_XDR_Display_Technical_Paper.pdf#page=7)确认支持维修 profile transfer 的新分支是无背光的自发光 tandem OLED，可作逐像素路线对照，不是 M4 PZA 入口；维修 profile 内容未公开。另复核[外接记录](evidence/local/2026-12-21-bcal/pza-external.md)的主机 PWM gain 数组仅 192 个项；不能等同于为 2,304 区各传一个独立系数，也不排除另一路或在屏内展开。无设备操作或新任务。
+
+- 11:30 把原生路径的验收指标拆成均匀度与高亮保留。[EIZO CG276 手册 §3-9](https://www.eizo.com/support/db/files/manuals/ColorEdge/CG276/Manual-EN.pdf#page=34)展示真实的两种 DUE 模式：Brightness 为保峰值与对比度不修高灰阶亮度，Uniformity 连高灰阶也修；更换模式后要求重新校准。[ColorEdge 原厂报告说明](https://www.eizo.com/library/management/coloredge-factory-report/)区分多灰阶二维调整与事后换独立传感器做 25 点亮度/色差质检。对 M4 的意义：不能只看白场更平就认为方案胜过 C106；刘海区左右差、同条件下高亮与局部对比度损失须独立报告，验收不要仅重用拟合帧。此处只比较验收与取舍，没有新接口，不触发校准或实机实验。
 
 - 11:20 核对同厂两条公开再校准路径。[Apple Pro Display Calibrator](https://support.apple.com/en-euro/guide/mac-help/mchlff4659b7/mac)面向部分 MacBook Pro 及外接屏，Full Calibration 公布范围是白点、原色、亮度与伽马；[Studio Display XDR 白皮书 Custom Calibration](https://www.apple.com/studio-display-xdr/pdf/Studio_Display_XDR_Technology_Overview_White_Paper.pdf#page=24)说明外接屏的三种校准均保存在屏内，却与单列的出厂像素／LED 区校准不同。[Apple 向 FDA 提交的 K253582 第 5–6 节](https://www.accessdata.fda.gov/cdrh_docs/pdf25/K253582.pdf#page=6)则把医学 DICOM 校准列为指定桌面屏软件，明确排除笔记本内屏；公开说明未把二维增益导入列作功能。故「校准能写到屏里」不足以支持经同一入口写自定义 PZA。这一轮把公开校准工具从候选入口降为光学基准，未更改任何设置。
 
