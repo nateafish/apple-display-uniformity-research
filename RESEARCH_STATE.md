@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 21 日 11:40，北京时间）
+## 当前结论与恢复点（12 月 21 日 11:50，北京时间）
 
-**最新一轮：** 11:40 [VESA DisplayHDR CTS 1.2](https://displayhdr.org/Performance-criteria/)独立列出暗棋盘的黑位、同画面静态对比度、字幕切换时固定灰块的亮度波动，分别对应调暗能力、明暗共存和可见副作用；不是把一张白场测三次。对既有 LX-02 的解释：暗部响应变化是局部处理的线索；固定灰块被字幕拉亮/拉暗是副作用，不是调光强弱指标。只见后者为零，不能称关闭或保留；两项均要和同刺激的基线比较。这里借用衡量对象，不把 VESA 认证门槛外推或将相机 RAW 当绝对 cd/m²。无设备操作；仍无内屏独立 PZA 开关。
+**最新一轮：** 11:50 复核 [Codex 最新重装链审阅](evidence/local/2026-12-21-bcal/pza-reload.md)：13 份 DCP 的待处理位在软件重装路径后清掉，不构成硬件独立回执；11 段背光程序的静态读点未支持 S3–S6 的独立选择。已见能单独等待的一项是 Sloper 相关行组，不是该电流表；读取的写回属于统计。结论只覆盖这些记录，不证明硬件绝无能力。把「重装、传输、光学」分开之后，再看重复的待处理标志或整屏统计已不会提高结论；不建议重跑待机或未确认的路径。下一轮回到正常接口和已有 LCD 色差路线，保留 PZA 跟踪。未操作设备。
+
+- 11:40 [VESA DisplayHDR CTS 1.2](https://displayhdr.org/Performance-criteria/)独立列出暗棋盘的黑位、同画面静态对比度、字幕切换时固定灰块的亮度波动，分别对应调暗能力、明暗共存和可见副作用；不是把一张白场测三次。对既有 LX-02 的解释：暗部响应变化是局部处理的线索；固定灰块被字幕拉亮/拉暗是副作用，不是调光强弱指标。只见后者为零，不能称关闭或保留；两项均要和同刺激的基线比较。这里借用衡量对象，不把 VESA 认证门槛外推或将相机 RAW 当绝对 cd/m²。无设备操作；仍无内屏独立 PZA 开关。
 
 - 11:33 补核三项边界。[LTT Labs 的同厂外接屏实测](https://www.lttlabs.com/articles/2026/04/11/apple-studio-display-xdr-display-testing-results)在所测 SDR 中白窗面积变化不改亮度，同时报告小亮物周边有光晕；另有 HDR Video 约 1000 nits 平坦。峰值曲线不能判断局部调光是否保留。遇到已有 LX-02 匹配材料，分报静态均匀度、白场/高亮、以及移动同样亮块时保持码值不变的近邻与远处暗背景响应；暗背景有变化只证明场景依赖，不足以定位 PZA。[Apple PROLED XDR 技术纸](https://images.apple.com/macbook-pro/proled-xdr-display/pdf/PROLED_XDR_Display_Technical_Paper.pdf#page=7)确认支持维修 profile transfer 的新分支是无背光的自发光 tandem OLED，可作逐像素路线对照，不是 M4 PZA 入口；维修 profile 内容未公开。另复核[外接记录](evidence/local/2026-12-21-bcal/pza-external.md)的主机 PWM gain 数组仅 192 个项；不能等同于为 2,304 区各传一个独立系数，也不排除另一路或在屏内展开。无设备操作或新任务。
 
