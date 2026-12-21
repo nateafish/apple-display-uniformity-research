@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 21 日 10:36，北京时间）
+## 当前结论与恢复点（12 月 21 日 10:40，北京时间）
 
-**最新一轮：** 10:36 改用旧 EOS 90D 的 **1/125 秒**计算：若两侧恰有异机实测的稳定 14,880 Hz 且等长曝光，各覆盖 119 个整周期。非负周期信号的任意余段最多含一整周期能量，故左右比相对真实周期均值之比只可能落在 `119/120` 至 `120/119`（−0.833% 至 +0.840%），不需方波或同相；这不能把实际相同的均值拍成约 9% 左高，但不约束较慢包络、真实光量差或相机误差。另独立重读[模拟结果 JSON](https://github.com/nateafish/apple-display-uniformity-research/blob/7bd1dd10ee10f03c5875115fa28167e8e26884fe/evidence/local/2026-12-21-bcal/pza-current-only.json)：4032、1088、0 个非零分区值可以共享相同 A/B/C 和启用写入表现；两个 `pending=2` 情形也分别保留 4032 与 0 个值。反向观察到 A/B 变化但旧分区表未变。故统计字、启用写入与 pending 均不能单独作分区生效回执；这仍只核对模拟输出，不是实机表测量。无设备操作或新接口。
+**最新一轮：** 10:40 找到一个已经量产、但不满足本项目约束的对照。[ASUS PA32UCXR 原厂手册 §3.1.2 Image / Settings](https://dlcdnets.asus.com/pub/ASUS/LCD%20Monitors/PA32UCXR/PA32UCXR_UG_English.pdf?model=PA32UCXR#page=43)有公开的 `Uniformity Compensation` 显示器菜单，但明确要求关掉它才能启用 `Dynamic Dimming`。这个对照确认厂商可以提供正常的均匀度开关，却不证明能边做局部调光边启用此均匀度模式，也不证明开关对应分区电流偏移或允许导入自定义图。该方法不作为 M4 PZA 目标的等效解；后续优先找两种功能能独立共存且有实测的对照。未操作设备。
+
+- 10:36 改用旧 EOS 90D 的 **1/125 秒**计算：若两侧恰有异机实测的稳定 14,880 Hz 且等长曝光，各覆盖 119 个整周期。非负周期信号的任意余段最多含一整周期能量，故左右比相对真实周期均值之比只可能落在 `119/120` 至 `120/119`（−0.833% 至 +0.840%），不需方波或同相；这不能把实际相同的均值拍成约 9% 左高，但不约束较慢包络、真实光量差或相机误差。另独立重读[模拟结果 JSON](https://github.com/nateafish/apple-display-uniformity-research/blob/7bd1dd10ee10f03c5875115fa28167e8e26884fe/evidence/local/2026-12-21-bcal/pza-current-only.json)：4032、1088、0 个非零分区值可以共享相同 A/B/C 和启用写入表现；两个 `pending=2` 情形也分别保留 4032 与 0 个值。反向观察到 A/B 变化但旧分区表未变。故统计字、启用写入与 pending 均不能单独作分区生效回执；这仍只核对模拟输出，不是实机表测量。无设备操作或新接口。
 
 - 10:30 [Codex 新记录](evidence/local/2026-12-21-bcal/pza-switch-paths.md)未找到可逆、只关闭 S3–S6 的正常入口。另用 [Notebookcheck 同年 14 英寸 M4 Pro 样机的 14,880 Hz 光学测量](https://www.notebookcheck.net/Apple-MacBook-Pro-14-2024-review-The-M4-Pro-and-matte-display-are-massive-upgrades.914597.0.html)做量级对照：若目标机也有相同稳定载波、脉冲重复且矩形，1/60 秒覆盖约 248 个周期，单点曝光相位误差相对周期平均值小于 0.41%；该条件未在目标机验证。这只约束稳定高频 PWM 的相位别名，不约束逐帧调暗、热漂移、区域不同占空或相机其他误差。已有 RAW 若显示数个百分点差异，不应未经验证就归咎于这种高频载波；也不能据此确认 PZA。未动设备，继续看独立硬件路径。
 
