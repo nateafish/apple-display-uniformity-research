@@ -1,0 +1,222 @@
+{
+  "MBP-24B2083-BuildManifest.plist": {
+    "url": "https://updates.cdn-apple.com/2024FallFCS/fullrestores/072-12302/3786987A-AD94-4BFB-81B8-56D3841CA81B/UniversalMac_15.1_24B2083_Restore.ipsw",
+    "member": "BuildManifest.plist",
+    "range_start": 15132731304,
+    "length": 223546,
+    "size": 4228424,
+    "compression": 8,
+    "crc32": "0xa443d7",
+    "sha256": "3ff18e84af5d0bd20846b87f70ef97a4110cc0f1473c6e1a04819d013029c87f",
+    "raw_sha256": "3ff18e84af5d0bd20846b87f70ef97a4110cc0f1473c6e1a04819d013029c87f"
+  },
+  "MBP-24B2083-X3090.bin": {
+    "url": "https://updates.cdn-apple.com/2024FallFCS/fullrestores/072-12302/3786987A-AD94-4BFB-81B8-56D3841CA81B/UniversalMac_15.1_24B2083_Restore.ipsw",
+    "member": "Firmware/DP855/X3090/X3090.bin",
+    "range_start": 15290576101,
+    "length": 249445,
+    "size": 2081460,
+    "compression": 8,
+    "crc32": "0x1b596f7c",
+    "sha256": "021d92424d86f36ba378e5d4f24b52da4f93653fc4396a50f2b7c6cbc49a93b9",
+    "raw_sha256": "021d92424d86f36ba378e5d4f24b52da4f93653fc4396a50f2b7c6cbc49a93b9"
+  },
+  "MBP-24B2083-t604xdcp.im4p": {
+    "url": "https://updates.cdn-apple.com/2024FallFCS/fullrestores/072-12302/3786987A-AD94-4BFB-81B8-56D3841CA81B/UniversalMac_15.1_24B2083_Restore.ipsw",
+    "member": "Firmware/dcp/t604xdcp.im4p",
+    "range_start": 15379229736,
+    "length": 3658073,
+    "size": 3659552,
+    "compression": 8,
+    "crc32": "0x4c111455",
+    "sha256": "06172ab6ae06f3ecc7c51eb83bced8d3aa2e004eeb1145e232702beccebac1a0",
+    "raw_sha256": "7e95c4319ef180849c87a2a5df17364676df47fa78700d1a1265dba68808c02b"
+  },
+  "MacBoo-26C62-BuildManifest.plist": {
+    "url": "https://updates.cdn-apple.com/2026FallFCS/4686dae0-e307-41d0-91de-505318423d84/UniversalMac_27.3_26C62_Restore.ipsw",
+    "member": "BuildManifest.plist",
+    "range_start": 24163685975,
+    "length": 1811947,
+    "size": 36512381,
+    "compression": 8,
+    "crc32": "0x770431ae",
+    "sha256": "3b4eb8111d79281024be86734bc0c92b6dffd9a7145017507db318837be50a50",
+    "raw_sha256": "3b4eb8111d79281024be86734bc0c92b6dffd9a7145017507db318837be50a50"
+  },
+  "MacBoo-26C62-X3090.bin": {
+    "url": "https://updates.cdn-apple.com/2026FallFCS/4686dae0-e307-41d0-91de-505318423d84/UniversalMac_27.3_26C62_Restore.ipsw",
+    "member": "Firmware/DP855/X3090/X3090.bin",
+    "range_start": 24283445699,
+    "length": 249445,
+    "size": 2081460,
+    "compression": 8,
+    "crc32": "0x1b596f7c",
+    "sha256": "021d92424d86f36ba378e5d4f24b52da4f93653fc4396a50f2b7c6cbc49a93b9",
+    "raw_sha256": "021d92424d86f36ba378e5d4f24b52da4f93653fc4396a50f2b7c6cbc49a93b9"
+  },
+  "MacBoo-26C62-t6030dcp.im4p": {
+    "url": "https://updates.cdn-apple.com/2026FallFCS/4686dae0-e307-41d0-91de-505318423d84/UniversalMac_27.3_26C62_Restore.ipsw",
+    "member": "Firmware/dcp/t6030dcp.im4p",
+    "range_start": 25006440315,
+    "length": 3769689,
+    "size": 3770453,
+    "compression": 8,
+    "crc32": "0x33f966f9",
+    "sha256": "4d2edf30456cfa27412c478e32e862c5b7464ca3102212f3b2ed9e5901e8b4ca",
+    "raw_sha256": "c0754974a357e7da2ee2074e7cc8001b5cf17e9b7ffbb942e0eab2c1286a3bdb"
+  },
+  "MacBoo-26C62-t603xdcp.im4p": {
+    "url": "https://updates.cdn-apple.com/2026FallFCS/4686dae0-e307-41d0-91de-505318423d84/UniversalMac_27.3_26C62_Restore.ipsw",
+    "member": "Firmware/dcp/t603xdcp.im4p",
+    "range_start": 25013980876,
+    "length": 3778692,
+    "size": 3779513,
+    "compression": 8,
+    "crc32": "0xb1ad61f",
+    "sha256": "eab3de62eb9c56ecd87f94500836463f38dda09e3c7154d62d0ff554503da021",
+    "raw_sha256": "20a0b1ce43d7d4ab0f7ffbc4272785abbe26415470a7d299d6a44cd36ce72bf5"
+  },
+  "MacBoo-26C62-t604xdcp.im4p": {
+    "url": "https://updates.cdn-apple.com/2026FallFCS/4686dae0-e307-41d0-91de-505318423d84/UniversalMac_27.3_26C62_Restore.ipsw",
+    "member": "Firmware/dcp/t604xdcp.im4p",
+    "range_start": 25021538769,
+    "length": 3852718,
+    "size": 3853932,
+    "compression": 8,
+    "crc32": "0x9f663142",
+    "sha256": "cdb5e0e5df392de567d14eda391f4178cb752586d05d7a383524b1f29d93ee0f",
+    "raw_sha256": "495c9e6a379a0dcfa1b1a2be898a6d78cf117cb3ece39e52893187f6ed7cb0dd"
+  },
+  "MacBoo-26C62-t8122dcp.im4p": {
+    "url": "https://updates.cdn-apple.com/2026FallFCS/4686dae0-e307-41d0-91de-505318423d84/UniversalMac_27.3_26C62_Restore.ipsw",
+    "member": "Firmware/dcp/t8122dcp.im4p",
+    "range_start": 25038481232,
+    "length": 3803988,
+    "size": 3804643,
+    "compression": 8,
+    "crc32": "0x6fa8766e",
+    "sha256": "e7eb148e8da5e076d307b34e424f1db97460b08e8e30102308211777be65c130",
+    "raw_sha256": "be1ffa8207faca0b8300a1ae7964b63d9aeeae9102f66b1c35b51a0f2725c91b"
+  },
+  "MacBoo-26C62-t8132dcp.im4p": {
+    "url": "https://updates.cdn-apple.com/2026FallFCS/4686dae0-e307-41d0-91de-505318423d84/UniversalMac_27.3_26C62_Restore.ipsw",
+    "member": "Firmware/dcp/t8132dcp.im4p",
+    "range_start": 25046090399,
+    "length": 4159725,
+    "size": 4161311,
+    "compression": 8,
+    "crc32": "0x506d0c6e",
+    "sha256": "0b031b9067e119be0ec9aa85b87adb5228d4c9537f85a8c7aea3f69a017c9480",
+    "raw_sha256": "e381d5af26b6e29418b5362af7f4c107fcdc643885922ac389c6bf820b77b810"
+  },
+  "MacBoo-26C62-t8152dcp.im4p": {
+    "url": "https://updates.cdn-apple.com/2026FallFCS/4686dae0-e307-41d0-91de-505318423d84/UniversalMac_27.3_26C62_Restore.ipsw",
+    "member": "Firmware/dcp/t8152dcp.im4p",
+    "range_start": 25067888939,
+    "length": 4363126,
+    "size": 4368296,
+    "compression": 8,
+    "crc32": "0x6931e471",
+    "sha256": "c133a1094bfeb46b2e63793e79715f7648b6e26c795d803ae4ff8f23115c506b",
+    "raw_sha256": "5f0f52331d520caac89a26500277d21c035e8c2f96fc649443ac0eeb6e6f1678"
+  },
+  "iPad13-19A346-ipad13dcp.im4p": {
+    "url": "https://updates.cdn-apple.com/2021FallFCS/fullrestores/002-02897/6B63FC96-3F0A-4DC4-B065-BFA88F2EF7AF/iPad_Pro_Spring_2021_15.0_19A346_Restore.ipsw",
+    "member": "Firmware/dcp/ipad13dcp.im4p",
+    "range_start": 6297968585,
+    "length": 3428176,
+    "size": 7835673,
+    "compression": 8,
+    "crc32": "0x5a257b07",
+    "sha256": "84b619a01f85ff033c1b65e82b7325709cd93e299c4dd64166904aecbc9a95b9",
+    "raw_sha256": "1695079e0237caf2e93e7ceffa826a5312e9a9e12e4f09715fbae26005f45466"
+  },
+  "iPad13-24C69-ipad13dcp.im4p": {
+    "url": "https://updates.cdn-apple.com/2026FallFCS/61299f5d-7128-492a-913a-921ccfc1378e/iPad_Pro_Spring_2021_27.3_24C69_Restore.ipsw",
+    "member": "Firmware/dcp/ipad13dcp.im4p",
+    "range_start": 11930672490,
+    "length": 3976349,
+    "size": 3976512,
+    "compression": 8,
+    "crc32": "0xde9fe14e",
+    "sha256": "9ddcc877a4ffb6f323d6f42a34cae208736eb34a53874e9e999304fe66d6da20",
+    "raw_sha256": "d38906492c688eb55a0d43e9f4fa791decb4f33b9075c16118b0c98f53cb5819"
+  },
+  "iPad14-20B82-ipad14dcp.im4p": {
+    "url": "https://updates.cdn-apple.com/2022FallFCS/fullrestores/012-92967/0A594653-0CC9-40AF-81A9-822C59BE0AC6/iPad14,3,iPad14,4,iPad14,5,iPad14,6_16.1_20B82_Restore.ipsw",
+    "member": "Firmware/dcp/ipad14dcp.im4p",
+    "range_start": 6124627792,
+    "length": 3496518,
+    "size": 8503321,
+    "compression": 8,
+    "crc32": "0x9a891a85",
+    "sha256": "6095873315c5074bc4b1e58a996d75cb32989a72dd656f4a13b21c70c800e37f",
+    "raw_sha256": "d06031fcfe933c9c99078e0622c8a388a8a92cc99b6f22e2fee713f0dd362512"
+  },
+  "iPad14-24C69-ipad14dcp.im4p": {
+    "url": "https://updates.cdn-apple.com/2026FallFCS/73a65ac8-e685-4e2c-9930-b01d40435cf4/iPad14,3,iPad14,4,iPad14,5,iPad14,6_27.3_24C69_Restore.ipsw",
+    "member": "Firmware/dcp/ipad14dcp.im4p",
+    "range_start": 11936726408,
+    "length": 3983158,
+    "size": 3983913,
+    "compression": 8,
+    "crc32": "0x9b0ff929",
+    "sha256": "ed5bec30a331a1eefc3bcb416ebfb78ece44d7ab8cc900ff8ae860b71bb7b4b1",
+    "raw_sha256": "defb2410758ff234b3d68003fc5cb38adf6af5d6abd7f8b1b963ff0df96cef2a"
+  },
+  "iPad16-21F84-t8132dcp.im4p": {
+    "url": "https://updates.cdn-apple.com/2024SpringFCS/fullrestores/062-02936/7D63D3C6-20EE-405F-AAFF-9B839D09653B/iPad16,3,iPad16,4,iPad16,5,iPad16,6_17.5_21F84_Restore.ipsw",
+    "member": "Firmware/dcp/t8132dcp.im4p",
+    "range_start": 8001500349,
+    "length": 4186393,
+    "size": 16146457,
+    "compression": 8,
+    "crc32": "0xb8d06a78",
+    "sha256": "5b972ef68d9bda4519de8a90a5d7a81a648b92d5ea453c7d68cd1a1a0a9bee0f",
+    "raw_sha256": "5b972ef68d9bda4519de8a90a5d7a81a648b92d5ea453c7d68cd1a1a0a9bee0f"
+  },
+  "xdr1-banyan.uarp": {
+    "url": "https://updates.cdn-apple.com/2026SpringFCS/patches/696-43289/89370E24-29FD-4E88-BF3B-2883694D01C4/com_apple_MobileAsset_DarwinAccessoryUpdate_A3348/efb7ff0b4b49018d09dd00242f8ee16232bcf208.zip",
+    "member": "AssetData/Firmware/UARP/DP865/x2232/vendor1/customer/banyan.uarp",
+    "range_start": 624775820,
+    "length": 620123,
+    "size": 3036624,
+    "compression": 8,
+    "crc32": "0x363a63d3",
+    "sha256": "952d2fad0efbc7c78cb0b2ca8f2af2e61b994923d79c6b2e052d0074ab097d1f",
+    "raw_sha256": "952d2fad0efbc7c78cb0b2ca8f2af2e61b994923d79c6b2e052d0074ab097d1f"
+  },
+  "xdr1-t8150dcp.im4p": {
+    "url": "https://updates.cdn-apple.com/2026SpringFCS/patches/696-43289/89370E24-29FD-4E88-BF3B-2883694D01C4/com_apple_MobileAsset_DarwinAccessoryUpdate_A3348/efb7ff0b4b49018d09dd00242f8ee16232bcf208.zip",
+    "member": "AssetData/Firmware/dcp/t8150dcp.im4p",
+    "range_start": 605664248,
+    "length": 2258720,
+    "size": 2266412,
+    "compression": 8,
+    "crc32": "0x919d385c",
+    "sha256": "8fb33a63471623e4d3002c9418e30a0e909b384be6594d681fb6cb4d3a5c14d2",
+    "raw_sha256": "08c9cd7dbeb37eab3abd84522d7ecec90cda868dc95eac660ae47b75c1afc401"
+  },
+  "xdr2-X3543.bin.plist": {
+    "url": "https://updates.cdn-apple.com/2026SpringFCS/patches/696-43410/021E2557-97AB-485F-A40A-7012C4638C8B/com_apple_MobileAsset_DarwinAccessoryUpdate_A3350/8cd6c658ff8e4bd63cd6cb3c1bd5dd11c2d1f3bf.zip",
+    "member": "AssetData/Firmware/DP835/X3543.bin.plist",
+    "range_start": 618713807,
+    "length": 384,
+    "size": 715,
+    "compression": 8,
+    "crc32": "0xbacc2be3",
+    "sha256": "372593be6644bf31f4bdf602bf2117e37ed2bf1b50e254b4df461ceb00e3f82b",
+    "raw_sha256": "372593be6644bf31f4bdf602bf2117e37ed2bf1b50e254b4df461ceb00e3f82b"
+  },
+  "xdr2-t8150dcp.im4p": {
+    "url": "https://updates.cdn-apple.com/2026SpringFCS/patches/696-43410/021E2557-97AB-485F-A40A-7012C4638C8B/com_apple_MobileAsset_DarwinAccessoryUpdate_A3350/8cd6c658ff8e4bd63cd6cb3c1bd5dd11c2d1f3bf.zip",
+    "member": "AssetData/Firmware/dcp/t8150dcp.im4p",
+    "range_start": 627309511,
+    "length": 2258720,
+    "size": 2266412,
+    "compression": 8,
+    "crc32": "0x919d385c",
+    "sha256": "8fb33a63471623e4d3002c9418e30a0e909b384be6594d681fb6cb4d3a5c14d2",
+    "raw_sha256": "08c9cd7dbeb37eab3abd84522d7ecec90cda868dc95eac660ae47b75c1afc401"
+  }
+}

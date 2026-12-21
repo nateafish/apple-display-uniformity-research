@@ -1,0 +1,963 @@
+{
+  "analysis": "static only",
+  "dcp": {
+    "MBP-24B2083-t604xdcp.im4p": {
+      "offset": "0x6b4010",
+      "scan": [
+        "0x240000",
+        "0x3162a8"
+      ],
+      "form": "four shifts",
+      "source": {
+        "0x242ee8": "ldrb w8, [x0, #0x1d0]",
+        "0x242ef4": "lsl w9, w8, #2",
+        "0x242ef8": "orr w9, w9, w8, lsl #3",
+        "0x242f20": "orr w9, w9, w8, lsl #4",
+        "0x242f2c": "orr w9, w9, w8, lsl #5",
+        "0x2431f0": "str w21, [x9, w8, uxtw]"
+      },
+      "late": {
+        "0x2431dc": "bfi w21, w8, #6, #1"
+      },
+      "stores": {
+        "0x241ccc": "str w19, [x9, w8, uxtw]",
+        "0x2431f0": "str w21, [x9, w8, uxtw]",
+        "0x243988": "str w2, [x8, w9, uxtw]"
+      },
+      "error_refs_by_common_exit": {
+        "0x251b74": {
+          "dimensions": "0x251c88",
+          "order": "0x251cfc"
+        }
+      },
+      "blm": [
+        {
+          "start": "0x3162a8",
+          "sha256": "163826274c975a7d85764076c47b8258bd4803d0a1a83a7c36baa16334d99c0c",
+          "bit_at_store": {
+            "0xc4e": 16,
+            "0xc76": 7,
+            "0xc9e": 10,
+            "0xcca": 21,
+            "0xde4": 21,
+            "0xe04": 22,
+            "0xe28": 21,
+            "0xe38": 22,
+            "0x572c": 12,
+            "0x5764": 12,
+            "0x582e": 12
+          },
+          "movt_4440": []
+        }
+      ]
+    },
+    "MacBoo-26C62-t604xdcp.im4p": {
+      "offset": "0x6b4010",
+      "scan": [
+        "0x27a000",
+        "0x350fc0"
+      ],
+      "form": "52*v + (v<<3)",
+      "source": {
+        "0x27cee0": "ldrb w8, [x0, #0x1d0]",
+        "0x27cf04": "mov w11, #0x34",
+        "0x27cf08": "mul w11, w8, w11",
+        "0x27cf18": "add w10, w11, w8, lsl #3",
+        "0x27d1ac": "str w21, [x9, w8, uxtw]"
+      },
+      "late": {
+        "0x27d188": "mov w9, #0x17bc",
+        "0x27d18c": "movk w9, #0x11, lsl #16",
+        "0x27d190": "and w21, w21, w9",
+        "0x27d198": "bfi w21, w8, #6, #1"
+      },
+      "stores": {
+        "0x27bc14": "str w19, [x9, w8, uxtw]",
+        "0x27d1ac": "str w21, [x9, w8, uxtw]",
+        "0x27d968": "str w2, [x8, w9, uxtw]"
+      },
+      "error_refs_by_common_exit": {
+        "0x28cc98": {
+          "dimensions": "0x28cc14",
+          "order": "0x28ce08"
+        }
+      },
+      "blm": [
+        {
+          "start": "0x350fc0",
+          "sha256": "71046c74ba613a15861abedee5ae271c81df0efdcb46375d18b9ba5dd9c84697",
+          "bit_at_store": {
+            "0xc4a": 16,
+            "0xc72": 7,
+            "0xc9a": 10,
+            "0xcc6": 21,
+            "0xdde": 21,
+            "0xdfe": 22,
+            "0xe22": 21,
+            "0xe32": 22,
+            "0x56d8": 12,
+            "0x5710": 12,
+            "0x57de": 12
+          },
+          "movt_4440": []
+        }
+      ]
+    },
+    "MacBoo-26C62-t6030dcp.im4p": {
+      "offset": "0x338010",
+      "scan": [
+        "0x273000",
+        "0x328cc0"
+      ],
+      "form": "52*v + (v<<3)",
+      "source": {
+        "0x2763c8": "ldrb w8, [x0, #0x1d0]",
+        "0x276404": "mov w11, #0x34",
+        "0x276408": "mul w11, w8, w11",
+        "0x276414": "add w10, w11, w8, lsl #3",
+        "0x2766b0": "str w21, [x9, w8, uxtw]"
+      },
+      "late": {
+        "0x27668c": "mov w9, #0x17bc",
+        "0x276690": "movk w9, #0x11, lsl #16",
+        "0x276694": "and w21, w21, w9",
+        "0x27669c": "bfi w21, w8, #6, #1"
+      },
+      "stores": {
+        "0x2751a0": "str w19, [x9, w8, uxtw]",
+        "0x2766b0": "str w21, [x9, w8, uxtw]",
+        "0x276e6c": "str w2, [x8, w9, uxtw]"
+      },
+      "error_refs_by_common_exit": {
+        "0x2859c0": {
+          "dimensions": "0x28593c",
+          "order": "0x285b30"
+        }
+      },
+      "blm": [
+        {
+          "start": "0x328cc0",
+          "sha256": "9978f7ce0298c2aee9d6a291a450e2d65e625cebf6ac19ef3e533e5751a105b4",
+          "bit_at_store": {
+            "0xa6e": 16,
+            "0xa96": 7,
+            "0xabe": 10,
+            "0xaea": 21,
+            "0xc02": 21,
+            "0xc22": 22,
+            "0xc46": 21,
+            "0xc56": 22,
+            "0x52f6": 12,
+            "0x532e": 12,
+            "0x53fc": 12
+          },
+          "movt_4440": []
+        }
+      ]
+    },
+    "MacBoo-26C62-t603xdcp.im4p": {
+      "offset": "0x338010",
+      "scan": [
+        "0x274000",
+        "0x32d440"
+      ],
+      "form": "52*v + (v<<3)",
+      "source": {
+        "0x277bc8": "ldrb w8, [x0, #0x1d0]",
+        "0x277c04": "mov w11, #0x34",
+        "0x277c08": "mul w11, w8, w11",
+        "0x277c14": "add w10, w11, w8, lsl #3",
+        "0x277eb0": "str w21, [x9, w8, uxtw]"
+      },
+      "late": {
+        "0x277e8c": "mov w9, #0x17bc",
+        "0x277e90": "movk w9, #0x11, lsl #16",
+        "0x277e94": "and w21, w21, w9",
+        "0x277e9c": "bfi w21, w8, #6, #1"
+      },
+      "stores": {
+        "0x2769a0": "str w19, [x9, w8, uxtw]",
+        "0x277eb0": "str w21, [x9, w8, uxtw]",
+        "0x27866c": "str w2, [x8, w9, uxtw]"
+      },
+      "error_refs_by_common_exit": {
+        "0x2871c0": {
+          "dimensions": "0x28713c",
+          "order": "0x287330"
+        }
+      },
+      "blm": [
+        {
+          "start": "0x32d440",
+          "sha256": "9978f7ce0298c2aee9d6a291a450e2d65e625cebf6ac19ef3e533e5751a105b4",
+          "bit_at_store": {
+            "0xa6e": 16,
+            "0xa96": 7,
+            "0xabe": 10,
+            "0xaea": 21,
+            "0xc02": 21,
+            "0xc22": 22,
+            "0xc46": 21,
+            "0xc56": 22,
+            "0x52f6": 12,
+            "0x532e": 12,
+            "0x53fc": 12
+          },
+          "movt_4440": []
+        }
+      ]
+    },
+    "MacBoo-26C62-t8122dcp.im4p": {
+      "offset": "0x338010",
+      "scan": [
+        "0x294000",
+        "0x33ecd8"
+      ],
+      "form": "52*v + (v<<3)",
+      "source": {
+        "0x2976f8": "ldrb w8, [x0, #0x1d0]",
+        "0x297734": "mov w11, #0x34",
+        "0x297738": "mul w11, w8, w11",
+        "0x297744": "add w10, w11, w8, lsl #3",
+        "0x2979e0": "str w21, [x9, w8, uxtw]"
+      },
+      "late": {
+        "0x2979bc": "mov w9, #0x17bc",
+        "0x2979c0": "movk w9, #0x11, lsl #16",
+        "0x2979c4": "and w21, w21, w9",
+        "0x2979cc": "bfi w21, w8, #6, #1"
+      },
+      "stores": {
+        "0x2964d0": "str w19, [x9, w8, uxtw]",
+        "0x2979e0": "str w21, [x9, w8, uxtw]",
+        "0x29819c": "str w2, [x8, w9, uxtw]"
+      },
+      "error_refs_by_common_exit": {
+        "0x2a6c7c": {
+          "dimensions": "0x2a6bf8",
+          "order": "0x2a6dec"
+        }
+      },
+      "blm": [
+        {
+          "start": "0x33ecd8",
+          "sha256": "9978f7ce0298c2aee9d6a291a450e2d65e625cebf6ac19ef3e533e5751a105b4",
+          "bit_at_store": {
+            "0xa6e": 16,
+            "0xa96": 7,
+            "0xabe": 10,
+            "0xaea": 21,
+            "0xc02": 21,
+            "0xc22": 22,
+            "0xc46": 21,
+            "0xc56": 22,
+            "0x52f6": 12,
+            "0x532e": 12,
+            "0x53fc": 12
+          },
+          "movt_4440": []
+        }
+      ]
+    },
+    "MacBoo-26C62-t8152dcp.im4p": {
+      "offset": "0x870020",
+      "scan": [
+        "0x2c7000",
+        "0x3e923c"
+      ],
+      "form": "52*v + (v<<3)",
+      "source": {
+        "0x2cb26c": "ldrb w8, [x0, #0x1d0]",
+        "0x2cb290": "mov w11, #0x34",
+        "0x2cb294": "mul w11, w8, w11",
+        "0x2cb2a4": "add w10, w11, w8, lsl #3",
+        "0x2cb538": "str w21, [x9, w8, uxtw]"
+      },
+      "late": {
+        "0x2cb514": "mov w9, #0x17bc",
+        "0x2cb518": "movk w9, #0x11, lsl #16",
+        "0x2cb51c": "and w21, w21, w9",
+        "0x2cb524": "bfi w21, w8, #6, #1"
+      },
+      "stores": {
+        "0x2c9fa0": "str w19, [x9, w8, uxtw]",
+        "0x2cb538": "str w21, [x9, w8, uxtw]",
+        "0x2cbcd4": "str w2, [x8, w9, uxtw]"
+      },
+      "error_refs_by_common_exit": {
+        "0x2d90f8": {
+          "dimensions": "0x2d9074",
+          "order": "0x2d9268"
+        }
+      },
+      "blm": [
+        {
+          "start": "0x3e923c",
+          "sha256": "f76781c5b632eaa50768e9f01ff58b2537d1b4f04d8b954998be01e23f16480b",
+          "bit_at_store": {
+            "0x914": 12,
+            "0x94c": 12,
+            "0xa18": 12,
+            "0x1b06": 16,
+            "0x1b2e": 7,
+            "0x1b56": 10,
+            "0x1b82": 21,
+            "0x1c9a": 21,
+            "0x1cba": 22,
+            "0x1cde": 21,
+            "0x1cee": 22
+          },
+          "movt_4440": []
+        }
+      ]
+    },
+    "local": {
+      "offset": "0x6b4010",
+      "scan": [
+        "0x2c5800",
+        "0x3e05b4"
+      ],
+      "form": "52*v + (v<<3)",
+      "source": {
+        "0x2c8294": "ldrb w8, [x0, #0x1d0]",
+        "0x2c82b8": "mov w11, #0x34",
+        "0x2c82bc": "mul w11, w8, w11",
+        "0x2c82cc": "add w10, w11, w8, lsl #3",
+        "0x2c8560": "str w21, [x9, w8, uxtw]"
+      },
+      "late": {
+        "0x2c853c": "mov w9, #0x17bc",
+        "0x2c8540": "movk w9, #0x11, lsl #16",
+        "0x2c8544": "and w21, w21, w9",
+        "0x2c854c": "bfi w21, w8, #6, #1"
+      },
+      "stores": {
+        "0x2c6fc8": "str w19, [x9, w8, uxtw]",
+        "0x2c8560": "str w21, [x9, w8, uxtw]",
+        "0x2c8d1c": "str w2, [x8, w9, uxtw]"
+      },
+      "error_refs_by_common_exit": {
+        "0x2d7f1c": {
+          "dimensions": "0x2d7e98",
+          "order": "0x2d808c"
+        }
+      },
+      "blm": [
+        {
+          "start": "0x3e05b4",
+          "sha256": "71046c74ba613a15861abedee5ae271c81df0efdcb46375d18b9ba5dd9c84697",
+          "bit_at_store": {
+            "0xc4a": 16,
+            "0xc72": 7,
+            "0xc9a": 10,
+            "0xcc6": 21,
+            "0xdde": 21,
+            "0xdfe": 22,
+            "0xe22": 21,
+            "0xe32": 22,
+            "0x56d8": 12,
+            "0x5710": 12,
+            "0x57de": 12
+          },
+          "movt_4440": []
+        }
+      ],
+      "receiver": {
+        "0x2d7c68": "strb wzr, [x0, #0x1d0]",
+        "0x2d7e7c": "b.ls #0x2d7f38",
+        "0x2d7f3c": "b.hi #0x2d7e80",
+        "0x2d7f44": "b.hs #0x2d7e80",
+        "0x2d7f70": "b.hs #0x2d8074",
+        "0x2d7fa4": "b.hs #0x2d8074",
+        "0x2d7fd8": "b.hs #0x2d8074",
+        "0x2d7ea4": "b #0x2d7f1c",
+        "0x2d8098": "b #0x2d7f1c",
+        "0x2d7f20": "bl #0x30938",
+        "0x2d7f24": "mov w8, #-0x7fffffff",
+        "0x2d7f34": "retab",
+        "0x2d8114": "orr w10, w10, #2",
+        "0x2d8118": "str w10, [x9, #0x20]",
+        "0x2d8120": "strb w10, [x9, #0x1d0]"
+      },
+      "related": {
+        "0x2c8318": "mov w10, #0x3624",
+        "0x2c8320": "add w1, w8, #0x2b4",
+        "0x2c832c": "str w10, [x8, w9, uxtw]",
+        "0x2c853c": "mov w9, #0x17bc",
+        "0x2c8540": "movk w9, #0x11, lsl #16",
+        "0x2c8544": "and w21, w21, w9",
+        "0x2c854c": "bfi w21, w8, #6, #1",
+        "0x2c92c0": "ldrb w24, [x27, #0x19e]",
+        "0x2c98b0": "str w22, [x11, w9, uxtw]"
+      }
+    },
+    "MacBoo-26C62-t8132dcp.im4p": {
+      "offset": "0x6b4010",
+      "scan": [
+        "0x2c5000",
+        "0x3e118c"
+      ],
+      "form": "52*v + (v<<3)",
+      "source": {
+        "0x2c8efc": "ldrb w8, [x0, #0x1d0]",
+        "0x2c8f20": "mov w11, #0x34",
+        "0x2c8f24": "mul w11, w8, w11",
+        "0x2c8f34": "add w10, w11, w8, lsl #3",
+        "0x2c91c8": "str w21, [x9, w8, uxtw]"
+      },
+      "late": {
+        "0x2c91a4": "mov w9, #0x17bc",
+        "0x2c91a8": "movk w9, #0x11, lsl #16",
+        "0x2c91ac": "and w21, w21, w9",
+        "0x2c91b4": "bfi w21, w8, #6, #1"
+      },
+      "stores": {
+        "0x2c7c30": "str w19, [x9, w8, uxtw]",
+        "0x2c91c8": "str w21, [x9, w8, uxtw]",
+        "0x2c9984": "str w2, [x8, w9, uxtw]"
+      },
+      "error_refs_by_common_exit": {
+        "0x2d8b84": {
+          "dimensions": "0x2d8b00",
+          "order": "0x2d8cf4"
+        }
+      },
+      "blm": [
+        {
+          "start": "0x3e118c",
+          "sha256": "71046c74ba613a15861abedee5ae271c81df0efdcb46375d18b9ba5dd9c84697",
+          "bit_at_store": {
+            "0xc4a": 16,
+            "0xc72": 7,
+            "0xc9a": 10,
+            "0xcc6": 21,
+            "0xdde": 21,
+            "0xdfe": 22,
+            "0xe22": 21,
+            "0xe32": 22,
+            "0x56d8": 12,
+            "0x5710": 12,
+            "0x57de": 12
+          },
+          "movt_4440": []
+        }
+      ]
+    },
+    "iPad16-21F84-t8132dcp.im4p": {
+      "offset": "0x6b4010",
+      "scan": [
+        "0x27a000",
+        "0x36c6b0"
+      ],
+      "form": "four shifts",
+      "source": {
+        "0x27f974": "ldrb w8, [x0, #0x1d0]",
+        "0x27f980": "lsl w10, w8, #2",
+        "0x27f984": "orr w10, w10, w8, lsl #3",
+        "0x27f98c": "orr w10, w10, w8, lsl #4",
+        "0x27f994": "orr w21, w10, w8, lsl #5",
+        "0x27fc84": "str w21, [x9, w8, uxtw]"
+      },
+      "late": {
+        "0x27fc70": "bfi w21, w8, #6, #1"
+      },
+      "stores": {
+        "0x27e74c": "str w19, [x9, w8, uxtw]",
+        "0x27fc84": "str w21, [x9, w8, uxtw]",
+        "0x28052c": "str w2, [x8, w9, uxtw]"
+      },
+      "error_refs_by_common_exit": {
+        "0x28cf80": {
+          "order": "0x28ced4",
+          "dimensions": "0x28cf74"
+        }
+      },
+      "blm": [
+        {
+          "start": "0x36c6b0",
+          "sha256": "e4b29d77598425973085c9fd5fd5cd3a25ce47c4bbe5eaa9a0271f477ed1daa5",
+          "bit_at_store": {
+            "0xc04": 16,
+            "0xc2c": 7,
+            "0xc54": 10,
+            "0x54c6": 12,
+            "0x54fe": 12,
+            "0x55c8": 12
+          },
+          "movt_4440": []
+        }
+      ]
+    },
+    "iPad14-20B82-ipad14dcp.im4p": {
+      "offset": "0x310010",
+      "scan": [
+        "0xf0000",
+        "0x1c7f70"
+      ],
+      "form": "four shifts",
+      "source": {
+        "0xf0e04": "ldrb w8, [x0, #0x1c8]",
+        "0xf0e10": "lsl w10, w8, #2",
+        "0xf0e14": "orr w10, w10, w8, lsl #3",
+        "0xf0e1c": "orr w10, w10, w8, lsl #4",
+        "0xf0e24": "orr w24, w10, w8, lsl #5",
+        "0xf1090": "str w21, [x9, w8, uxtw]"
+      },
+      "late": {
+        "0xf107c": "bfi w21, w8, #6, #1"
+      },
+      "stores": {
+        "0xf03c8": "str w19, [x9, w8, uxtw]",
+        "0xf1090": "str w21, [x9, w8, uxtw]"
+      },
+      "error_refs_by_common_exit": {
+        "0xf4cb4": {
+          "order": "0xf4c08",
+          "dimensions": "0xf4ca8"
+        }
+      },
+      "blm": [
+        {
+          "start": "0x1c7f70",
+          "sha256": "d5e70f1cc0b91d15b9d911b92fb73598978754140b65396803f68e293e407819",
+          "bit_at_store": {
+            "0xa60": 16,
+            "0xa86": 7,
+            "0xaaa": 10,
+            "0x4d0c": 12,
+            "0x4d44": 12,
+            "0x4e0c": 12
+          },
+          "movt_4440": []
+        }
+      ]
+    },
+    "iPad14-24C69-ipad14dcp.im4p": {
+      "offset": "0x310010",
+      "scan": [
+        "0x293000",
+        "0x33a750"
+      ],
+      "form": "52*v + (v<<3)",
+      "source": {
+        "0x295330": "ldrb w8, [x0, #0x1d0]",
+        "0x295354": "mov w11, #0x34",
+        "0x295358": "mul w11, w8, w11",
+        "0x295364": "add w10, w11, w8, lsl #3",
+        "0x2955fc": "str w21, [x9, w8, uxtw]"
+      },
+      "late": {
+        "0x2955d8": "mov w9, #0x17bc",
+        "0x2955dc": "movk w9, #0x11, lsl #16",
+        "0x2955e0": "and w21, w21, w9",
+        "0x2955e8": "bfi w21, w8, #6, #1"
+      },
+      "stores": {
+        "0x294178": "str w19, [x9, w8, uxtw]",
+        "0x2955fc": "str w21, [x9, w8, uxtw]"
+      },
+      "error_refs_by_common_exit": {
+        "0x2a2b30": {
+          "dimensions": "0x2a2aac",
+          "order": "0x2a2ca0"
+        }
+      },
+      "blm": [
+        {
+          "start": "0x33a750",
+          "sha256": "3830afd22e4888b622338724a6de1b090476e8aa9a0f0fba62a83c86bb402d72",
+          "bit_at_store": {
+            "0xa18": 16,
+            "0xa3e": 7,
+            "0xa62": 10,
+            "0x4c30": 12,
+            "0x4c68": 12,
+            "0x4d34": 12
+          },
+          "movt_4440": []
+        }
+      ]
+    },
+    "iPad13-19A346-ipad13dcp.im4p": {
+      "offset": "0x290010",
+      "scan": [
+        "0x128000",
+        "0x1bb534"
+      ],
+      "form": "four shifts",
+      "source": {
+        "0x12fdac": "ldrb w8, [x0, #0x1c8]",
+        "0x12fdbc": "lsl w11, w8, #3",
+        "0x12fdc4": "orr w11, w11, w8, lsl #2",
+        "0x12fde8": "orr w11, w11, w8, lsl #4",
+        "0x12fdfc": "orr w24, w11, w8, lsl #5",
+        "0x1300d0": "str w26, [x9, w8, uxtw]"
+      },
+      "late": {
+        "0x1300bc": "bfi w26, w8, #6, #1"
+      },
+      "stores": {
+        "0x129308": "str w10, [x8, w9, uxtw]",
+        "0x12b1ac": "str w2, [x9, w8, uxtw]",
+        "0x12f370": "str w19, [x9, w8, uxtw]",
+        "0x1300d0": "str w26, [x9, w8, uxtw]"
+      },
+      "error_refs_by_common_exit": {
+        "0x12b62c": {
+          "order": "0x12b580",
+          "dimensions": "0x12b620"
+        },
+        "0x133a68": {
+          "order": "0x1339bc",
+          "dimensions": "0x133a5c"
+        }
+      },
+      "blm": [
+        {
+          "start": "0x1bb534",
+          "sha256": "ae6fcd2308bc34f020ab564857b8199afe94857d359d90f18dc5af4ff1fc3cb4",
+          "bit_at_store": {
+            "0x9be": 16,
+            "0x9e2": 7,
+            "0xa06": 10,
+            "0x42b8": 12,
+            "0x42f0": 12,
+            "0x43b8": 12
+          },
+          "movt_4440": []
+        },
+        {
+          "start": "0x1c2082",
+          "sha256": "2779f2b8a3127826799eef757013be1216b33cf21cb04e3fc5d79f8a8ba45da7",
+          "bit_at_store": {
+            "0xa5c": 16,
+            "0xa82": 7,
+            "0xaa6": 10,
+            "0x4bac": 12,
+            "0x4be4": 12,
+            "0x4cac": 12
+          },
+          "movt_4440": []
+        }
+      ],
+      "early_and_late": {
+        "0x1292fc": "mov w10, #0x1000",
+        "0x129300": "movk w10, #1, lsl #16",
+        "0x129308": "str w10, [x8, w9, uxtw]",
+        "0x129368": "mov w10, #0x3624",
+        "0x129370": "add w1, w9, #0x2c4",
+        "0x129378": "str w10, [x8, w9, uxtw]",
+        "0x1293ac": "str wzr, [x9, w8, uxtw]",
+        "0x12b19c": "ldr w8, [x9, w8, uxtw]",
+        "0x12b1a0": "orr w2, w8, #0x3c",
+        "0x12b1ac": "str w2, [x9, w8, uxtw]"
+      }
+    },
+    "iPad13-24C69-ipad13dcp.im4p": {
+      "offset": "0x290010",
+      "scan": [
+        "0x27b380",
+        "0x3221e8"
+      ],
+      "form": "52*v + (v<<3)",
+      "source": {
+        "0x2801e0": "ldrb w8, [x0, #0x1d0]",
+        "0x280204": "mov w11, #0x34",
+        "0x280208": "mul w11, w8, w11",
+        "0x280214": "add w10, w11, w8, lsl #3",
+        "0x280504": "str w21, [x9, w8, uxtw]"
+      },
+      "late": {
+        "0x2804e0": "mov w9, #0x17bc",
+        "0x2804e4": "movk w9, #0x11, lsl #16",
+        "0x2804e8": "and w21, w21, w9",
+        "0x2804f0": "bfi w21, w8, #6, #1"
+      },
+      "stores": {
+        "0x27b400": "str w10, [x8, w9, uxtw]",
+        "0x27c110": "str w2, [x9, w8, uxtw]",
+        "0x27f028": "str w19, [x9, w8, uxtw]",
+        "0x280504": "str w21, [x9, w8, uxtw]"
+      },
+      "error_refs_by_common_exit": {
+        "0x27e404": {
+          "dimensions": "0x27e380",
+          "order": "0x27e574"
+        },
+        "0x28c6cc": {
+          "dimensions": "0x28c648",
+          "order": "0x28c83c"
+        }
+      },
+      "blm": [
+        {
+          "start": "0x3221e8",
+          "sha256": "c0aa8adb76222f6a42ee21ad333d2bed67376a7f8ca421f48453f2055915d279",
+          "bit_at_store": {
+            "0x9ae": 16,
+            "0x9d2": 7,
+            "0x9f6": 10,
+            "0x4250": 12,
+            "0x4288": 12,
+            "0x4354": 12
+          },
+          "movt_4440": []
+        },
+        {
+          "start": "0x328c7c",
+          "sha256": "0df0a04a4243b4fa38d838936e338098a9bc3b98d6d497a1d001433a88c09281",
+          "bit_at_store": {
+            "0xa18": 16,
+            "0xa3e": 7,
+            "0xa62": 10,
+            "0x4c30": 12,
+            "0x4c68": 12,
+            "0x4d34": 12
+          },
+          "movt_4440": []
+        }
+      ]
+    }
+  },
+  "blm_programs": 15,
+  "distinct_programs": 11,
+  "distinct_store_histogram": {
+    "7": 11,
+    "10": 11,
+    "12": 33,
+    "16": 11,
+    "21": 12,
+    "22": 8
+  },
+  "m3_stores_affecting_2_to_5": 0,
+  "j604_tcon": [
+    {
+      "path": "Firmware/DP855/X3090/X3090.bin",
+      "build": "24B2083",
+      "asset_sha256": "021d92424d86f36ba378e5d4f24b52da4f93653fc4396a50f2b7c6cbc49a93b9",
+      "firmware_bytes": 61440,
+      "firmware_in_nvm": [
+        "0xc000",
+        "0xc000",
+        "0xc000"
+      ],
+      "literal_high16": {
+        "0x4010": 408,
+        "0x406b": 0,
+        "0x4440": 0
+      },
+      "movt_4440": [],
+      "blfw_named": false
+    },
+    {
+      "path": "Firmware/DP855/X3090/X3090.bin",
+      "build": "26C62",
+      "asset_sha256": "021d92424d86f36ba378e5d4f24b52da4f93653fc4396a50f2b7c6cbc49a93b9",
+      "firmware_bytes": 61440,
+      "firmware_in_nvm": [
+        "0xc000",
+        "0xc000",
+        "0xc000"
+      ],
+      "literal_high16": {
+        "0x4010": 408,
+        "0x406b": 0,
+        "0x4440": 0
+      },
+      "movt_4440": [],
+      "blfw_named": false
+    }
+  ],
+  "studio_display": {
+    "dcp_pair_sha256": "8fb33a63471623e4d3002c9418e30a0e909b384be6594d681fb6cb4d3a5c14d2",
+    "common_strings": {
+      "set BCAL data": 2,
+      "BLMPipeline.c": 0,
+      "PZA LUT": 0,
+      "PCC2DBlm": 0
+    },
+    "blfw_at": "0x3f834",
+    "blfw_sha256": "de617c430c944f75095809f724f8b401e5ab486258685fae56eda64513907687",
+    "handler": {
+      "0x326c": "movw r0, #0x2d99",
+      "0x327a": "movt r0, #0",
+      "0x328a": "str r0, [r1, #0x14]",
+      "0x2d9e": "ldrb r1, [r0, #2]",
+      "0x2db6": "ldr r0, [r0, #0x10]",
+      "0x2dc0": "subs r2, r1, #2",
+      "0x2dca": "tbb [pc, r2]"
+    },
+    "selectors": {
+      "9": {
+        "slot": "0x2e64",
+        "branches": [
+          "0x637c",
+          "0x638c"
+        ],
+        "destination": "0x44400360",
+        "values": [
+          0,
+          1
+        ],
+        "shadow": {}
+      },
+      "10": {
+        "slot": "0x2e70",
+        "branches": [
+          "0x6c70",
+          "0x6c90"
+        ],
+        "destination": "0x444003a0",
+        "values": [
+          2,
+          3
+        ],
+        "shadow": {
+          "0x6c86": "bic r2, r0, #0x400",
+          "0x6ca6": "orr r2, r0, #0x400"
+        }
+      },
+      "11": {
+        "slot": "0x2e7c",
+        "branches": [
+          "0x6400",
+          "0x6420"
+        ],
+        "destination": "0x44400440",
+        "values": [
+          0,
+          1
+        ],
+        "shadow": {
+          "0x6416": "bic r2, r0, #0x800",
+          "0x6436": "orr r2, r0, #0x800"
+        }
+      },
+      "12": {
+        "slot": "0x2e88",
+        "branches": [
+          "0x6eb0",
+          "0x6ed0"
+        ],
+        "destination": "0x44400480",
+        "values": [
+          0,
+          1
+        ],
+        "shadow": {
+          "0x6ec6": "bic r2, r0, #0x1000",
+          "0x6ee6": "orr r2, r0, #0x1000"
+        }
+      }
+    },
+    "init_order": {
+      "0x4a82": "bl #0x639c",
+      "0x4a8c": "bl #0x6cb0",
+      "0x4a96": "bl #0x6440",
+      "0x4aa0": "bl #0x6ef0"
+    },
+    "current_check": {
+      "0x639e": "movw ip, #0x360",
+      "0x63a2": "movt ip, #0x4440",
+      "0x63ac": "str.w r0, [ip]",
+      "0x63b0": "ldr.w r0, [ip]",
+      "0x63b4": "cbz r0, #0x63fa",
+      "0x6cb2": "movw r1, #0x360",
+      "0x6cb6": "movt r1, #0x4440",
+      "0x6cba": "ldr r0, [r1]",
+      "0x6cbc": "lsls r0, r0, #0x1f",
+      "0x6cbe": "bne #0x6cde",
+      "0x6cde": "adr r0, #0xc"
+    },
+    "gain": {
+      "0x6d54": "cmp.w r0, #0x220",
+      "0x6d58": "bne #0x6dce",
+      "0x6d62": "str r0, [r6]",
+      "0x6d6c": "addw r0, r4, #0x22a",
+      "0x6d7e": "add.w r2, r1, #0xc",
+      "0x6d88": "add.w r0, r4, #0x268",
+      "0x6d9a": "add.w r2, r1, #0x10",
+      "0x6da8": "add.w r0, r4, #0x26c",
+      "0x6db0": "mov.w r2, #0x180",
+      "0x6db4": "bl #0x4034",
+      "0x6dc2": "str r0, [r6]",
+      "0x6dce": "movw r0, #0xd7bd",
+      "0x6ddc": "str r0, [r6]"
+    },
+    "offset": {
+      "0x6f46": "movw r2, #0x221",
+      "0x6f4c": "bne #0x6ffa",
+      "0x6f58": "bfi r1, r2, #0, #3",
+      "0x6f64": "bfi r1, r3, #4, #4",
+      "0x6f86": "cmp r2, #6",
+      "0x6fca": "cmp r3, #0x28",
+      "0x6fdc": "add.w r0, lr, #0x70",
+      "0x6fe4": "mov.w r2, #0x38400",
+      "0x6fe8": "bl #0x4034",
+      "0x6ffa": "adr r0, #0x24",
+      "0x700e": "str r1, [r0]"
+    }
+  },
+  "local_banyan": {
+    "pwm_gain_id": "0x220",
+    "pack": {
+      "0x1de614690": "cmp x20, #0xc",
+      "0x1de61469c": "cmp x20, #0x10",
+      "0x1de6146a8": "cmp x20, #0xc0",
+      "0x1de614824": "mov w8, #0x5555",
+      "0x1de614848": "mov w8, #0x3d8",
+      "0x1de614850": "adrp x8, 75 ; 0x1de65f000",
+      "0x1de614854": "ldr d0, [x8, #0x538]",
+      "0x1de614858": "stur d0, [x19, #0xc]",
+      "0x1de614acc": "add x0, x22, #0x214",
+      "0x1de614ad0": "add x1, x22, #0x22c",
+      "0x1de614af0": "add x1, x22, #0x26c",
+      "0x1de614b10": "add x1, x22, #0x3ec",
+      "0x1de6146dc": "adrp x16, 1 ; 0x1de615000",
+      "0x1de6146e0": "add x16, x16, #0x40",
+      "0x1de615054": "bl 0x1de6147e8"
+    }
+  },
+  "local_driver": {
+    "service": "AppleParadeDP855TCON",
+    "bundle": "com.apple.driver.AppleDPDisplayTCON",
+    "staged": {
+      "com.apple.driver.AppleDPDisplayTCON": {
+        "symbols": 925,
+        "term_hits": {
+          "pza": 0,
+          "bcal": 0,
+          "pwmoffset": 0,
+          "pwmgain": 0,
+          "blm.*(?:ctrl|calib|bypass)": 0
+        },
+        "transport_names": [
+          "readRegisters",
+          "bridgeI2CRead",
+          "bridgeSPIReadAt"
+        ]
+      },
+      "com.apple.driver.AppleMobileDispH16G-DCP": {
+        "symbols": 4443,
+        "term_hits": {
+          "pza": 0,
+          "bcal": 0,
+          "pwmoffset": 0,
+          "pwmgain": 0,
+          "blm.*(?:ctrl|calib|bypass)": 0
+        }
+      }
+    },
+    "framebuffer": {
+      "IOMFBSupports2DBL": true,
+      "PCC2DEnable": true,
+      "BypassPCC2DLed": false,
+      "enableBLMSloper": true,
+      "enableLAC": true,
+      "BLMStandbyEnable": false,
+      "PZA": "absent",
+      "PWMGAIN": "absent",
+      "PWMOFFSET": "absent"
+    }
+  }
+}
