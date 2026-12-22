@@ -1,0 +1,48 @@
+{
+  "ack_anchors_checked": true,
+  "build": "26D5036g",
+  "live": {
+    "device_tree": {
+      "boot-breadcrumbs": {
+        "length": 1000,
+        "markers": [
+          "DONE",
+          "COMMIT"
+        ]
+      },
+      "iboot-handoff": {
+        "length": 16,
+        "markers": []
+      }
+    },
+    "log_matches": {
+      "ADCL blob parsing": 0,
+      "Could not map ADCL": 0,
+      "DCPIbootInterface.cpp": 0,
+      "IOMFB_FDR_Loader": 1,
+      "dcp_resource_set": 0,
+      "setLongResourceRequest": 0
+    },
+    "malformed_records": 0
+  },
+  "read_request_anchors_checked": true,
+  "scalar": {
+    "a64_mov_low16_at": [
+      "0x2c8f0c"
+    ],
+    "blm_thumb_control_reference_count": 6,
+    "literal_offsets": {
+      "0x3086b42c4": [],
+      "0x3096b42c4": [],
+      "0x406b4010": [
+        "0x3c749c"
+      ],
+      "0x406b42c4": [],
+      "0x6b42c4": []
+    },
+    "thumb_movw_low16_at": {
+      "blm": [],
+      "lcd": []
+    }
+  }
+}

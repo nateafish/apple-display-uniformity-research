@@ -4,6 +4,8 @@ Dot 的待验证问题见 [LOCAL_EXPERIMENTS.md](LOCAL_EXPERIMENTS.md)。本页�
 
 ## 2026-12-23 · J604 · macOS 27.4（26D5036g）
 
+[iBoot 第 7 号资源的回执与 BCAL 读回](evidence/local/2026-12-23-bcal/iboot-adcl-ack.md) · 第 7 号资源映射失败也可走第 31 号请求的成功返回。本次启动仍缺资源交付记录。启动服务的两个读块请求都走能力检查，第 47 号只有接收登记，未找到实机 13860／20646 读数或保留局部调光的 BCAL 停用入口。
+
 [开机后匹配内屏的 ADCL 验证成功](evidence/local/2026-12-23-bcal/boot-adcl-verified.md) · 启动约 15 秒后首次取得加载器对本机内屏 ADCL 的验证回执。未观察到 BCAL 块提交或背光默认态读回。iBoot 的两个无 ADCL 模板按硬件条件加入显示配置，未找到针对本屏的可逆选择入口。
 
 ## 2026-12-22 · J604 · macOS 27.4（26D5036g）
