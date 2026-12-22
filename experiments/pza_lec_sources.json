@@ -1,0 +1,57 @@
+{
+  "Mac-26D5036g-BuildManifest.plist": {
+    "url": "https://updates.cdn-apple.com/2026WinterSeed/06090ef8-24f2-4eb8-8120-a45843c0d857/UniversalMac_27.4_26D5036g_Restore.ipsw",
+    "member": "BuildManifest.plist",
+    "range_start": 25314418552,
+    "length": 150131,
+    "size": 367632,
+    "compression": 8,
+    "crc32": "0x9cb1de59",
+    "sha256": "c00af0b1148afdca9f253acb291076501cdf9b4568b9e724dd26d988e5a408cd",
+    "raw_sha256": "c00af0b1148afdca9f253acb291076501cdf9b4568b9e724dd26d988e5a408cd"
+  },
+  "Mac-26D5036g-t8132dcp.im4p": {
+    "url": "https://updates.cdn-apple.com/2026WinterSeed/06090ef8-24f2-4eb8-8120-a45843c0d857/UniversalMac_27.4_26D5036g_Restore.ipsw",
+    "member": "Firmware/dcp/t8132dcp.im4p",
+    "range_start": 26192564035,
+    "length": 4161115,
+    "size": 4162461,
+    "compression": 8,
+    "crc32": "0x329169ed",
+    "sha256": "2b9a8266d6d3865d407020b47f3f878a4b2b000bcef7cef462d625691ad2aff8",
+    "raw_sha256": "297aaadc8fa1d956149ecbc67ee32671700b865c61a4ab3e11f4ad9070cc7f7f"
+  },
+  "Mac-26D5036g-t8132dcp_restore.im4p": {
+    "url": "https://updates.cdn-apple.com/2026WinterSeed/06090ef8-24f2-4eb8-8120-a45843c0d857/UniversalMac_27.4_26D5036g_Restore.ipsw",
+    "member": "Firmware/dcp/t8132dcp_restore.im4p",
+    "range_start": 26196725214,
+    "length": 4163014,
+    "size": 4164512,
+    "compression": 8,
+    "crc32": "0x5184dec3",
+    "sha256": "2b2f10dbc6caf31ff9b21d59e8f34098337ecf008bb1ece60f5d506d114e4269",
+    "raw_sha256": "e9bc11d110f452b82728d2bf9935f64ad04060bcfb2820884d0e31b78d802c5f"
+  },
+  "MBP-24B2083-t8132dcp_restore.im4p": {
+    "url": "https://updates.cdn-apple.com/2024FallFCS/fullrestores/072-12302/3786987A-AD94-4BFB-81B8-56D3841CA81B/UniversalMac_15.1_24B2083_Restore.ipsw",
+    "member": "Firmware/dcp/t8132dcp_restore.im4p",
+    "range_start": 15390442549,
+    "length": 3896414,
+    "size": 3897789,
+    "compression": 8,
+    "crc32": "0xd9da1b84",
+    "sha256": "33c6f5de33c4862365010f7d218f9688bf1800f8fadd775a53dfb5bac3a4594b",
+    "raw_sha256": "f90dfabfed527beecf39bd6b24729fcc6d29258fd54ffb89a2e4ce4c5c93f4aa"
+  },
+  "MacBoo-26C62-t8132dcp_restore.im4p": {
+    "url": "https://updates.cdn-apple.com/2026FallFCS/4686dae0-e307-41d0-91de-505318423d84/UniversalMac_27.3_26C62_Restore.ipsw",
+    "member": "Firmware/dcp/t8132dcp_restore.im4p",
+    "range_start": 25050250188,
+    "length": 4162809,
+    "size": 4164352,
+    "compression": 8,
+    "crc32": "0x15f8a912",
+    "sha256": "7f2bfa457ebfff5e4b7c0525b889b1d49304d102b79b96e2e7e2e31f258446f3",
+    "raw_sha256": "04885bdc93ff2e7fd952bd8d006851237d4bdc25f33aec9a7e69a408b2e5b681"
+  }
+}

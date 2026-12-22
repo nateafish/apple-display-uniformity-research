@@ -1,0 +1,234 @@
+{
+  "26D5036g": {
+    "blm_bytes": 34482,
+    "blm_sha256": "5a2956c4f7b1954904be7eb52bfb880b29b7ab7075e2fff4e333ffa3897f397e",
+    "blm_segment_sizes": [
+      980,
+      31838,
+      1204,
+      60,
+      400
+    ],
+    "identical_a64_windows": [
+      {
+        "normal": "0x2c8294",
+        "restore": "0x2c57fc",
+        "bytes": 152,
+        "sha256": "89ceae6a38fc7431e63627457ed523aef13aa7b5012cf7f26b3dc643a5f7efde"
+      },
+      {
+        "normal": "0x2c853c",
+        "restore": "0x2c5aa4",
+        "bytes": 40,
+        "sha256": "e914d75f5223dc8868d279e08118dea32dca7eada07ad70d36dc379e437129e8"
+      },
+      {
+        "normal": "0x2c96a0",
+        "restore": "0x2c6c08",
+        "bytes": 740,
+        "sha256": "f6060700e0c48849bc251e96a5c0448baef9e3cd5672c06f379cbc1a07de5e3d"
+      }
+    ],
+    "lts": {
+      "status_references": [
+        [
+          "0xe4e",
+          "ldr",
+          "r0, [r1, #0xc]"
+        ],
+        [
+          "0xe94",
+          "ldr",
+          "r0, [r0]"
+        ],
+        [
+          "0x5718",
+          "ldr",
+          "r0, [r4, #0x50]"
+        ],
+        [
+          "0x5a8a",
+          "ldr",
+          "r1, [r0, #8]"
+        ]
+      ],
+      "start_stores": [
+        "0xe3a"
+      ],
+      "pza_address_candidates": [],
+      "bank_trace": {
+        "0xe46": "movw r1, #0x4054",
+        "0xe4e": "ldr r0, [r1, #0xc]",
+        "0xe54": "and r0, r0, #3",
+        "0xe5c": "strh r0, [r2]",
+        "0xe5e": "mov.w r2, #0x10001",
+        "0xe64": "str r2, [r1]",
+        "0xe8c": "movw r0, #0x4060",
+        "0xe90": "movt r0, #0x406b",
+        "0xe96": "and r0, r0, #3",
+        "0xea4": "ldrh r0, [r0]",
+        "0x350e": "bl #0xe8c",
+        "0x3512": "str.w r0, [sb, #0x10]",
+        "0x369c": "bl #0xe9c",
+        "0x36a0": "str.w r0, [sl, #0x10]",
+        "0x38e4": "ldr.w r3, [r8, #0x10]",
+        "0x38ca": "movw ip, #0x9000",
+        "0x38d6": "movt ip, #0x406e",
+        "0x38ec": "mov.w r1, #0x2bc0",
+        "0x38f0": "mla r1, r3, r1, ip",
+        "0x38f8": "ldr.w r1, [r1, fp, lsl #2]"
+      }
+    }
+  },
+  "26C62": {
+    "blm_bytes": 34482,
+    "blm_sha256": "5a2956c4f7b1954904be7eb52bfb880b29b7ab7075e2fff4e333ffa3897f397e",
+    "blm_segment_sizes": [
+      980,
+      31838,
+      1204,
+      60,
+      400
+    ],
+    "identical_a64_windows": [
+      {
+        "normal": "0x2c8efc",
+        "restore": "0x2c6444",
+        "bytes": 152,
+        "sha256": "89ceae6a38fc7431e63627457ed523aef13aa7b5012cf7f26b3dc643a5f7efde"
+      },
+      {
+        "normal": "0x2c91a4",
+        "restore": "0x2c66ec",
+        "bytes": 40,
+        "sha256": "e914d75f5223dc8868d279e08118dea32dca7eada07ad70d36dc379e437129e8"
+      },
+      {
+        "normal": "0x2ca300",
+        "restore": "0x2c7848",
+        "bytes": 748,
+        "sha256": "20cd0175d36c548c280f78f278875c0de3b5f192991bb17455c3df86e0079c53"
+      }
+    ],
+    "lts_same_as": "26D5036g"
+  },
+  "24B2083": {
+    "blm_bytes": 34496,
+    "blm_sha256": "9a204a82a9d83fda16be240383b43a8953193f411b2235b09e72d24daba82b2a",
+    "blm_segment_sizes": [
+      980,
+      31842,
+      1214,
+      60,
+      400
+    ],
+    "identical_a64_windows": [
+      {
+        "normal": "0x2787a0",
+        "restore": "0x2787a0",
+        "bytes": 6048,
+        "sha256": "7126b6df8074ce318107065abaa401aafa2bfb9051b000d587737a945e4a33d4"
+      }
+    ],
+    "lts": {
+      "status_references": [
+        [
+          "0xe54",
+          "ldr",
+          "r0, [r1, #0xc]"
+        ],
+        [
+          "0xe9a",
+          "ldr",
+          "r0, [r0]"
+        ],
+        [
+          "0x576c",
+          "ldr",
+          "r0, [r4, #0x50]"
+        ],
+        [
+          "0x5ada",
+          "ldr",
+          "r1, [r0, #8]"
+        ]
+      ],
+      "start_stores": [
+        "0xe40"
+      ],
+      "pza_address_candidates": [],
+      "bank_trace": {
+        "0xe4c": "movw r1, #0x4054",
+        "0xe54": "ldr r0, [r1, #0xc]",
+        "0xe5a": "and r0, r0, #3",
+        "0xe62": "strh r0, [r2]",
+        "0xe64": "mov.w r2, #0x10001",
+        "0xe6a": "str r2, [r1]",
+        "0xe92": "movw r0, #0x4060",
+        "0xe96": "movt r0, #0x406b",
+        "0xe9c": "and r0, r0, #3",
+        "0xeaa": "ldrh r0, [r0]",
+        "0x3542": "bl #0xe92",
+        "0x3546": "str.w r0, [sb, #0x10]",
+        "0x36d0": "bl #0xea2",
+        "0x36d4": "str.w r0, [sl, #0x10]",
+        "0x3920": "ldr.w r3, [r8, #0x10]",
+        "0x3904": "movw r6, #0x9000",
+        "0x3910": "movt r6, #0x406e",
+        "0x3928": "mov.w r1, #0x2bc0",
+        "0x392c": "mla r1, r3, r1, r6",
+        "0x3934": "ldr.w r1, [r1, fp, lsl #2]"
+      }
+    }
+  },
+  "21F84 iPad16": {
+    "status_references": [
+      [
+        "0xda6",
+        "ldr",
+        "r0, [r1, #0xc]"
+      ],
+      [
+        "0xdec",
+        "ldr",
+        "r0, [r0]"
+      ],
+      [
+        "0x5506",
+        "ldr",
+        "r0, [r4, #0x50]"
+      ],
+      [
+        "0x5872",
+        "ldr",
+        "r1, [r0, #8]"
+      ]
+    ],
+    "start_stores": [
+      "0xd92"
+    ],
+    "pza_address_candidates": [],
+    "bank_trace": {
+      "0xd9e": "movw r1, #0x4054",
+      "0xda6": "ldr r0, [r1, #0xc]",
+      "0xdac": "and r0, r0, #3",
+      "0xdb4": "strh r0, [r2]",
+      "0xdb6": "mov.w r2, #0x10001",
+      "0xdbc": "str r2, [r1]",
+      "0xde4": "movw r0, #0x4060",
+      "0xde8": "movt r0, #0x406b",
+      "0xdee": "and r0, r0, #3",
+      "0xdfc": "ldrh r0, [r0]",
+      "0x340a": "bl #0xde4",
+      "0x340e": "str.w r0, [sb, #0x10]",
+      "0x3598": "bl #0xdf4",
+      "0x359c": "str.w r0, [sl, #0x10]",
+      "0x37e8": "ldr.w r3, [fp, #0x10]",
+      "0x37c8": "movw r4, #0x9000",
+      "0x37d2": "movt r4, #0x406e",
+      "0x37d6": "mov.w ip, #0x2bc0",
+      "0x37f0": "mla r2, r3, ip, r4",
+      "0x37f4": "ldr.w r2, [r2, r1, lsl #2]"
+    }
+  }
+}
