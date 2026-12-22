@@ -4,6 +4,8 @@ Dot 的待验证问题见 [LOCAL_EXPERIMENTS.md](LOCAL_EXPERIMENTS.md)。本页�
 
 ## 2026-12-22 · J604 · macOS 27.4（26D5036g）
 
+[整块 BCAL 默认路径、原厂 UserCal 和同屏 PSF](evidence/local/2026-12-22-bcal/bcal-default-psf.md) · 原厂 UserCal 进入路径会覆盖整套显示属性，未找到可选默认背光且读回恢复的实机入口。解出 PSFA 的三张平面及 PSFM 的两张共享表和逐区块。三张 PSFA 系数表在 72 对镜像区的平均左右差均小于 0.33%，同位置白场实拍为左高 8.94%。系数的驱动基准未确定。
+
 [边缘均匀度开关的实机停用与恢复](evidence/local/2026-12-22-bcal/wpc-switch.md) · 内屏的 uniformity2D 读回为 1 → 0 → 1，独立进程确认已恢复。该结果只记录布尔设置，边缘开关对照归档。重新读取的 LAC 表 2016 项全零，逐屏 BCAL 缓存与面板几何再次匹配。
 
 ## 2026-12-21 · J604 · macOS 27.4（26D5036g）

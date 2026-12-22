@@ -1,0 +1,77 @@
+{
+  "usercal_overrides": [
+    {
+      "NormalModeEnable": false,
+      "APTFixedRR": 4,
+      "uniformity2D": false,
+      "IOMFBTemperatureCompensationEnable": false,
+      "CECorrectionFactor": 0,
+      "CMDegammaMethod": 1,
+      "APTPDCEnable": false,
+      "PCCEnable": false,
+      "enableDefaultTemperatureCorrection": false
+    },
+    {
+      "NormalModeEnable": true,
+      "APTFixedRR": 4,
+      "PCCCabalEnable": false,
+      "APTEnableCA": false,
+      "PCCEnable": false,
+      "enableBICMode": true,
+      "enableDither": true,
+      "RTPLCEnable": true,
+      "BLNitsCap": 131072000,
+      "twilightStrength": 0,
+      "ammoliteStrength": 0,
+      "CMDegammaMethod": 0
+    }
+  ],
+  "published_state": {
+    "ADCLLoadAll": false,
+    "PCCEnable": true,
+    "PCCCabalEnable": true,
+    "NormalModeActive": true,
+    "ModeBlm": 0,
+    "calibration_inprogress": null,
+    "IOMFBLaunchFDRUserCal": null
+  },
+  "optical_records": {
+    "psfa_planes_shape": [
+      108,
+      168,
+      3
+    ],
+    "psfa_hole_points_per_plane": 54,
+    "psfa_tail_flag0": false,
+    "psfa_tail_scalar_enabled": true,
+    "psfa_tail_scalar_matches_default": false,
+    "psfm_shared_table_elements_each": 6561,
+    "psfm_halfwords_per_zone": 648,
+    "psfm_bytes_per_zone": 1296,
+    "psfm_zero_zones_at_notch": 6
+  },
+  "comparison_with_white_photo_tiles": {
+    "pairs": 72,
+    "camera_geometric_left_minus_right_percent": 8.9353,
+    "coefficient_geometric_left_minus_right_percent": [
+      -0.0564,
+      -0.3273,
+      0.0042
+    ],
+    "r_frame_A": [
+      0.089,
+      -0.2873,
+      0.0958
+    ],
+    "r_frame_B": [
+      0.0878,
+      -0.2881,
+      0.0954
+    ],
+    "r_without_row_and_distance_means": [
+      0.4222,
+      0.4142,
+      0.0862
+    ]
+  }
+}
