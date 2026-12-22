@@ -1,0 +1,163 @@
+{
+  "build": "26D5036g",
+  "mapper_phase_gate": {
+    "states": [
+      {
+        "state": 0,
+        "event": 1,
+        "worker": "0x1afc",
+        "callback": "0x339a"
+      },
+      {
+        "state": 1,
+        "event": 1,
+        "worker": "0x1b1a",
+        "callback": "0x2cee"
+      },
+      {
+        "state": 2,
+        "event": 2,
+        "worker": "0x1c88",
+        "callback": "0x2d98"
+      },
+      {
+        "state": 3,
+        "event": 3,
+        "worker": "0x1d58",
+        "callback": "0x2e02"
+      },
+      {
+        "state": 4,
+        "event": 4,
+        "worker": "0x21aa",
+        "callback": "0x2eac"
+      },
+      {
+        "state": 5,
+        "event": 6,
+        "worker": "0x22d6",
+        "callback": "0x339a"
+      },
+      {
+        "state": 6,
+        "event": 1,
+        "worker": "0x1b1a",
+        "callback": "0x339a"
+      }
+    ],
+    "vectors": {
+      "102": 24220,
+      "103": 24272,
+      "144": 24188
+    },
+    "m3_sites": {
+      "0x535e": "ldr.w r0, [r5, #0xc34]",
+      "0x5366": "ubfx r0, r0, #1, #1",
+      "0x5372": "bl #0x26de",
+      "0x26ea": "movs r4, #0",
+      "0x272e": "movs r2, #1",
+      "0x2730": "strb r1, [r5, #1]",
+      "0x274a": "str.w r2, [r5, #0x1dc]",
+      "0x274e": "str.w r4, [r5, #0x1e0]",
+      "0x2752": "str.w r2, [r5, #0x1e4]",
+      "0x2756": "str.w r4, [r5, #0x1e8]",
+      "0x2812": "bl #0x6366",
+      "0x2820": "bl #0x6366",
+      "0x2868": "strb.w r0, [r5, #0x204]",
+      "0x2614": "cmp r3, r1",
+      "0x2616": "bne #0x262a",
+      "0x2620": "blx r2",
+      "0x268a": "cmp r3, r1",
+      "0x268c": "bne #0x26a0",
+      "0x2696": "blx r2",
+      "0x5ea6": "bl #0x5816",
+      "0x5eda": "bl #0x57f4",
+      "0x5e88": "bl #0x2f56",
+      "0x581a": "movs r0, #2",
+      "0x581c": "bl #0x2f56",
+      "0x57f8": "movs r0, #1",
+      "0x57fa": "bl #0x2f56",
+      "0x2f90": "str.w r2, [r1, #0x1e0]",
+      "0x2fb2": "str.w r0, [r4, #0x1e8]",
+      "0x2fd2": "str r1, [r0]",
+      "0x303e": "str r4, [r3]",
+      "0x1b2a": "cbz r0, #0x1b42",
+      "0x1b50": "b.w #0x1c88",
+      "0x1c7a": "bl #0xb36",
+      "0x1c94": "ldrb.w r0, [r0, #0x204]",
+      "0x1c9a": "cbz r0, #0x1cb2",
+      "0x1cc0": "b.w #0x1d58",
+      "0x1d4a": "bl #0xb36",
+      "0x219a": "bl #0xb36",
+      "0xe3a": "str.w r1, [r8, #0x58]"
+    }
+  },
+  "dcp_sites": {
+    "0x2ca990": "tbnz w8, #0, #0x2ca9f0",
+    "0x2caa88": "bl #0x329980",
+    "0x2caaf0": "bl #0x31beec",
+    "0x2cab08": "and w8, w8, #0x1f",
+    "0x2cab0c": "cmp w8, #4",
+    "0x329a2c": "add x8, x8, #0x562",
+    "0x31bf40": "add x8, x8, #0x5ef",
+    "0x1b7330": "cmp w9, #0x10, lsl #12",
+    "0x1b74e0": "cmp w2, #6",
+    "0x1b74e4": "b.hi #0x1b7530",
+    "0x1c248c": "cbz x2, #0x1c24cc",
+    "0x1b759c": "madd w8, w9, w8, w10",
+    "0x2c8318": "mov w10, #0x3624",
+    "0x2c8dd0": "b.ne #0x2c99b8",
+    "0x2c9828": "ldrb w8, [x27, #0x19e]",
+    "0x2c9834": "cbz w8, #0x2c991c"
+  },
+  "installed_assets": {
+    "cached_adcl_files": 1,
+    "cache_names_matching_current_panel": 1,
+    "matched_adcl_bcal_version": 1,
+    "matched_bcal_axis_counts": [
+      4,
+      1,
+      2
+    ],
+    "nonzero_samples_by_column": [
+      2016,
+      2016,
+      2003,
+      2012,
+      2009,
+      2014
+    ],
+    "j604_generic_top_level_blocks": {
+      "142-dbm.bin": {
+        "DBMA": 1
+      },
+      "142-lcdca.bin": {
+        "CA": 3
+      },
+      "142-od.bin": {
+        "PDCc": 48,
+        "PDCp": 1
+      },
+      "143-dbm.bin": {
+        "DBMA": 1
+      },
+      "143-lcdca.bin": {
+        "CA": 3
+      },
+      "143-od.bin": {
+        "PDCc": 48,
+        "PDCp": 1
+      },
+      "144-dbm.bin": {
+        "DBMA": 1
+      },
+      "144-lcdca.bin": {
+        "CA": 3
+      },
+      "144-od.bin": {
+        "PDCc": 48,
+        "PDCp": 1
+      }
+    }
+  }
+}
