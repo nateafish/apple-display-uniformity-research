@@ -6,6 +6,8 @@ Dot 的待验证问题见 [LOCAL_EXPERIMENTS.md](LOCAL_EXPERIMENTS.md)。本页�
 
 ### 独立关闭电流表还有哪些已排查的入口
 
+[电流表和四个控制位的定义检索](evidence/local/2026-12-21-bcal/pza-lec-register-definitions.md) · 核对两地址的流偏移、M3 地址和物理地址字面量，唯一命中由 LCD M3 取第 20 位。`registerTraceEnable` 已追到通用属性分派，未找到 LEC 取表或锁存记录。
+
 [重装后至首个 LEC 作业的配置](evidence/local/2026-12-21-bcal/pza-lec-preflight.md) · 追到 `0x6b42a4` 行组倒数的原厂参数来源。邮箱启用会放行通知处理，未等待逐表采用。M3 快速恢复的邻近写入与相位中断一起执行，仍缺独立电流表旁路。
 
 [重装时电流组补零条件](evidence/local/2026-12-21-bcal/pza-reload-condition.md) · 启动 ADCL 和厂商资产的回调都转交第 47 号块的同一个样本缓冲区。两条重装路径都读原电流轴点数。把双轴点数乘积提高到 6 会改变双轴写出和统计输入。M3 放行后的活动字节不含 LEC 采用回执。

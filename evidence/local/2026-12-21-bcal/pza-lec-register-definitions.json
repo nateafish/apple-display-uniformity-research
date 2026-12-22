@@ -1,0 +1,57 @@
+{
+  "build": "26D5036g",
+  "address_literals": {
+    "0x6b4010": [],
+    "0x6b8800": [],
+    "0x406b4010": [
+      "0x3c749c"
+    ],
+    "0x406b8800": [],
+    "0x3086b4010": [],
+    "0x3086b8800": [],
+    "0x3096b4010": [],
+    "0x3096b8800": []
+  },
+  "lcd_reference": {
+    "0x3c71ae": "ldr r0, [pc, #0x2ec]",
+    "0x3c71b0": "ldr r0, [r0]",
+    "0x3c71b2": "ubfx r1, r0, #0x14, #1",
+    "0x3c71b6": "tst.w r0, #0x100000",
+    "0x3c71ba": "strb.w r1, [r6, #0x389]",
+    "0x3c71be": "beq #0x3c716a"
+  },
+  "candidate_names": {
+    "dcp": 0,
+    "blm": 0,
+    "lcd": 0
+  },
+  "register_writers": {
+    "0x283380": "mov x1, #0x8000000",
+    "0x283384": "movk x1, #3, lsl #32",
+    "0x2c81e8": "bl #0x2c8214",
+    "0x2c81f4": "bl #0x2c8da0",
+    "0x2c8294": "ldrb w8, [x0, #0x1d0]",
+    "0x2c82b8": "mov w11, #0x34",
+    "0x2c82bc": "mul w11, w8, w11",
+    "0x2c82cc": "add w10, w11, w8, lsl #3",
+    "0x2c8560": "str w21, [x9, w8, uxtw]",
+    "0x2c9894": "mov w11, #0x8800",
+    "0x2c989c": "movk w11, #0x6b, lsl #16",
+    "0x2c98b0": "str w22, [x11, w9, uxtw]"
+  },
+  "register_trace_property": {
+    "id": 99,
+    "sites": {
+      "0x281c5c": "bl #0x19fc0",
+      "0x281c94": "blraa x8, x16",
+      "0x281d68": "adrp x23, #0x82c000",
+      "0x281d6c": "add x23, x23, #0x81b",
+      "0x289aa4": "and w23, w1, #0xffff",
+      "0x289abc": "bl #0x1dd918",
+      "0x1dd950": "ldr x19, [x0, x8, lsl #3]",
+      "0x1dd95c": "ldrh w8, [x19, #0x18]",
+      "0x1dd968": "ldr x19, [x19, #0x38]",
+      "0x1dd9a0": "mov w0, #-0x7fffffff"
+    }
+  }
+}
