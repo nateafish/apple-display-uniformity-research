@@ -6,6 +6,8 @@ Dot 的待验证问题见 [LOCAL_EXPERIMENTS.md](LOCAL_EXPERIMENTS.md)。本页�
 
 ### 独立关闭电流表还有哪些已排查的入口
 
+[Mapper 出图作业的行串扰反馈](evidence/local/2026-12-21-bcal/pza-mapper-row-feedback.md) · 正常出图前的可选分支逐行写独立的反馈区域，关闭分支仍提交同一个 LEC 作业。同为 T8132 的 iPad 对照中该函数直接返回。未找到 PZA 电流组的独立选择。
+
 [LEC 的两位作业参数](evidence/local/2026-12-21-bcal/pza-lec-job-field.md) · 四份不同的背光程序中，Mapper 正常出图和 LTS 统计写 0，AH 统计写 1。已知的非零输入属于独立统计作业，未找到能让正常出图单独跳过 S3～S6 的分支。
 
 [运行模式与寄存器流的队列](evidence/local/2026-12-21-bcal/pza-register-stream-mode.md) · 三处队列安装都通往显示管线的运行模式转换。PZA 电流字直接写入映射窗口，和共用标量使用同一个流偏移。优先查 LEC 取表条件。

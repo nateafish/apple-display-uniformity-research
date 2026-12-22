@@ -18,7 +18,7 @@ DCP 的 0x281a3c 调用 0x283144。成功路径在 0x283918 调用显示流水�
 | --- | --- |
 | iomfb_blm_enable | 0x2c6920 读取，在 0x2c6944 保存背光模块可用状态。它共同影响关电、上电、静态配置等多个入口 |
 | iomfb_blm_row_x_talk_enable 与单相选项 | 0x2c8cb4 和 0x2c8cdc 的结果汇入 0x2c8d00 至 0x2c8d1c。掩码保留 0x6b4010 第 2～5 位，只重新设置第 21 和 22 位 |
-| 行串扰的另一处配置 | 0x2ce340 的同名参数影响共享区 +0xc34 的第 20 位，0x2cd850 的参数影响 +0x63c0 处的配置字。这和主控制字第 20 位是不同位置 |
+| 行串扰的另一处配置 | 0x2ce340 读 iomfb_blm_row_x_talk_enable，影响共享区 +0xc34 的第 20 位。0x2cd850 读 iomfb_blm_row_x_talk_config，影响 +0x63c0 等配置字。共享区 +0xc34 第 20 位与主控制字第 20 位位置不同。[出图时的消费路径](pza-mapper-row-feedback.md) |
 | iomfb_blm_mode | 0x2cf9f8 读取，随后以属性 196 登记 ModeBlm。[已有对照](../2026-12-20-bcal/pza-power.md)显示它影响整个运行模式或微控制器供电 |
 | iBoot 的 dcp-auto-boot | 0x3384c 读取，0x38ccc 至 0x38cd0 决定是否走后续 DCP 启动流程。此处未见区表选择 |
 
