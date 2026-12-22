@@ -6,6 +6,8 @@ Dot 的待验证问题见 [LOCAL_EXPERIMENTS.md](LOCAL_EXPERIMENTS.md)。本页�
 
 ### 独立关闭电流表还有哪些已排查的入口
 
+[零偏移输出与板级 BLTS](evidence/local/2026-12-21-bcal/pza-zero-output-contract.md) · 核对了电流字高位的来源，确认填充写出完整零字。板级 J604 BLTS 有独立统计输入，和内建值不同。常规块接收锁只覆盖一次交付，恢复 BCAL 也不会清除 BLTS 覆盖。
+
 [背光统计确认与 J737 正式发行 DCP 对照](evidence/local/2026-12-21-bcal/pza-report-and-writer.md) · 本机的共享确认字归属于背光统计报文。J737 的正常 DCP 使用相同的电流表起点及四个共用有效位。BCAL 解码只交一份连续样本，未找到附件或硬件条件能只关闭电流组。
 
 [唤醒时的 VFTG 写零与 Mapper 作业输入](evidence/local/2026-12-21-bcal/pza-parallel-checkpoint.md) · 并行核对将唤醒后的一笔写零定位到 VFTG 0x194000，并确认正常 Mapper 作业的两个邻近字段来源。补零仍依赖原对象点数。未找到可操作的 S3～S6 独立开关。
