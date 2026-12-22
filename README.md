@@ -10,11 +10,9 @@
 - **内容相关的像素补偿**：`PCC/BRC` 重建背光后校正像素，与背光分区偏移和固定均匀度网格不同。两份 M4 镜像嵌入同样的 PSF 数据，固件也有独立校准输入处理；尚未确认内屏实际使用的供数支路。[静态证据](https://github.com/nateafish/apple-display-uniformity-research/blob/835777275e11f1ec4a16af9d0a78c0e75bf63ebf/INTERFACES.md)
 - **可先验证的替代路线**：Core Animation 背景颜色矩阵已验证自有图层的 [二维 RGB 位图](experiments/carenderer-rgb-zones.m)、[P3 换基](experiments/carenderer-color-basis.m) 和浮点高光。[本机独立窗口实验](LOCAL_RESULTS.md)已在 26D5036g 上验证跨进程 SDR 空间衰减的合成读数，单窗要修正三张蒙版的叠放权重。尚待相机复拍与动态开销验证。
 
-## 首个实机线索：`uniformity2D`
+## 内屏边缘均匀度开关 `uniformity2D`
 
-在 Mac16,1、macOS 27.3（26C60）运行只读 IORegistry 查询，三个 `IOMobileFramebufferShim` 中，一个报告 `uniformity2D = true`、`calibrationType = 1`、`IOMFBBrightnessCompensationEnable = true`；另两个分别为 false、0、false。前者也呈现 `ColorElements`，其条目含 Colorimetry、EOTF、DynamicRange、PixelEncoding 等字段。暂不把这组色彩格式信息认作空间补偿数据。
-
-`uniformity2D` 是布尔属性，不是增益表。它可能是能力描述、模式开关的镜像，或屏幕配置标记；目前未确认是哪个组件生产它、是否对应当前生效状态、以及处理在 DCP 还是面板侧。下一步先用内屏对应的显示服务连接关系核实该 shim 的归属，再查该属性的创建者与消费者，不尝试设置同名属性。见 [本机复核与成像实验](validation.md)。
+Stillcolor 记录的可见作用是轻微压暗屏幕边缘。J604 在 26D5036g 上已验证该布尔属性可以切换和恢复，能操作的参数只有开关。这个结果作为外围处理的接口记录归档，刘海下方左右亮差仍沿背光分区路径追查。[开关实机记录](evidence/local/2026-12-22-bcal/wpc-switch.md) · [Stillcolor 发布说明](https://github.com/aiaf/Stillcolor/releases/tag/v1.1)
 
 ## 目前可描出的管线
 

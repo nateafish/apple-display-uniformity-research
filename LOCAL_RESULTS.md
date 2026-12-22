@@ -4,7 +4,7 @@ Dot 的待验证问题见 [LOCAL_EXPERIMENTS.md](LOCAL_EXPERIMENTS.md)。本页�
 
 ## 2026-12-22 · J604 · macOS 27.4（26D5036g）
 
-[二维像素均匀度的实机停用与恢复](evidence/local/2026-12-22-bcal/wpc-switch.md) · 内屏的 uniformity2D 读回为 1 → 0 → 1，独立进程确认已经恢复 1。LAC 和 Sloper 的开关读数未变化。重新读取的 LAC 表 2016 项全零，逐屏 BCAL 缓存与面板几何再次匹配。待用同一视角的开关往返照片判断像素校正对亮差的贡献。
+[边缘均匀度开关的实机停用与恢复](evidence/local/2026-12-22-bcal/wpc-switch.md) · 内屏的 uniformity2D 读回为 1 → 0 → 1，独立进程确认已恢复。该结果只记录布尔设置，边缘开关对照归档。重新读取的 LAC 表 2016 项全零，逐屏 BCAL 缓存与面板几何再次匹配。
 
 ## 2026-12-21 · J604 · macOS 27.4（26D5036g）
 
