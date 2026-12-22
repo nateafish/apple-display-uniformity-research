@@ -6,6 +6,8 @@ Dot 的待验证问题见 [LOCAL_EXPERIMENTS.md](LOCAL_EXPERIMENTS.md)。本页�
 
 ### 独立关闭电流表还有哪些已排查的入口
 
+[重装后至首个 LEC 作业的配置](evidence/local/2026-12-21-bcal/pza-lec-preflight.md) · 追到 `0x6b42a4` 行组倒数的原厂参数来源。邮箱启用会放行通知处理，未等待逐表采用。M3 快速恢复的邻近写入与相位中断一起执行，仍缺独立电流表旁路。
+
 [重装时电流组补零条件](evidence/local/2026-12-21-bcal/pza-reload-condition.md) · 启动 ADCL 和厂商资产的回调都转交第 47 号块的同一个样本缓冲区。两条重装路径都读原电流轴点数。把双轴点数乘积提高到 6 会改变双轴写出和统计输入。M3 放行后的活动字节不含 LEC 采用回执。
 
 [零偏移输出与板级 BLTS](evidence/local/2026-12-21-bcal/pza-zero-output-contract.md) · 核对了电流字高位的来源，确认填充写出完整零字。板级 J604 BLTS 有独立统计输入，和内建值不同。常规块接收锁只覆盖一次交付，恢复 BCAL 也不会清除 BLTS 覆盖。
