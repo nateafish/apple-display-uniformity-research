@@ -1,0 +1,182 @@
+{
+  "build": "26D5036g",
+  "report_path": {
+    "dcp": {
+      "0x2ca74c": "mov w2, #1",
+      "0x2ca750": "bl #0x2cb344",
+      "0x2ca760": "bl #0x2cb150",
+      "0x2ce6bc": "cmp w8, #0x19",
+      "0x2ce6f8": "bl #0x2cb344",
+      "0x2cb370": "mov w10, #0x36b0",
+      "0x2cb4d0": "add w9, w9, w10",
+      "0x2cb4dc": "str wzr, [x11, w9, uxtw]",
+      "0x2cb5b4": "blraa x12, x16",
+      "0x2cb5bc": "cbz w8, #0x2cb5d8",
+      "0x2fd2e4": "str x1, [x8, #0x290]",
+      "0x2fd2e8": "str x2, [x8, #0x2a0]",
+      "0x2fd2ec": "str x3, [x8, #0x2a8]",
+      "0x2fd2f0": "str x4, [x8, #0x2b0]",
+      "0x2fd2f4": "str x5, [x8, #0x2b8]",
+      "0x2fd300": "add x1, x9, #0x250",
+      "0x2fd308": "b #0x29e424",
+      "0x29e454": "adrp x11, #0x3c2000",
+      "0x29e458": "add x9, x1, #8",
+      "0x29e460": "add x11, x11, #0x80",
+      "0x29e494": "bl #0x27a0f4"
+    },
+    "m3": {
+      "0x32a2": "it mi",
+      "0x32a4": "bl #0x780c",
+      "0x780c": "movw r3, #0x8578",
+      "0x7826": "movw r2, #0x36fc",
+      "0x7834": "movw ip, #0x36f8",
+      "0x783e": "bne #0x792e",
+      "0x7880": "movw r4, #0x36b0",
+      "0x7904": "movw r5, #0x36f4",
+      "0x7912": "str.w r5, [r0, ip]",
+      "0x791e": "movs r0, #0x19",
+      "0x7920": "movs r1, #0xb",
+      "0x792a": "b.w #0x7010"
+    },
+    "report_legend": {
+      "dcp_channels": [
+        {
+          "name": "red",
+          "id": "IOMFBRED",
+          "updated_by_this_blm_collector": false
+        },
+        {
+          "name": "green",
+          "id": "IOMFBGRN",
+          "updated_by_this_blm_collector": false
+        },
+        {
+          "name": "blue",
+          "id": "IOMFBBLC",
+          "updated_by_this_blm_collector": false
+        },
+        {
+          "name": "frame_count",
+          "id": "IOMFBFCC",
+          "updated_by_this_blm_collector": false
+        },
+        {
+          "name": "apl",
+          "id": "IOMFBAPL",
+          "updated_by_this_blm_collector": false
+        },
+        {
+          "name": "apl_sum",
+          "id": "IOMFBAPS",
+          "updated_by_this_blm_collector": false
+        },
+        {
+          "name": "apl_count",
+          "id": "IOMFBAPC",
+          "updated_by_this_blm_collector": false
+        },
+        {
+          "name": "power",
+          "id": "IOMFBENG",
+          "updated_by_this_blm_collector": true
+        },
+        {
+          "name": "instant_energy",
+          "id": "IOMFBIST",
+          "updated_by_this_blm_collector": false
+        },
+        {
+          "name": "azl_accum",
+          "id": "IOMFBAZL",
+          "updated_by_this_blm_collector": true
+        },
+        {
+          "name": "nits_accum",
+          "id": "IOMFBNIT",
+          "updated_by_this_blm_collector": true
+        },
+        {
+          "name": "bl_update_count",
+          "id": "IOMFBBLU",
+          "updated_by_this_blm_collector": true
+        },
+        {
+          "name": "bl_frame_count",
+          "id": "IOMFBBLF",
+          "updated_by_this_blm_collector": true
+        },
+        {
+          "name": "apl_iofixed",
+          "id": "IOMFBAPF",
+          "updated_by_this_blm_collector": false
+        }
+      ],
+      "host_microamps": [
+        {
+          "id": "0x6d6963726f616d70",
+          "service_class": "AppleARMBacklight",
+          "in_dcp_record": false
+        }
+      ]
+    }
+  },
+  "bcal_parser_and_neighbor": {
+    "0x1b74c8": "ldrb w2, [x9]",
+    "0x1b759c": "madd w8, w9, w8, w10",
+    "0x1b75a8": "udiv w9, w9, w8",
+    "0x1b75ac": "mul w21, w9, w8",
+    "0x1b75dc": "mov x2, x21",
+    "0x1b75e8": "bl #0x1c2478",
+    "0x1c24b0": "ldrh w11, [x9], #2",
+    "0x1c24bc": "strh w11, [x1, x8, lsl #1]",
+    "0x1b75f8": "mov x3, xzr",
+    "0x1b75fc": "mov w4, wzr",
+    "0x1b7604": "mov w0, #0x2f",
+    "0x1b7608": "mov w2, #0x120",
+    "0x1b7610": "blraaz x8",
+    "0x2d7e64": "strb w8, [x0, #0x19e]",
+    "0x2cc8b8": "mov w25, #0x8000",
+    "0x2cc8bc": "mov w26, #0x8800",
+    "0x2cc8c0": "add x22, x20, #0x79a",
+    "0x2cc8c4": "movk w25, #0x6b, lsl #16",
+    "0x2cc8c8": "movk w26, #0x6b, lsl #16",
+    "0x2cc8e0": "bfxil w23, w9, #0, #0xa",
+    "0x2cc8e8": "bfi w23, w8, #0x10, #0xa",
+    "0x2cc8f8": "str w23, [x8, w9, uxtw]",
+    "0x2cc924": "add x21, x21, #2",
+    "0x2cc928": "add w25, w25, #4",
+    "0x2cc92c": "cmp w25, w26"
+  },
+  "retail_ipad_dcp": {
+    "board": "J737AP",
+    "build": "23G90",
+    "source": {
+      "url": "https://updates.cdn-apple.com/2026SummerFCS/e24d21fc-b70e-4d7b-8d89-1341ef80bd93/iPad16,10,iPad16,11,iPad16,8,iPad16,9_26.6.2_23G90_Restore.ipsw",
+      "member": "Firmware/dcp/t8132dcp.im4p",
+      "compression": 8,
+      "range_start": 10523358712,
+      "length": 4372750,
+      "size": 4377916,
+      "crc32": "0x395c6ce2",
+      "raw_sha256": "a0ea8b64130a1ea484d73ea458f27b493c63b7fb87f8e81deda92b43c6e9b352",
+      "sha256": "5dbe3f67ee80e4e27814a46aa9aba72869ab263d216cf8ff1eef91969126b655"
+    },
+    "instructions": {
+      "0x2c7c58": "mov w28, #0x4010",
+      "0x2c7c5c": "movk w28, #0x6b, lsl #16",
+      "0x2c7c84": "ldrb w8, [x0, #0x1d0]",
+      "0x2c7cac": "mov w11, #0x34",
+      "0x2c7cb0": "mul w11, w8, w11",
+      "0x2c7cc0": "add w10, w11, w8, lsl #3",
+      "0x2c7d0c": "mov w10, #0x3624",
+      "0x2c7f04": "mov w9, #0x17bc",
+      "0x2c7f08": "movk w9, #0x11, lsl #16",
+      "0x2c7f14": "bfi w21, w8, #6, #1",
+      "0x2c7f28": "str w21, [x9, w8, uxtw]",
+      "0x2c92b8": "mov w11, #0x8800",
+      "0x2c92c0": "movk w11, #0x6b, lsl #16",
+      "0x2c92c4": "add w9, w11, w9, lsl #2",
+      "0x2c92d4": "str w22, [x11, w9, uxtw]"
+    }
+  }
+}

@@ -6,6 +6,8 @@ Dot 的待验证问题见 [LOCAL_EXPERIMENTS.md](LOCAL_EXPERIMENTS.md)。本页�
 
 ### 独立关闭电流表还有哪些已排查的入口
 
+[背光统计确认与 J737 正式发行 DCP 对照](evidence/local/2026-12-21-bcal/pza-report-and-writer.md) · 本机的共享确认字归属于背光统计报文。J737 的正常 DCP 使用相同的电流表起点及四个共用有效位。BCAL 解码只交一份连续样本，未找到附件或硬件条件能只关闭电流组。
+
 [唤醒时的 VFTG 写零与 Mapper 作业输入](evidence/local/2026-12-21-bcal/pza-parallel-checkpoint.md) · 并行核对将唤醒后的一笔写零定位到 VFTG 0x194000，并确认正常 Mapper 作业的两个邻近字段来源。补零仍依赖原对象点数。未找到可操作的 S3～S6 独立开关。
 
 [首个 Mapper 相位与空电流轴的来源](evidence/local/2026-12-21-bcal/pza-first-mapper-gate.md) · 追到解除复位后的相位事件和软件状态机。核对三套通用索引及一份逐屏缓存。空电流轴来自 v1 的离线对照，本机未发现可选的原厂空表，硬件取表时点仍未知。
