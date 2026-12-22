@@ -1,0 +1,45 @@
+{
+    "internal_verification_seconds_after_boot": [
+        15
+    ],
+    "loader_stage_order": [
+        "loader_source_iteration",
+        "loader_fdr_fetch",
+        "loader_adcl_verified",
+        "loader_adcl_verified_for_internal_panel",
+        "loader_source_iteration",
+        "loader_system_lcdca",
+        "loader_system_od",
+        "loader_pdcc_ffr_fallback",
+        "loader_pdcc_ffr_fallback",
+        "loader_system_dbm",
+        "loader_source_iteration",
+        "loader_fdr_fetch"
+    ],
+    "matches": {
+        "bad_json": 0,
+        "corerepair_adcl_mentions": 5,
+        "display_13860_mentions": 0,
+        "display_20646_mentions": 0,
+        "display_adcl_already_set": 0,
+        "display_adcl_map_failure": 0,
+        "display_adcl_parse_result": 0,
+        "display_blm_mentions": 10,
+        "display_dcp_sender": 69,
+        "loader_adcl_negative": 0,
+        "loader_adcl_verified": 1,
+        "loader_adcl_verified_for_internal_panel": 1,
+        "loader_adcl_version": 0,
+        "loader_bc_submit_fail": 0,
+        "loader_bc_submit_ok": 0,
+        "loader_fdr_fetch": 2,
+        "loader_pdcc_ffr_fallback": 2,
+        "loader_source_iteration": 3,
+        "loader_system_dbm": 1,
+        "loader_system_lcdca": 1,
+        "loader_system_od": 1,
+        "log_query_mentions": 3,
+        "other_adcl_mentions": 5,
+        "other_bcal_mentions": 0
+    }
+}

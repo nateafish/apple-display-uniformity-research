@@ -2,6 +2,10 @@
 
 Dot 的待验证问题见 [LOCAL_EXPERIMENTS.md](LOCAL_EXPERIMENTS.md)。本页只索引已经完成的本机实验。
 
+## 2026-12-23 · J604 · macOS 27.4（26D5036g）
+
+[开机后匹配内屏的 ADCL 验证成功](evidence/local/2026-12-23-bcal/boot-adcl-verified.md) · 启动约 15 秒后首次取得加载器对本机内屏 ADCL 的验证回执。未观察到 BCAL 块提交或背光默认态读回。iBoot 的两个无 ADCL 模板按硬件条件加入显示配置，未找到针对本屏的可逆选择入口。
+
 ## 2026-12-22 · J604 · macOS 27.4（26D5036g）
 
 [整块 BCAL 默认路径、原厂 UserCal 和同屏 PSF](evidence/local/2026-12-22-bcal/bcal-default-psf.md) · 原厂 UserCal 进入路径会覆盖整套显示属性，未找到可选默认背光且读回恢复的实机入口。解出 PSFA 的三张平面及 PSFM 的两张共享表和逐区块。三张 PSFA 系数表在 72 对镜像区的平均左右差均小于 0.33%，同位置白场实拍为左高 8.94%。系数的驱动基准未确定。
