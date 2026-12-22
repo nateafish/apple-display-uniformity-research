@@ -6,6 +6,8 @@ Dot 的待验证问题见 [LOCAL_EXPERIMENTS.md](LOCAL_EXPERIMENTS.md)。本页�
 
 ### 独立关闭电流表还有哪些已排查的入口
 
+[属性 99 与常规诊断的记录来源](evidence/local/2026-12-21-bcal/pza-trace-registration.md) · 三个构造器的 195 处直接注册调用均未登记 `registerTraceEnable`，同名的帧信息开关有独立回调。普通诊断的交换记录字段只提供一个数值。原厂的像素背光调制选择已跟到 2DLTM 的标量写入，未找到独立电流表选择。
+
 [电流表和四个控制位的定义检索](evidence/local/2026-12-21-bcal/pza-lec-register-definitions.md) · 核对两地址的流偏移、M3 地址和物理地址字面量，唯一命中由 LCD M3 取第 20 位。`registerTraceEnable` 已追到通用属性分派，未找到 LEC 取表或锁存记录。
 
 [重装后至首个 LEC 作业的配置](evidence/local/2026-12-21-bcal/pza-lec-preflight.md) · 追到 `0x6b42a4` 行组倒数的原厂参数来源。邮箱启用会放行通知处理，未等待逐表采用。M3 快速恢复的邻近写入与相位中断一起执行，仍缺独立电流表旁路。
