@@ -1,0 +1,96 @@
+{
+  "jobs": {
+    "MBP-24B2083-t604xdcp.im4p": {
+      "calls": {
+        "AH": "0x4650",
+        "LAS": "0x3f42",
+        "LTS": "0x37c6",
+        "Mapper": "0x216a"
+      },
+      "image_offset": "0x3162a8",
+      "program": "163826274c975a7d85764076c47b8258bd4803d0a1a83a7c36baa16334d99c0c",
+      "register": "0x6b4220",
+      "source_stores": {
+        "AH": "0x449e",
+        "LTS": "0x3564",
+        "Mapper": "0x2158"
+      },
+      "store": "0xa90"
+    },
+    "MacBoo-26C62-t8132dcp.im4p": {
+      "calls": {
+        "AH": "0x4722",
+        "LAS": "0x3f1a",
+        "LTS": "0x3796",
+        "Mapper": "0x217c"
+      },
+      "image_offset": "0x3e118c",
+      "program": "71046c74ba613a15861abedee5ae271c81df0efdcb46375d18b9ba5dd9c84697",
+      "register": "0x6b4220",
+      "source_stores": {
+        "AH": "0x4492",
+        "LTS": "0x3530",
+        "Mapper": "0x216a"
+      },
+      "store": "0xa94"
+    },
+    "MacBoo-26C62-t8152dcp.im4p": {
+      "calls": {
+        "AH": "0x55e6",
+        "LAS": "0x4dda",
+        "LTS": "0x4656",
+        "Mapper": "0x3040"
+      },
+      "image_offset": "0x3e923c",
+      "program": "f76781c5b632eaa50768e9f01ff58b2537d1b4f04d8b954998be01e23f16480b",
+      "register": "0x870230",
+      "source_stores": {
+        "AH": "0x5356",
+        "LTS": "0x43f0",
+        "Mapper": "0x302e"
+      },
+      "store": "0x1950"
+    },
+    "iPad16-21F84-t8132dcp.im4p": {
+      "calls": {
+        "AH": "0x4414",
+        "LAS": "0x3d06",
+        "LTS": "0x368e",
+        "Mapper": "0x202a"
+      },
+      "image_offset": "0x36c6c9",
+      "program": "e4b29d77598425973085c9fd5fd5cd3a25ce47c4bbe5eaa9a0271f477ed1daa5",
+      "register": "0x6b4220",
+      "source_stores": {
+        "AH": "0x4262",
+        "LTS": "0x342c",
+        "Mapper": "0x2018"
+      },
+      "store": "0xa48"
+    },
+    "local": {
+      "calls": {
+        "AH": "0x4722",
+        "LAS": "0x3f1a",
+        "LTS": "0x3796",
+        "Mapper": "0x217c"
+      },
+      "image_offset": "0x3e05b4",
+      "program": "71046c74ba613a15861abedee5ae271c81df0efdcb46375d18b9ba5dd9c84697",
+      "register": "0x6b4220",
+      "source_stores": {
+        "AH": "0x4492",
+        "LTS": "0x3530",
+        "Mapper": "0x216a"
+      },
+      "store": "0xa94"
+    }
+  },
+  "local_LAS_initial_state": {
+    "ram_offset": "0x6f0c",
+    "zeroed_range": [
+      "0x6830",
+      "0x9088"
+    ]
+  }
+}
