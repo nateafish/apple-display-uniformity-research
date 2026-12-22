@@ -6,6 +6,8 @@ Dot 的待验证问题见 [LOCAL_EXPERIMENTS.md](LOCAL_EXPERIMENTS.md)。本页�
 
 ### 独立关闭电流表还有哪些已排查的入口
 
+[重装完成到 M3 解除复位的邮箱配置](evidence/local/2026-12-21-bcal/pza-prelaunch-mailbox.md) · 分区表附近的 0x6b7fcc、0x6b7fec 是邮箱中断掩码，M3 的初始化通知异步入队。若 LEC 在解除复位或首次作业采用电流表，要在进入模式 2 前应用独立选择。尚未确认硬件取表信号。
+
 [J604 背光作业的停用与唤醒时机](evidence/local/2026-12-21-bcal/pza-lec-switch-timing.md) · 设备树的 PCCU 通往整屏亮度换算。LEC 与 SPI 各有软件忙状态，DCP 的停用握手可以超时，唤醒可在主机通知前重装并启用 M3。记录了三种可能取表方式各自的切换时机，未找到实机旁路位。
 
 [LEC 提交与帧时序通知](evidence/local/2026-12-21-bcal/pza-lec-frame-event.md) · 补齐 LEC 完成中断的使能路径。M3 帧通知经 DCP 更新 VFTG，未提供 PZA 取表状态。电流打包与统计解码使用同一组低 13 位，输入高三位无法独立保留原统计偏移。
