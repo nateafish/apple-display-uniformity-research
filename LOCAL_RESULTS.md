@@ -6,6 +6,8 @@ Dot 的待验证问题见 [LOCAL_EXPERIMENTS.md](LOCAL_EXPERIMENTS.md)。本页�
 
 ### 独立关闭电流表还有哪些已排查的入口
 
+[LEC 提交与帧时序通知](evidence/local/2026-12-21-bcal/pza-lec-frame-event.md) · 补齐 LEC 完成中断的使能路径。M3 帧通知经 DCP 更新 VFTG，未提供 PZA 取表状态。电流打包与统计解码使用同一组低 13 位，输入高三位无法独立保留原统计偏移。
+
 [同版 J604 普通与恢复固件](evidence/local/2026-12-21-bcal/pza-lec-firmware-compare.md) · 26D5036g 两种 DCP 的背光 M3 装载内容与 BCAL 的关键控制、打包片段相同。三个 T8132 背光程序都用 0x6b4060 的低两位选择 LTS 统计缓存，未找到 PZA 独立取表条件。
 
 [LEC 完成中断和 PCC 稳定阈值](evidence/local/2026-12-21-bcal/pza-lec-completion.md) · Mapper 与 LTS 共用作业完成通知，各自读不同的输出缓冲区。两个 PCC 稳定阈值写到同一个独立流偏移。三者均未提供电流表采用状态或独立选表入口。
