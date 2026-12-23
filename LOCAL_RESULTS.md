@@ -4,6 +4,8 @@ Dot 的待验证问题见 [LOCAL_EXPERIMENTS.md](LOCAL_EXPERIMENTS.md)。本页�
 
 ## 2026-12-23 · J604 · macOS 27.4（26D5036g）
 
+[11:15 启动再次验证了匹配内屏的 ADCL](evidence/local/2026-12-23-bcal/boot-adcl-1115.md) · 新启动约 20 秒后，主机加载器再次验证了对应内屏的 ADCL。仍缺 BCAL 交付、硬件采用和 13860／20646 的读回。
+
 [第 47 号块提交前的分派条件](evidence/local/2026-12-23-bcal/bcal-block47-dispatch.md) · 合法 BCAL 固定交给第 47 号块。DCP 分派不读 ADCLLoadAll，ModeBlm 分支也不改变这项登记。厂商包与整包 ADCL 共用提交回调，整包状态另用于 LAC 更新。未发现单独关闭 BCAL 的正常入口。
 
 [BCAL 有效位在首次配置和唤醒时的取值](evidence/local/2026-12-23-bcal/bcal-validity-default.md) · 块 47 接收成功后置位，首次配置和唤醒都读同一对象。属性缺失时不会撤销已装载的 BCAL，厂商包刷新还可复用缓存。尚未找到保留局部调光的正常关闭和恢复入口。
