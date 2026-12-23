@@ -4,6 +4,8 @@ Dot 的待验证问题见 [LOCAL_EXPERIMENTS.md](LOCAL_EXPERIMENTS.md)。本页�
 
 ## 2026-12-23 · J604 · macOS 27.4（26D5036g）
 
+[J604 默认回退与校准前 native 测量](evidence/local/2026-12-23-bcal/j604-default-vs-native.md) · 汇总静态回退、身份表假设、Apple 色彩校准专利与同机型公开驱动边界；未增加硬件读数。
+
 [J604 的默认背光写出与 Aurora 内屏驱动对照](evidence/local/2026-12-23-bcal/j604-default-aurora.md) · 两个基本配置调用者都未提供独立默认参数。Aurora 有同机型 DCP 驱动内屏的实机报告，公开交换代码提供整屏亮度标量，BCAL 状态仍待查。
 
 [第 9 号 LAC 资源后的控制字回调](evidence/local/2026-12-23-bcal/lac-control-word-observer.md) · 启动资源更新受一次处理标志和整包 ADCL 状态限制。完整控制字只交给主配置流的可选回调，初始化为空，未找到正常安装者或主机读回。
