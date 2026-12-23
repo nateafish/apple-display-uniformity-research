@@ -4,6 +4,8 @@ Dot 的待验证问题见 [LOCAL_EXPERIMENTS.md](LOCAL_EXPERIMENTS.md)。本页�
 
 ## 2026-12-23 · J604 · macOS 27.4（26D5036g）
 
+[25G83 主机端的 Expert 绑定和 FDR 通知](evidence/local/2026-12-23-bcal/j604-25g83-adcl-host.md) · 同版 J604 主机内核缓存确认 AppleDCP 的 Expert 绑定、短电源 RPC 及显示驱动的 FDR 启动标志。未找到属性键的内核字面引用，真实发布者和唤醒重发需同版用户态或运行记录。资源 7 独立于主机侧属性写入。
+
 [25G83 的 ADCL 属性写入与重读通知](evidence/local/2026-12-23-bcal/j604-25g83-adcl-notification.md) · 同版 DCP 处理属性变化通知，在显示对象已建立且键为 display-data-adcl 时重读整包。写入者到 DCP 的实际运行记录仍缺，首次资源和这条通知均未见独立绕过 BCAL 的参数。
 
 [25G83 iBoot 的 ADCL 选择与 J604 原厂板级包](evidence/local/2026-12-23-bcal/j604-25g83-boot-calibration.md) · 同版 iBoot 用面板标识选资源 7 的整包 ADCL。原厂 J604 dven 不含 BCAL 或 VEND。DCP 的厂商索引选择整个匹配段，另一路属性重读仍可重新提交块 46。
