@@ -4,6 +4,8 @@ Dot 的待验证问题见 [LOCAL_EXPERIMENTS.md](LOCAL_EXPERIMENTS.md)。本页�
 
 ## 2026-12-23 · J604 · macOS 27.4（26D5036g）
 
+[25G83 的 ADCL 属性写入与重读通知](evidence/local/2026-12-23-bcal/j604-25g83-adcl-notification.md) · 同版 DCP 处理属性变化通知，在显示对象已建立且键为 display-data-adcl 时重读整包。写入者到 DCP 的实际运行记录仍缺，首次资源和这条通知均未见独立绕过 BCAL 的参数。
+
 [25G83 iBoot 的 ADCL 选择与 J604 原厂板级包](evidence/local/2026-12-23-bcal/j604-25g83-boot-calibration.md) · 同版 iBoot 用面板标识选资源 7 的整包 ADCL。原厂 J604 dven 不含 BCAL 或 VEND。DCP 的厂商索引选择整个匹配段，另一路属性重读仍可重新提交块 46。
 
 [J604 25G83 首帧的背光计算与块 46 的输入](evidence/local/2026-12-23-bcal/j604-25g83-first-swap.md) · A407 的可选计算会读 BCAL 有效位，Aurora 启动空白和首帧的请求跳过该分支。块 46 由资源 7、属性重读和厂商段的共同解析器提交。ADCLLoadAll 与 ModeBlm 的同版实现未提供单独选择默认 BCAL 的条件。
