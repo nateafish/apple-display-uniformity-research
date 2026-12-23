@@ -4,6 +4,8 @@ Dot 的待验证问题见 [LOCAL_EXPERIMENTS.md](LOCAL_EXPERIMENTS.md)。本页�
 
 ## 2026-12-23 · J604 · macOS 27.4（26D5036g）
 
+[DCP 帧记录从哪些寄存器取数](evidence/local/2026-12-23-bcal/frame-info-source.md) · 闭合了 160 字节帧记录的寄存器采集、DCP 缓冲和上传路径。已识别的读取范围不含 BCAL 控制字、标量或电流表。LAC 配置更新另有一次完整控制字读回，可选回调的正常安装及输出仍待确认。
+
 [11:15 启动再次验证了匹配内屏的 ADCL](evidence/local/2026-12-23-bcal/boot-adcl-1115.md) · 新启动约 20 秒后，主机加载器再次验证了对应内屏的 ADCL。仍缺 BCAL 交付、硬件采用和 13860／20646 的读回。
 
 [第 47 号块提交前的分派条件](evidence/local/2026-12-23-bcal/bcal-block47-dispatch.md) · 合法 BCAL 固定交给第 47 号块。DCP 分派不读 ADCLLoadAll，ModeBlm 分支也不改变这项登记。厂商包与整包 ADCL 共用提交回调，整包状态另用于 LAC 更新。未发现单独关闭 BCAL 的正常入口。
