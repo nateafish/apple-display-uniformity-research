@@ -4,6 +4,8 @@ Dot 的待验证问题见 [LOCAL_EXPERIMENTS.md](LOCAL_EXPERIMENTS.md)。本页�
 
 ## 2026-12-23 · J604 · macOS 27.4（26D5036g）
 
+[25G83 用户态加载器来源与两路共用的块 46 设置](evidence/local/2026-12-23-bcal/j604-25g83-loader-block46.md) · 公开安装器及其安装文件目录没有单列加载器。两路整包进入同一设置回调，按块号及处理器登记选择块 46。CalibrationCapture 相关代码生成采集字典，未见在交付中跳过块 46 的分支。
+
 [25G83 主机端的 Expert 绑定和 FDR 通知](evidence/local/2026-12-23-bcal/j604-25g83-adcl-host.md) · 同版 J604 主机内核缓存确认 AppleDCP 的 Expert 绑定、短电源 RPC 及显示驱动的 FDR 启动标志。未找到属性键的内核字面引用，真实发布者和唤醒重发需同版用户态或运行记录。资源 7 独立于主机侧属性写入。
 
 [25G83 的 ADCL 属性写入与重读通知](evidence/local/2026-12-23-bcal/j604-25g83-adcl-notification.md) · 同版 DCP 处理属性变化通知，在显示对象已建立且键为 display-data-adcl 时重读整包。写入者到 DCP 的实际运行记录仍缺，首次资源和这条通知均未见独立绕过 BCAL 的参数。
