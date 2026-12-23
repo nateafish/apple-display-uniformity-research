@@ -4,6 +4,8 @@ Dot 的待验证问题见 [LOCAL_EXPERIMENTS.md](LOCAL_EXPERIMENTS.md)。本页�
 
 ## 2026-12-23 · J604 · macOS 27.4（26D5036g）
 
+[第 9 号 LAC 资源后的控制字回调](evidence/local/2026-12-23-bcal/lac-control-word-observer.md) · 启动资源更新受一次处理标志和整包 ADCL 状态限制。完整控制字只交给主配置流的可选回调，初始化为空，未找到正常安装者或主机读回。
+
 [DCP 帧记录从哪些寄存器取数](evidence/local/2026-12-23-bcal/frame-info-source.md) · 闭合了 160 字节帧记录的寄存器采集、DCP 缓冲和上传路径。已识别的读取范围不含 BCAL 控制字、标量或电流表。LAC 配置更新另有一次完整控制字读回，可选回调的正常安装及输出仍待确认。
 
 [11:15 启动再次验证了匹配内屏的 ADCL](evidence/local/2026-12-23-bcal/boot-adcl-1115.md) · 新启动约 20 秒后，主机加载器再次验证了对应内屏的 ADCL。仍缺 BCAL 交付、硬件采用和 13860／20646 的读回。
