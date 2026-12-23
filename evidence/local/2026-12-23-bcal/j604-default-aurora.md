@@ -12,6 +12,6 @@
 
 Aurora Linux 的维护讨论中，贡献者报告 J604 使用 26.6.2 配对固件及内核提交 `673f618`，由 DCP 驱动内屏运行在 3024×1964、120 Hz。这给出了同机型的新公开对照，超过了上游 Asahi 特性表里的启动帧缓冲范围。报告没有提供局部调光、块 47 或背光校准状态的读回。[J604 实机报告](https://github.com/aurora-silicon/linux/issues/1704) · [上游 Asahi M4 状态表](https://asahilinux.org/docs/platform/feature-support/m4/)
 
-在报告对应提交中，背光代码通过 `calculate_dac` 把亮度级变为标量，普通内屏交换把 `dcp->brightness.dac` 写进 `bl_value`。对同一提交的 `dcp.c`、`dcp_backlight.c` 和 `iomfb_template.c` 查询 BCAL、ADCL、两个 LEC 地址、13860 和局部调光的字面串，未命中。公开主机代码可用于跟踪何时接管 DCP、何时提交内屏亮度，暂未提供可直接复用的 BCAL 开关。是否保留了引导阶段的逐屏校准，以及固件是否继续采用该表，是这份对照下一步要分辨的问题。[亮度标量计算](https://github.com/aurora-silicon/linux/blob/673f618/drivers/gpu/drm/apple/dcp_backlight.c#L811-L818) · [内屏亮度交换](https://github.com/aurora-silicon/linux/blob/673f618/drivers/gpu/drm/apple/iomfb_template.c#L4415-L4424)
+同一提交的通用内屏交换把 `dcp->brightness.dac` 写进 `bl_value`。此处原先引用的是通用实现，J604 实际进入 `iomfb_m4.c`，亮度换帧接口传的是 nits 标量。专用路径要求 DCP 已经运行，接管后会建立新的显示会话。详见 [J604 接管源码跟踪](aurora-j604-handoff.md)。
 
 本轮未安装 Linux、运行模拟、操作设备或改动原厂数据。

@@ -4,7 +4,9 @@ Dot 的待验证问题见 [LOCAL_EXPERIMENTS.md](LOCAL_EXPERIMENTS.md)。本页�
 
 ## 2026-12-23 · J604 · macOS 27.4（26D5036g）
 
-[J604 的默认背光写出与 Aurora 内屏驱动对照](evidence/local/2026-12-23-bcal/j604-default-aurora.md) · 两个基本配置调用者都未提供独立默认参数。Aurora 有同机型 DCP 驱动内屏的实机报告，公开交换代码提供整屏亮度标量，BCAL 状态仍待查。
+[Aurora 接管 J604 内屏时的 DCP 和背光状态](evidence/local/2026-12-23-bcal/aurora-j604-handoff.md) · 公开源码对照。M4 内屏路径要求 DCP 已运行，随后建立新的 RTKit 和显示会话、请求显示供电并提交首帧。亮度更新传一个 nits 标量。未取得 BCAL 分支和局部调光状态的读回。
+
+[J604 的默认背光写出与 Aurora 内屏驱动对照](evidence/local/2026-12-23-bcal/j604-default-aurora.md) · 两个基本配置调用者都未提供独立默认参数。Aurora 有同机型 DCP 驱动内屏的实机报告，专用内屏路径见上一条。
 
 [第 9 号 LAC 资源后的控制字回调](evidence/local/2026-12-23-bcal/lac-control-word-observer.md) · 启动资源更新受一次处理标志和整包 ADCL 状态限制。完整控制字只交给主配置流的可选回调，初始化为空，未找到正常安装者或主机读回。
 
