@@ -1,8 +1,8 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 23 日 10:40，北京时间）
+## 当前结论与恢复点（12 月 23 日 11:10，北京时间）
 
-**最新一轮：** 10:40 核对主分支、交接及本机记录，与 01:10 基线一致。09:40 复核的 [macOS 27.4 Beta 官方版本说明](https://developer.apple.com/documentation/macos-release-notes/macos-27_4-release-notes)没有宣布新的背光校准控制；本轮未见新证据，不重复此前检索。当前内屏 ADCL 验证成功与 BCAL 实际交付／PZA 采用须保持区分。无设备操作，不重复既有分析。
+**最新一轮：** 11:10 核对主分支、交接及本机记录，与 01:10 基线一致。09:40 复核的 [macOS 27.4 Beta 官方版本说明](https://developer.apple.com/documentation/macos-release-notes/macos-27_4-release-notes)没有宣布新的背光校准控制；本轮未见新证据，不重复此前检索。当前内屏 ADCL 验证成功与 BCAL 实际交付／PZA 采用须保持区分。无设备操作，不重复既有分析。
 
 - 01:10 核对本地 Codex 新增[原厂 BCAL 分派的静态证据](evidence/local/2026-12-23-bcal/bcal-block47-dispatch.md)：两种正常数据来源共用交付流程，其他已查显示配置与整包状态不能视为独立 BCAL 控制。该证据进一步明确原厂处理能力，但没有新的逐屏交付或硬件采用实机记录。此前自然启动的 ADCL 验证阳性仍是最新的本机进展。继续保留主线断点，不重复实验、不操作设备。
 
