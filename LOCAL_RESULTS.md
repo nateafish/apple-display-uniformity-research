@@ -4,6 +4,8 @@ Dot 的待验证问题见 [LOCAL_EXPERIMENTS.md](LOCAL_EXPERIMENTS.md)。本页�
 
 ## 2026-12-23 · J604 · macOS 27.4（26D5036g）
 
+[Aurora 的 J604 启动时间标记与 DCP 诊断](evidence/local/2026-12-23-bcal/aurora-j604-diagnostics.md) · A457 后的初始化完成、PMP 确认与首帧后的 KMS 完成有主机日志标记。M4 状态文件只有阶段标记和计数，RTKit OSLOG 处理器只确认通知，均无块 47、背光配置标量或局部调光状态。
+
 [Aurora 的 J604 启动日志与首次供电](evidence/local/2026-12-23-bcal/aurora-j604-first-power.md) · 公开记录确认保留启动画面并注册背光接口。A401/A457 无输入，PMP 只传电源请求，初始画面无亮度更新。KMS 首次激活和已熄屏后的 A473 加电走不同路径，公开记录仍无 BCAL 或局部调光读回。
 
 [Aurora 接管 J604 内屏时的 DCP 和背光状态](evidence/local/2026-12-23-bcal/aurora-j604-handoff.md) · 公开源码对照。M4 内屏路径要求 DCP 已运行，随后建立新的 RTKit 和显示会话、请求显示供电并提交首帧。亮度更新传一个 nits 标量。未取得 BCAL 分支和局部调光状态的读回。
