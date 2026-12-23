@@ -4,6 +4,8 @@ Dot 的待验证问题见 [LOCAL_EXPERIMENTS.md](LOCAL_EXPERIMENTS.md)。本页�
 
 ## 2026-12-23 · J604 · macOS 27.4（26D5036g）
 
+[J604 25G83 块 46 缺席时的整包解析](evidence/local/2026-12-23-bcal/j604-25g83-bcal-registration.md) · 启动时管线创建共享块管理器，BLM 成组登记块 46 和其他块。缺少 46 的设置回调时，BCAL 报错，整包循环仍处理后续有效块。未找到只调节该回调登记的原厂条件。
+
 [25G83 用户态加载器来源与两路共用的块 46 设置](evidence/local/2026-12-23-bcal/j604-25g83-loader-block46.md) · 公开安装器及其安装文件目录没有单列加载器。两路整包进入同一设置回调，按块号及处理器登记选择块 46。CalibrationCapture 相关代码生成采集字典，未见在交付中跳过块 46 的分支。
 
 [25G83 主机端的 Expert 绑定和 FDR 通知](evidence/local/2026-12-23-bcal/j604-25g83-adcl-host.md) · 同版 J604 主机内核缓存确认 AppleDCP 的 Expert 绑定、短电源 RPC 及显示驱动的 FDR 启动标志。未找到属性键的内核字面引用，真实发布者和唤醒重发需同版用户态或运行记录。资源 7 独立于主机侧属性写入。
