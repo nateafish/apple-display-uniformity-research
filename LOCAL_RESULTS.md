@@ -4,6 +4,8 @@
 
 ## 2026-12-24 · J604 · macOS 27.4（26D5036l）
 
+[背光 SPI 的连接器与屏侧接收器](evidence/local/2026-12-24-bcal/j604-board-spi-connector.md) · 旧款 A2485 板图把背光 SPI 和同步线接到背光排线，把 TCON SPI 接到 eDP 排线。A3112 原厂图定位了背光接头，公开同代屏侧照片仍无法辨认接收芯片或走线。复核了后续辨认长包所需的 Mapper 包头和既有包长。
+
 [公开 LEC 逆向资料与 `0x6b4010` 位域核对](evidence/local/2026-12-24-bcal/lec-public-defs-and-bitfield.md) · Asahi／`m1n1`／`aurora-silicon` 及公开专利（US20190005898A1、US12548528B2）均无 `0x6b8800` 取表时点或 `0x6b4010` 旁路位定义。整理出 J604 `0x6b4010` 完整逐位表：第 2～5 位绑定同一 BCAL 有效标志，第 8～9 位仅留在掩码 `0x1117bc` 内且从未置位，无已知独立 S3～S6 旁路位。
 
 [LEC 完成状态与诊断读回收口](evidence/local/2026-12-24-bcal/lec-completion-receipts.md) · 静态核对 BLM M3 向量 84 及邻近 9 个完成向量、`0x406b4010..0x406b4080` 与 `0x406b8000..0x406dffff` 读取、7 处 M3→DCP IPC、DCP 3 处 `0x6b8800` 常量与全部 15 项 BLM 块登记。均无绑定到作业的选表或锁存回执，现有诊断读回线收口。
