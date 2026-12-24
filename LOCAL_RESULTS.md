@@ -4,6 +4,8 @@
 
 ## 2026-12-24 · J604 · macOS 27.4（26D5036l）
 
+[LEC 完成状态与诊断读回收口](evidence/local/2026-12-24-bcal/lec-completion-receipts.md) · 静态核对 BLM M3 向量 84 及邻近 9 个完成向量、`0x406b4010..0x406b4080` 与 `0x406b8000..0x406dffff` 读取、7 处 M3→DCP IPC、DCP 3 处 `0x6b8800` 常量与全部 15 项 BLM 块登记。均无绑定到作业的选表或锁存回执，现有诊断读回线收口。
+
 [Power Trace 的两个软件事件缓冲](evidence/local/2026-12-24-bcal/powertrace-records.md) · 块 134 读取 DCP 事件环，块 135 读取 AP 事件环。主机按软件事件号、线程和通用参数解码，已核对的生产者没有交付 LEC 取表或锁存回执。
 
 [背光更新时的 LEC 读回](evidence/local/2026-12-24-bcal/lec-runtime-observation.md) · 块 47 没有读回登记。原模式实读块 64 返回 `0xe00002e2`，同进程块 63 读取成功。左右亮块切换期间两侧均见 LTS 时间戳更新，正常诊断仍未交付目标寄存器值。
