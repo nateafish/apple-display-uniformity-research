@@ -4,6 +4,8 @@ Dot 的待验证问题见 [LOCAL_EXPERIMENTS.md](LOCAL_EXPERIMENTS.md)。本页�
 
 ## 2026-12-24 · J604 · macOS 27.4（26D5036l）
 
+[背光 SPI 的片选和 DP855 的接收边界](evidence/local/2026-12-24-bcal/bcon-receiver-boundary.md) · 暂存设备树的 DP855 在主机 `spi4` 下，DCP 的 `twod-backlight/spi-cs` 另由显示固件处理。两份 DP855 对照的接收中断均交付定长短请求，`0x3c` 命中是寄存器偏移。4032 字节对应的接收芯片与区码格式仍待定。
+
 [背光电流统计与实际发送帧](evidence/local/2026-12-24-bcal/current-report-spi.md) · `current_ma` 来自 LEC 统计作业的分区码，最终缩放读取由板级 BLAH 分组数决定的系数。Mapper 出图经单独的 SPI 描述符发送 4032 字节的逐区载荷。硬件电流表选用、载荷中电流与 PWM 的位域仍待核。
 
 [BCAL 两组空间校准与实拍](evidence/local/2026-12-24-bcal/axis-optical.md) · 复查当前暂存 DCP 和匹配本屏的逐屏缓存，S1/S2 与 S3～S6 同块交错存放，打包后分写两个窗口。刘海下方的镜像不对称在两组都存在，原码方向相反。S1/S2 的物理量仍待核，白场留出验证也未显示电流组在两次拍摄中都占优。
