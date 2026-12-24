@@ -4,6 +4,8 @@
 
 ## 2026-12-24 · J604 · macOS 27.4（26D5036l）
 
+[Power Trace 的两个软件事件缓冲](evidence/local/2026-12-24-bcal/powertrace-records.md) · 块 134 读取 DCP 事件环，块 135 读取 AP 事件环。主机按软件事件号、线程和通用参数解码，已核对的生产者没有交付 LEC 取表或锁存回执。
+
 [背光更新时的 LEC 读回](evidence/local/2026-12-24-bcal/lec-runtime-observation.md) · 块 47 没有读回登记。原模式实读块 64 返回 `0xe00002e2`，同进程块 63 读取成功。左右亮块切换期间两侧均见 LTS 时间戳更新，正常诊断仍未交付目标寄存器值。
 
 [管线模式与 LEC 作业](evidence/local/2026-12-24-bcal/run-mode-h-bypass.md) · 列出可见的管线转换键、PCC 模式和六类 LEC 作业。已追到的原厂模式转换没有提供独立的 H 旁路。硬件取表行为仍待查。

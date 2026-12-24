@@ -26,7 +26,7 @@
 | 候选 | 读取边界 |
 | --- | --- |
 | 帧记录与 `printDisplayRegs` | 已知帧记录取样区间没有覆盖两个目标地址；本构建的寄存器打印路径不返回寄存器。此次未开启帧日志。[帧记录取数](../2026-12-23-bcal/frame-info-source.md) · [寄存器打印](../2026-12-21-bcal/pza-host-observation.md) |
-| `IOMFBDiagnose -powertrace` | 26D5036l 主机工具的 arm64e 代码在已有追踪开启时，会在 `0x10000c9dc` 尝试把 `enablePowerTrace` 置假，再读取块 134／135（调用 `0x10000ca44`、`0x10000ca68`），最后在 `0x10000ca8c` 尝试恢复为真。常规命令超出只读范围，本轮未运行。块 134／135 的原始记录有没有所需硬件事务字段，本轮未证实。 |
+| `IOMFBDiagnose -powertrace` | 26D5036l 主机工具的 arm64e 代码在已有追踪开启时，会在 `0x10000c9dc` 尝试把 `enablePowerTrace` 置假，再读取块 134／135（调用 `0x10000ca44`、`0x10000ca68`），最后在 `0x10000ca8c` 尝试恢复为真。本轮未运行。后续定位到两份软件事件环，已核对记录没有 LEC 取表或锁存证据。[块 134／135 的生产者与格式](powertrace-records.md) |
 | LAC 控制字 | 已知 `0x2c6f9c` 确有一次 DCP 软件读，随后会写回控制字。没有已确认的正常主机读出，而且读取者是 DCP 软件。[回调边界](../2026-12-23-bcal/lac-control-word-observer.md) |
 
 ## 完成标准与复现
