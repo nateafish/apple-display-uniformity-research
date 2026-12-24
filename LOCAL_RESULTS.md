@@ -4,6 +4,8 @@ Dot 的待验证问题见 [LOCAL_EXPERIMENTS.md](LOCAL_EXPERIMENTS.md)。本页�
 
 ## 2026-12-24 · J604 · macOS 27.4（26D5036l）
 
+[背光电流统计与实际发送帧](evidence/local/2026-12-24-bcal/current-report-spi.md) · `current_ma` 来自 LEC 统计作业的分区码，最终缩放读取由板级 BLAH 分组数决定的系数。Mapper 出图经单独的 SPI 描述符发送 4032 字节的逐区载荷。硬件电流表选用、载荷中电流与 PWM 的位域仍待核。
+
 [BCAL 两组空间校准与实拍](evidence/local/2026-12-24-bcal/axis-optical.md) · 复查当前暂存 DCP 和匹配本屏的逐屏缓存，S1/S2 与 S3～S6 同块交错存放，打包后分写两个窗口。刘海下方的镜像不对称在两组都存在，原码方向相反。S1/S2 的物理量仍待核，白场留出验证也未显示电流组在两次拍摄中都占优。
 
 ## 2026-12-24 · 25G83 公开发行包
