@@ -2,6 +2,10 @@
 
 Dot 的待验证问题见 [LOCAL_EXPERIMENTS.md](LOCAL_EXPERIMENTS.md)。本页索引已完成的本机实验及相关发行包核对。
 
+## 2026-12-24 · J604 · macOS 27.4（26D5036l）
+
+[BCAL 两组空间校准与实拍](evidence/local/2026-12-24-bcal/axis-optical.md) · 复查当前暂存 DCP 和匹配本屏的逐屏缓存，S1/S2 与 S3～S6 同块交错存放，打包后分写两个窗口。刘海下方的镜像不对称在两组都存在，原码方向相反。S1/S2 的物理量仍待核，白场留出验证也未显示电流组在两次拍摄中都占优。
+
 ## 2026-12-24 · 25G83 公开发行包
 
 [J604、J614 与 J616 的板级校准对照](evidence/j604-25g83-board-calibration-comparison.md) · J604 和两个 J614 变体由发布清单指向不同文件，IM4P 内容逐字节相同。三者共用的 ADCL 只有 BLAH、BLSP、BLTS。J604 的 `displaycalibration` 目录项只有这一份板级资产。逐屏 ADCL 和两条整包加载路径需单独验证。
