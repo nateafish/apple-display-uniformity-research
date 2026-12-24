@@ -105,8 +105,7 @@ SITES = {
 }
 
 
-if __name__ == "__main__":
-    dcp = validate()[4096:]
+def inspect(dcp):
     table = 0x86EDA8 + 47 * 16
     schema_ptr, entries = unpack_from("<QQ", dcp, table)
     schema = unpack_from("<IHH", dcp, schema_ptr & 0xFFFFFFFF)
@@ -116,7 +115,6 @@ if __name__ == "__main__":
         target, tag = unpack_from("<II", dcp, slot)
         check(target == 0x262464 and tag & 0xFFFF == 0xBE43, f"parser slot {slot:#x}")
     result = {
-        "build": "26D5036g",
         "block47_buffer_schema": {
             "table": hex(table),
             "entries": entries,
@@ -129,4 +127,8 @@ if __name__ == "__main__":
     for group, sites in SITES.items():
         verify(dcp, sites)
         result[group] = {hex(pc): instruction for pc, instruction in sites.items()}
-    print(json.dumps(result, indent=2))
+    return result
+
+
+if __name__ == "__main__":
+    print(json.dumps({"build": "26D5036g", **inspect(validate()[4096:])}, indent=2))

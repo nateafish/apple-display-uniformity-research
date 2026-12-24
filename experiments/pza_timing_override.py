@@ -10,9 +10,9 @@ import struct
 from collections import Counter
 
 from capstone import CS_ARCH_ARM64, CS_MODE_ARM, Cs
+from dcp_config import tree
 from factory_bcal import check, registry
 from lac_read import validate
-from pza_telemetry import tree
 
 MD = Cs(CS_ARCH_ARM64, CS_MODE_ARM)
 MAIN = 0x87F1B0

@@ -2,7 +2,7 @@
 
 目标：在不改写出厂校准的前提下，查明 M4 MacBook Pro 的内屏空间补偿是否存在可调用路径。区分实机观察、已读源码、其他产品类比与未验证假设。
 
-先看 [当前接口索引](INTERFACES.md)；可复算的证据随 [研究日志](RESEARCH_STATE.md) 更新。**确认存在三系数增益图编码，并在目标内屏读到支持标记；尚未验证普通应用可在内屏写入自定义系数。**
+先看 [J604 研究总图](RESEARCH_MAP.md) 和 [本机复核入口](validation.md)。硬件、原生 RGB 和软件光学证据的上下游关系在总图维护，原始实验在 [本机结果](LOCAL_RESULTS.md)，新增研究保留在 [研究日志](RESEARCH_STATE.md) 和 [接口记录](INTERFACES.md)。
 
 - **原生 RGB 路线**：`ABG` 与宿主非合成增益图，先核对[目标内屏能力](experiments/display-gainmap-capability.c)，再找正常系统内容的生产路径。不能把 `CAGainMapLayer.contents` 当数据上传；[离屏阴性对照](experiments/carenderer-gainmap-layer.m)显示普通位图仍是叠色。
 - **原生背光路线**：[J604 本机逐屏原厂记录](evidence/local/2026-12-20-bcal/README.md)含 56 × 36 区的 `BCAL`，已与两组白场照片对照，尚未确认当前应用状态。分区表有真实接收器，但在背光微控制器开启时被拒绝，不是日常实时 setter。与面板的 `DUCl` 位置网格分开记录。

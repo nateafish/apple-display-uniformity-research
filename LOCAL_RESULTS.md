@@ -1,6 +1,6 @@
 # 本机实验结果
 
-Dot 的待验证问题见 [LOCAL_EXPERIMENTS.md](LOCAL_EXPERIMENTS.md)。本页索引已完成的本机实验及相关发行包核对。
+按上下游查证据见 [研究总图](RESEARCH_MAP.md)，复跑入口见 [验证记录](validation.md)。本页按时间索引已完成的本机实验和相关发行包核对。Dot 的待验证问题见 [LOCAL_EXPERIMENTS.md](LOCAL_EXPERIMENTS.md)。
 
 ## 2026-12-24 · J604 · macOS 27.4（26D5036l）
 

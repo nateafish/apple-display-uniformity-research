@@ -10,11 +10,17 @@ DCP 内置 `DispTarget604` 则有 `twod-backlight/spi-cs`，字典为 `index=10`
 
 `spi-cs` 配置的作用范围是背光通信引脚，代码中的 `on` 和 `off` 都指向同一个 GPIO 索引。它与 S3～S6、S1/S2、`20646` 等校准数据的选择位置分开。
 
+后续三路只读复查确认，暂存启动和恢复设备树解出后逐字节相同，`/arm-io/spi4/dp855` 的 `device_type` 为 `tcon`，`firmware` 为 1。A3112 对应公开维修记录上的 `820-03129` 主板。维修照片确认主板型号，照片和 Apple 手册都没有足以把背光 SPI 片选接到某颗 IC 的引脚或连线证据。旧款拆解把常被称为背光 IC 的 `RAA209100B1` 标作 DC-DC 转换器，因此商品描述中的「背光控制」也不能用于确认该长包的接收端。[A3112 实板维修记录](https://www.nodefix.nl/en/post/macbook-pro-14-m4-a3112-with-liquid-damage-repair-and-data-recovery) · [旧款 DC-DC 器件对照](https://www.ifixit.com/Teardown/MacBook+Pro+14-Inch+Late+2023+M3+Pro+Chip+ID/167049)
+
 ## DP855 的已解码接收中断没有交付逐帧区码
 
 - X3090、X3091 的向量槽 16 都指向应用偏移 `0x23f4`。接收中断从几组 `0x4010xxxx` 本地槽复制到 `0x40798`，以 `0x80` 和 `0x88` 分别处理定长短请求及状态。`0x23f4–0x269c` 范围内两份字节只有 `0x25ec`、`0x260c` 两处不同，均在调用后续寄存器助手的指令上。短请求随后按命令号进入 31 项分派表。[已知短请求结构](../2026-12-21-bcal/pza-dp855-dispatch.md)
 - 与 Mapper 包头相同的 `0x3c` 在两个应用的 `0x1fb0` 出现，紧接着把组号 `3` 传给字节读取助手。X3090 在 `0x1fb4` 调用 `0x60dc`，X3091 局部对应 `0x60a4`。该值用作组内寄存器偏移。X3090 的另外几个非空中断槽也未见向软件缓冲区交付 4032 字节。独立的硬件接收逻辑或其他板上芯片仍可能接收长包。
 - X3090 分派表中的 `0x22` 和 `0xa4` 分别指向 `0x443c` 和 `0x44c6`，X3091 对应 `0x4404` 和 `0x448e`。沿数据方向可辨为串行存储页读出和写入。前者分批填充响应槽，后者接收页数据，存储提交路径的单次上限为 256 字节。两项均未见电流组、逐帧区码或原表恢复状态参与。
+
+## BCon 回读能识别哪些字段
+
+正常 DCP 代码在 `0x39a5a0` 起使用四个描述模板。`0xf5` 的回读低五位用于等待状态，`0x327` 回读用于匹配闪烁率代码。`0x24` 和 `0x26` 各回读两字节，`0x2cb080`、`0x2cb0f8` 附近的失败日志分别指向 max 和 thresh。DCP 还存在名为 `rwBCONRegsRequest` 的通用请求，静态分派从 `0x33a83c` 进入内部邮箱。裸地址短请求及带设备掩码的短请求都能走 BCon SPI，这与 4032 字节帧的描述符传输可区分。已核实的读回是在使用状态、闪烁率和阈值，尚无对应芯片型号、区码位域或 BCAL 选表的回执。以上地址用于辨认既有代码，没有向这些位置提交请求。
 
 ## 16 位载荷长度不能确定峰值电流和 PWM 位域
 
@@ -24,4 +30,4 @@ Apple 的专利图 3、4 描述 BCON 接收主机数据，由行、列驱动芯�
 
 ## 复查
 
-用 `experiments/bcal_direction.py` 的 `dcp_file` 提取暂存 DCP。依照 `experiments/bcal_status.py` 的树布局，只比较 `arm-io/spi4`、`spi4/dp855`、`gpio0`，用 `dcp_file(..., expected_size=395072, macho=False)` 读取两份暂存设备树。沿用 `experiments/pza_telemetry.py` 中无副作用的字典解码函数 `tree`，对 DCP 去头后的 `0x8a3928` 读 `twod-backlight`。可独立复制该函数，避免导入其模拟模块。静态反汇编 `0x31f510–0x31f648` 和 `0x300454–0x300474` 可核对 GPIO 存取。参照 [DP855 读取脚本](../../../experiments/pza_dp855_dispatch.py) 使用 `app` 和 `apple_member` 从公开包取两份应用，检查向量槽 16、`0x23f4–0x269c` 的接收代码及 `0x1fae–0x1fba` 中的 `0x3c` 用途。代码与设备树只在内存中读取，记录不含原厂数据或设备标识。
+用 `experiments/bcal_direction.py` 的 `dcp_file` 提取暂存 DCP。依照 `experiments/bcal_status.py` 的树布局，只比较 `arm-io/spi4`、`spi4/dp855`、`gpio0`，用 `dcp_file(..., expected_size=395072, macho=False)` 读取两份暂存设备树。用 `experiments/dcp_config.py` 的 `tree` 对 DCP 去头后的 `0x8a3928` 读 `twod-backlight`。静态反汇编 `0x31f510–0x31f648` 和 `0x300454–0x300474` 可核对 GPIO 存取。参照 [DP855 读取脚本](../../../experiments/pza_dp855_dispatch.py) 使用 `app` 和 `apple_member` 从公开包取两份应用，检查向量槽 16、`0x23f4–0x269c` 的接收代码及 `0x1fae–0x1fba` 中的 `0x3c` 用途。代码与设备树只在内存中读取，记录不含原厂数据或设备标识。
