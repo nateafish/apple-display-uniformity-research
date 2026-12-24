@@ -1,6 +1,10 @@
 # 本机实验结果
 
-Dot 的待验证问题见 [LOCAL_EXPERIMENTS.md](LOCAL_EXPERIMENTS.md)。本页只索引已经完成的本机实验。
+Dot 的待验证问题见 [LOCAL_EXPERIMENTS.md](LOCAL_EXPERIMENTS.md)。本页索引已完成的本机实验及相关发行包核对。
+
+## 2026-12-24 · 25G83 公开发行包
+
+[J604、J614 与 J616 的板级校准对照](evidence/j604-25g83-board-calibration-comparison.md) · J604 和两个 J614 变体由发布清单指向不同文件，IM4P 内容逐字节相同。三者共用的 ADCL 只有 BLAH、BLSP、BLTS。J604 的 `displaycalibration` 目录项只有这一份板级资产。逐屏 ADCL 和两条整包加载路径需单独验证。
 
 ## 2026-12-23 · J604 · macOS 27.4（26D5036g）
 
