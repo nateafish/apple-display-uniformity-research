@@ -1,8 +1,10 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 24 日 14:10，北京时间）
+## 当前结论与恢复点（12 月 24 日 14:40，北京时间）
 
-**最新一轮：** 14:10 主分支、交接和本机记录与 13:40 一致。核查 [Aurora 的 J616s HDR 报告](https://github.com/aurora-silicon/hardware-validation/blob/main/feature-reports.yml)：其背光整体功耗对照未提供分区电流状态，不能补足 J604 PZA 实际采用证据。正常独立控制仍待证，不重复复算或操作设备。
+**最新一轮：** 14:40 主分支、交接和本机记录与 14:10 一致。PZA 实际采用与正常独立控制无新增有效证据，保留待证问题，不重复复算或设备操作。
+
+- 14:10 [Aurora 的 J616s HDR 报告](https://github.com/aurora-silicon/hardware-validation/blob/main/feature-reports.yml) 的背光整体功耗对照未提供分区电流状态，不能补足 J604 PZA 实际采用证据；不再重复追踪这项同代异板的既有结果。
 
 - 00:10 [Aurora J604 板级验证矩阵](https://github.com/aurora-silicon/hardware-validation/blob/main/Boards/j604.md) 当前对目标 27.2 固件组合显示内屏、刷新率切换和 HDR／局部调光未测试；[公开设备页](https://aurorasilicon.org/devices/) 仍保留先前内屏可用、120 Hz 与整体亮度的历史报告。两者应分开解释：历史能力不等于目标版本已完成验证，未测试不等于失败。继续关注能直接说明校准采用的运行证据，而不是重复推断启动成功。
 
