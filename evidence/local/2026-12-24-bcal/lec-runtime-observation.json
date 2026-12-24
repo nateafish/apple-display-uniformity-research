@@ -1,0 +1,108 @@
+{
+  "region": "lower",
+  "baseline": {
+    "-s": {
+      "exit": 0,
+      "lines": 43,
+      "target_mentions": 0,
+      "swap_register_fields": 0
+    },
+    "-lts": {
+      "exit": 0,
+      "lines": 46,
+      "target_mentions": 0,
+      "swap_register_fields": 0
+    }
+  },
+  "baseline_lts_present": true,
+  "updates": [
+    {
+      "side": "left",
+      "verified_ms": 244,
+      "order": "below_overlay",
+      "intersecting_windows": 0,
+      "samples": [
+        {
+          "started_ms": 244,
+          "lts_advanced": false,
+          "diagnostic": {
+            "-s": {
+              "exit": 0,
+              "lines": 43,
+              "target_mentions": 0,
+              "swap_register_fields": 0
+            },
+            "-lts": {
+              "exit": 0,
+              "lines": 46,
+              "target_mentions": 0,
+              "swap_register_fields": 0
+            }
+          }
+        },
+        {
+          "started_ms": 633,
+          "lts_advanced": true,
+          "diagnostic": {
+            "-s": {
+              "exit": 0,
+              "lines": 43,
+              "target_mentions": 0,
+              "swap_register_fields": 0
+            },
+            "-lts": {
+              "exit": 0,
+              "lines": 46,
+              "target_mentions": 0,
+              "swap_register_fields": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "side": "right",
+      "verified_ms": 211,
+      "order": "below_overlay",
+      "intersecting_windows": 0,
+      "samples": [
+        {
+          "started_ms": 211,
+          "lts_advanced": false,
+          "diagnostic": {
+            "-s": {
+              "exit": 0,
+              "lines": 43,
+              "target_mentions": 0,
+              "swap_register_fields": 0
+            },
+            "-lts": {
+              "exit": 0,
+              "lines": 46,
+              "target_mentions": 0,
+              "swap_register_fields": 0
+            }
+          }
+        },
+        {
+          "started_ms": 610,
+          "lts_advanced": true,
+          "diagnostic": {
+            "-s": {
+              "exit": 0,
+              "lines": 43,
+              "target_mentions": 0,
+              "swap_register_fields": 0
+            },
+            "-lts": {
+              "exit": 0,
+              "lines": 46,
+              "target_mentions": 0,
+              "swap_register_fields": 0
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

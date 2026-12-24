@@ -4,6 +4,8 @@
 
 ## 2026-12-24 · J604 · macOS 27.4（26D5036l）
 
+[背光更新时的 LEC 读回](evidence/local/2026-12-24-bcal/lec-runtime-observation.md) · 块 47 没有读回登记。原模式实读块 64 返回 `0xe00002e2`，同进程块 63 读取成功。左右亮块切换期间两侧均见 LTS 时间戳更新，正常诊断仍未交付目标寄存器值。
+
 [管线模式与 LEC 作业](evidence/local/2026-12-24-bcal/run-mode-h-bypass.md) · 列出可见的管线转换键、PCC 模式和六类 LEC 作业。已追到的原厂模式转换没有提供独立的 H 旁路。硬件取表行为仍待查。
 
 [S3～S6 独立写出条件](evidence/local/2026-12-24-bcal/s3-s6-isolated-entry.md) · 完整配置和唤醒静态重装共用接收器保存的 A 点数。正常路径中未发现只影响 `0x2c9834` 的另一个输入，清 A 会影响整屏统计和轴配置。
