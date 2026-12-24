@@ -6,6 +6,33 @@
 #import <poll.h>
 #import <signal.h>
 
+enum { ScreenWidth = 1512, ScreenHeight = 982, ScreenScale = 2, PatchWidth = 216 };
+static const CGFloat Background = .12, BrightPatch = .86;
+
+typedef struct { int width, height, top, dx, patchTop, patchHeight; } Geometry;
+
+static Geometry geometry(BOOL lower) {
+    return lower ? (Geometry){1404, 300, 652, 432, 764, 163}
+                 : (Geometry){972, 406, 40, 54, 55, 218};
+}
+
+static void describeRegion(Geometry g) {
+    printf("{\"window\":[%d,%d,%d,%d],\"left\":[%d,%d,%d,%d],\"right\":[%d,%d,%d,%d]}",
+           (ScreenWidth - g.width) / 2, g.top, g.width, g.height,
+           ScreenWidth / 2 - g.dx - PatchWidth, g.patchTop, PatchWidth, g.patchHeight,
+           ScreenWidth / 2 + g.dx, g.patchTop, PatchWidth, g.patchHeight);
+}
+
+static void describe(void) {
+    printf("{\"screen_points\":[%d,%d],\"scale\":%d,\"color_space\":\"sRGB\","
+           "\"background\":%.2f,\"bright_patch\":%.2f,\"near_notch\":",
+           ScreenWidth, ScreenHeight, ScreenScale, Background, BrightPatch);
+    describeRegion(geometry(NO));
+    printf(",\"lower_outer\":");
+    describeRegion(geometry(YES));
+    puts("}");
+}
+
 static void spin(double duration) {
     NSDate *end = [NSDate dateWithTimeIntervalSinceNow:duration];
     do {
@@ -56,6 +83,10 @@ static BOOL inspect(NSWindow *win, int target, CGRect screen, CGRect box, CGRect
 }
 
 int main(int argc, const char **argv) {
+    if (argc == 2 && !strcmp(argv[1], "--describe")) {
+        describe();
+        return 0;
+    }
     @autoreleasepool {
         if (argc != 3) return 2;
         int target = atoi(argv[1]);
@@ -68,17 +99,18 @@ int main(int argc, const char **argv) {
         for (NSScreen *s in NSScreen.screens) {
             if (CGDisplayIsBuiltin([s.deviceDescription[@"NSScreenNumber"] unsignedIntValue])) screen = s;
         }
-        if (!screen || screen.frame.size.width != 1512 || screen.frame.size.height != 982
-            || screen.backingScaleFactor != 2) return 3;
+        if (!screen || screen.frame.size.width != ScreenWidth || screen.frame.size.height != ScreenHeight
+            || screen.backingScaleFactor != ScreenScale) return 3;
         CGDirectDisplayID did = [screen.deviceDescription[@"NSScreenNumber"] unsignedIntValue];
         CGRect whole = CGDisplayBounds(did);
-        if (whole.size.width != 1512 || whole.size.height != 982 || !CGDisplayIsActive(did)) return 3;
-        int width = lower ? 1404 : 972, height = lower ? 300 : 406;
-        int top = lower ? 652 : 40, dx = lower ? 432 : 54;
-        int patchTop = lower ? 764 : 55, patchH = lower ? 163 : 218;
+        if (whole.size.width != ScreenWidth || whole.size.height != ScreenHeight || !CGDisplayIsActive(did)) return 3;
+        Geometry g = geometry(lower);
+        int width = g.width, height = g.height, top = g.top, dx = g.dx;
+        int patchTop = g.patchTop, patchH = g.patchHeight;
         NSRect rect = NSMakeRect(NSMidX(screen.frame)-width/2,NSMaxY(screen.frame)-top-height,width,height);
         CGRect box = CGRectMake(CGRectGetMidX(whole)-width/2,CGRectGetMinY(whole)+top,width,height);
-        CGRect roi = CGRectMake(CGRectGetMidX(whole)-dx-216,CGRectGetMinY(whole)+patchTop,2*dx+432,patchH);
+        CGRect roi = CGRectMake(CGRectGetMidX(whole)-dx-PatchWidth,CGRectGetMinY(whole)+patchTop,
+                               2*(dx+PatchWidth),patchH);
         NSWindow *win = [[NSWindow alloc] initWithContentRect:rect styleMask:NSWindowStyleMaskBorderless
             backing:NSBackingStoreBuffered defer:NO];
         win.ignoresMouseEvents = YES;
@@ -86,12 +118,13 @@ int main(int argc, const char **argv) {
         win.opaque = YES;
         win.colorSpace = NSColorSpace.sRGBColorSpace;
         win.contentView.wantsLayer = YES;
-        win.backgroundColor = [NSColor colorWithSRGBRed:.12 green:.12 blue:.12 alpha:1];
+        win.backgroundColor = [NSColor colorWithSRGBRed:Background green:Background blue:Background alpha:1];
         CALayer *patches[2];
         if (win.contentView.isFlipped || win.contentView.layer.geometryFlipped) return 4;
         for (int j = 0; j < 2; j++) {
             patches[j] = [CALayer layer];
-            patches[j].frame = CGRectMake(width/2 + (j ? dx : -dx-216),top+height-patchTop-patchH,216,patchH);
+            patches[j].frame = CGRectMake(width/2 + (j ? dx : -dx-PatchWidth),
+                                           top+height-patchTop-patchH,PatchWidth,patchH);
             [win.contentView.layer addSublayer:patches[j]];
         }
         // No controller, closed pipe, or elapsed wall-time limit => immediate exit.
@@ -114,7 +147,7 @@ int main(int argc, const char **argv) {
                 [CATransaction begin];
                 [CATransaction setDisableActions:YES];
                 for (int j=0; j<2; j++) {
-                    CGFloat a = tolower(c) == (j ? 'r' : 'l') ? .86 : .12;
+                    CGFloat a = tolower(c) == (j ? 'r' : 'l') ? BrightPatch : Background;
                     patches[j].backgroundColor = [NSColor colorWithSRGBRed:a green:a blue:a alpha:1].CGColor;
                 }
                 [CATransaction commit];

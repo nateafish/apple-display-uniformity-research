@@ -84,6 +84,18 @@ def numeric():
             "above_overlay_mA": [round(x, 4) for x in order["near"]["front"]["paired_mA"]]}
 
 
+def roundtrip():
+    command = (*PYTHON, "experiments/pza-roundtrip.py")
+    run(*command, "--self-test")
+    incomplete = subprocess.run((*command, "--input", "-"), cwd=ROOT,
+                                input=run(*command, "--template"),
+                                capture_output=True, text=True, timeout=30)
+    verify_equal(incomplete.returncode, 2, "empty roundtrip template exit code")
+    verdict = json.loads(incomplete.stdout)["verdict"]
+    verify_equal(verdict, "INCONCLUSIVE", "empty roundtrip template verdict")
+    return {"synthetic_self_test": "passed", "empty_template": verdict}
+
+
 def local_static():
     from bcal_direction import dcp_file, static_check
     from bcal_status import tree_control
@@ -95,6 +107,7 @@ def local_static():
     from pza_lec_completion import completion, output_buffers, pcc
     from pza_m3 import image
     from pza_reload_condition import inspect
+    from pza_timing_override import verify
 
     firmware = dcp_file("*/boot/*/usr/standalone/firmware/FUD/DCP.img4")
     verify_equal(hashlib.sha256(firmware).hexdigest(),
@@ -112,6 +125,18 @@ def local_static():
     for label, current in checks:
         old = read_json(LOCAL / f"2026-12-21-bcal/{label}.json")
         verify_equal(current, {key: old[key] for key in current}, label)
+    route_sites = {
+        0x310048: "mov w1, #0x7c",
+        0x31005C: "mov w8, #2",
+        0x310060: "mov w9, #4",
+        0x310064: "csel w25, w9, w8, ne",
+        0x310210: "bl #0x30b714",
+        0x2CFB10: "adrp x16, #0x2d7000",
+        0x2CFB24: "str x19, [x21, #0x60]",
+        0x2D7C68: "strb wzr, [x0, #0x1d0]",
+    }
+    verify(dcp, route_sites)
+    result["mode_and_receiver_sites"] = len(route_sites)
     check_ack(dcp)
     check_read_requests(dcp)
     boot = read_json(LOCAL / "2026-12-23-bcal/iboot-adcl-ack.json")
@@ -147,7 +172,22 @@ def offscreen():
     names = ("gainmap-layer", "rgb-zones", "color-basis")
     expected = "".join((RGB / f"carenderer-{name}.txt").read_text() for name in names)
     verify_equal(current.splitlines(), expected.splitlines(), "offscreen renderer")
-    return {"renderer_output_lines": len(current.splitlines())}
+    with TemporaryDirectory(prefix="j604-stimulus-") as directory:
+        binary = str(Path(directory) / "pza-order")
+        run("xcrun", "clang", "-fobjc-arc", "-Wall", "-Wextra", "-Werror",
+            "-framework", "AppKit", "-framework", "QuartzCore", "-framework", "CoreGraphics",
+            "experiments/pza_order.m", "-o", binary)
+        layout = json.loads(run(binary, "--describe"))
+    for key, expected_geometry in (
+        ("near_notch", {"window": [270, 40, 972, 406], "left": [486, 55, 216, 218], "right": [810, 55, 216, 218]}),
+        ("lower_outer", {"window": [54, 652, 1404, 300], "left": [108, 764, 216, 163], "right": [1188, 764, 216, 163]}),
+    ):
+        verify_equal(layout[key], expected_geometry, key)
+    verify_equal([layout[k] for k in ("screen_points", "scale", "color_space", "background", "bright_patch")],
+                 [[1512, 982], 2, "sRGB", .12, .86], "stimulus display geometry and gray levels")
+    template = json.loads(run(*PYTHON, "experiments/pza-roundtrip.py", "--template"))
+    verify_equal(layout, template["plan"]["geometry"], "roundtrip template vs test window")
+    return {"renderer_output_lines": len(current.splitlines()), "stimulus_geometries": 2}
 
 
 def public():
@@ -169,10 +209,10 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--local", action="store_true", help="read pinned J604 firmware and matched FactoryData")
     cli.add_argument("--camera-root", type=Path, help="parent of historical re105 and re106")
-    cli.add_argument("--offscreen", action="store_true", help="run the three detached renderer controls")
+    cli.add_argument("--offscreen", action="store_true", help="run renderer controls and fixed stimulus checks")
     cli.add_argument("--public", action="store_true", help="fetch pinned members from Apple using HTTP ranges")
     args = cli.parse_args()
-    cases = [("archive", archive), ("archived_numbers", numeric)]
+    cases = [("archive", archive), ("archived_numbers", numeric), ("roundtrip_protocol", roundtrip)]
     if args.local:
         cases.append(("local_static", local_static))
     if args.camera_root:

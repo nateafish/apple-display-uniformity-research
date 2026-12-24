@@ -4,6 +4,12 @@
 
 ## 2026-12-24 · J604 · macOS 27.4（26D5036l）
 
+[管线模式与 LEC 作业](evidence/local/2026-12-24-bcal/run-mode-h-bypass.md) · 列出可见的管线转换键、PCC 模式和六类 LEC 作业。已追到的原厂模式转换没有提供独立的 H 旁路。硬件取表行为仍待查。
+
+[S3～S6 独立写出条件](evidence/local/2026-12-24-bcal/s3-s6-isolated-entry.md) · 完整配置和唤醒静态重装共用接收器保存的 A 点数。正常路径中未发现只影响 `0x2c9834` 的另一个输入，清 A 会影响整屏统计和轴配置。
+
+[停用与恢复往返协议](evidence/local/2026-12-24-bcal/roundtrip-protocol.md) · 固定两个区域的左右亮块。离线判定工具要求原表、停用、恢复各有硬件采用记录，并在同一批次验证对应区域的电流、PWM 与参数保留。当前可复核自测和几何，仍缺真实逐区双量读回。
+
 [背光 SPI 的片选和 DP855 的接收边界](evidence/local/2026-12-24-bcal/bcon-receiver-boundary.md) · 暂存设备树的 DP855 在主机 `spi4` 下，DCP 的 `twod-backlight/spi-cs` 另由显示固件处理。两份 DP855 对照的接收中断均交付定长短请求，`0x3c` 命中是寄存器偏移。4032 字节对应的接收芯片与区码格式仍待定。
 
 [背光电流统计与实际发送帧](evidence/local/2026-12-24-bcal/current-report-spi.md) · `current_ma` 来自 LEC 统计作业的分区码，最终缩放读取由板级 BLAH 分组数决定的系数。Mapper 出图经单独的 SPI 描述符发送 4032 字节的逐区载荷。硬件电流表选用、载荷中电流与 PWM 的位域仍待核。

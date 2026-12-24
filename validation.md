@@ -10,7 +10,7 @@
 .venv/bin/python -B scripts/reproduce-core.py --local --camera-root "$CAMERA_ROOT"
 ```
 
-默认检查 `evidence/` 下的档案，并运行现有解析单元测试、RGB 样点与相机表复算。需要 Python、NumPy、Node。`--local` 另需 macOS 的暂存文件和匹配内屏的 FactoryData、Capstone 和仓库原有的 Python 依赖。`--camera-root` 指向本机历史 re105、re106 的上级目录。`--offscreen` 需要 Xcode 命令行工具，运行三个无显示窗口的 CARenderer 对照。`--public` 只对 Apple 的固定公开归档成员按 HTTP 范围读取。各组单独报告 PASS 或 FAIL。默认复核和所有选项均不会进入模拟器、重新扫描启动日志、开启窗口拍照或写显示设置。`--local` 和 `--camera-root` 会读匹配的本机缓存，输出仅为汇总。
+默认检查 `evidence/` 下的档案，并运行现有解析单元测试、RGB 样点与相机表复算。需要 Python、NumPy、Node。`--local` 另需 macOS 的暂存文件和匹配内屏的 FactoryData、Capstone 和仓库原有的 Python 依赖。`--camera-root` 指向本机历史 re105、re106 的上级目录。`--offscreen` 需要 Xcode 命令行工具，运行三个 CARenderer 对照并核对两套亮块的几何。`--public` 只对 Apple 的固定公开归档成员按 HTTP 范围读取。各组单独报告 PASS 或 FAIL。默认复核和所有选项均不会进入模拟器、重新扫描启动日志、开启窗口拍照或写显示设置。`--local` 和 `--camera-root` 会读匹配的本机缓存，输出仅为汇总。
 
 ## 2026-12-24 复核记录
 
@@ -18,11 +18,12 @@
 
 | 项目 | 同批复核范围 | 结论的适用边界 |
 | --- | --- | --- |
-| `archive` | 212 份证据文件。检查 Markdown 的本地文件引用及 JSON、CSV 结构。 | 目录涵盖全量档案。文件检查不报告每个历史实验重新执行。 |
+| `archive` | 215 份证据文件。检查 Markdown 的本地文件引用及 JSON、CSV 结构。 | 目录涵盖全量档案。文件检查不报告每个历史实验重新执行。 |
 | `archived_numbers` | 9 项解析与数值单元测试。重算窗口 RGB 数字结果、灰阶和 C106 两种布局对照、两批既有电流汇总。 | 窗口取样、统计和电流数值来自既有记录。未制造新的可见窗口或背光采样。 |
-| `local_static` | 核对 iBoot 应答和 DCP 读回边界、块 47、整包解析、双轴和电流表的打包及重装、LEC 完成及两段输出缓冲、PCC 阈值、配对主机加载器的静态锚点。实读匹配 BCAL 和 PSF 缓存，复现 36×56×6 和 72 对 PSFA 光学比较。 | 加载、采用和恢复状态仍依赖同次实机回执。历史时间戳日志只查归档。 |
+| `roundtrip_protocol` | 判定工具的合成自测与空模板的退出码。覆盖零表、旁路、未采用和恢复失败。 | 复核输入与判据。当前没有可供判定的实机逐区峰值电流、PWM 或采用记录。 |
+| `local_static` | 核对 iBoot 应答和 DCP 读回边界、块 47、整包解析、双轴和电流表的打包及重装、LEC 完成及两段输出缓冲、PCC 阈值、配对主机加载器的静态锚点。新增 8 处管线模式选择和块接收锚点。实读匹配 BCAL 和 PSF 缓存，复现 36×56×6 和 72 对 PSFA 光学比较。 | 加载、采用和恢复状态仍依赖同次实机回执。历史时间戳日志只查归档。 |
 | `archived_camera` | 从旧配准档案重提取 C106 相机表，72 对归档 CSV 逐字节一致。16 个帧记录的 BCAL 两组轴与光学比较重算一致。 | 使用已有相机配准档案，未重新解码 RAW 或复拍。README 的早期整屏指标为另一批项目汇总。 |
-| `offscreen` | 重新编译并运行普通 Gain Map 位图、RGB 区域、换色域三个对照，177 行数值与存档一致。 | 这是当前系统的离屏结果，跨窗样点由 `archived_numbers` 复算。 |
+| `offscreen` | 重新编译并运行普通 Gain Map 位图、RGB 区域、换色域三个对照，177 行数值与存档一致。编译测试窗并核对两套亮块的几何和灰码。 | 这是当前系统的离屏结果，跨窗样点由 `archived_numbers` 复算。亮块检查仅导出配置。 |
 | `public_assets` | 复核公开 26C62 DP855 的两个应用、31 项短请求分派和嵌入式 BLM 包头。复核 J604 板级 `dven` 的 26C60／26D5036g 版间一致性，以及 25G83 五个板型文件的组内一致性。 | 公开资产确认文件与协议边界。J604 SPI 长包的物理接收芯片和本机当前表采用需要额外证据。 |
 
 ## 旧结论的输入和重跑条件
@@ -37,6 +38,20 @@
 ## 可单独运行的只读属性查询
 
 运行 `python3 scripts/probe_registry.py`。脚本只调用 ioreg，输出固定白名单，不读取或写入固件，不输出序列号、EDID、原始校准字段或共享缓冲区内容。脚本返回的是属性类型与数值，不代表支持配置。某项缺失与该硬件不支持不是一回事。若跨机器对照，记录机型和系统构建号；应先绑定显示服务，再以属性做比较，不依赖枚举顺序。
+
+## 只导出往返对照的固定刺激
+
+以下命令在临时或专用构建目录编译现有的亮块测试窗，再用 `--describe` 输出几何和灰码。在初始化应用前即退出，不会显示窗口或访问显示状态。左右矩形使用从屏幕左上角起算的点坐标，和测试窗正常运行时使用同一份常量。`--offscreen` 会比对该输出与往返协议模板。[历史亮块几何](evidence/local/2026-12-20-bcal/pza-order.md) · [往返协议](evidence/local/2026-12-24-bcal/roundtrip-protocol.md)
+
+```sh
+WORK=$(mktemp -d)
+xcrun clang -fobjc-arc -Wall -Wextra -Werror \
+  -framework AppKit -framework QuartzCore -framework CoreGraphics \
+  experiments/pza_order.m -o "$WORK/pza-order"
+"$WORK/pza-order" --describe > "$WORK/stimulus.json"
+python3 -B experiments/pza-roundtrip.py --template > "$WORK/roundtrip.json"
+python3 -B experiments/pza-roundtrip.py --self-test
+```
 
 ## 不需要硬件写入的光学区分实验
 
