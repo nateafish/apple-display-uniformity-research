@@ -1,8 +1,8 @@
 # RESEARCH_STATE
 
-## 当前结论与恢复点（12 月 25 日 10:10，北京时间）
+## 当前结论与恢复点（12 月 25 日 10:40，北京时间）
 
-**最新一轮：** 10:10 本机未新增记录。查到 [Chroma 7661-K003 原厂数据表（2021-07，分销商镜像）](https://electrotest.co.nz/img/cms/7661-K003-EN.pdf#page=1) 第 1 页明确以独立电测模块控制被测背光的供电并按区域采集亮色度，证明业界制造端可以生成与实际驱动工况相配的光学数据。第 2 页确认其亮度、色度有明确量纲；未说明 J604 使用此设备或保留何种原始记录。针对 Apple 逐屏档案的公开检索未找到同屏未补偿原始数据。暂挂起厂端基准路径，除非出现真实采集出处；下一轮转向正常可设置的原生显示处理能力与 M4 专项公开进展，不重复旧照片、近似反算或未知接口。
+**最新一轮：** 10:40 本机无新增记录。对照 [J604](https://github.com/aurora-silicon/hardware-validation/blob/main/Boards/j604.md)、[J713 M4 Air](https://github.com/aurora-silicon/hardware-validation/blob/main/Boards/j713.md)、[J413 M2 Air](https://github.com/aurora-silicon/hardware-validation/blob/main/Boards/j413.md)、[J700 Neo](https://github.com/aurora-silicon/hardware-validation/blob/main/Boards/j700.md) 的 Aurora 零件表，四者固件均标示 DP855（非实物确认）；普通 LED 背光机型也有该标示。供货商 [Parade 2024 投资者简报第 6 页](https://www.tpex.org.tw/event/web/supervise_11203/%E8%AD%9C%E7%91%9E-KY%EF%BC%884966%EF%BC%89.pdf#page=6) 区分 TCON 与支持局部调光的 Bcon 产品；[公开 DP808 发布说明](https://www.paradetech.com/parade-introduces-new-edp-tcons-and-source-drivers-optimized-for-hdr-gaming-displays-up-to-uhd-resolution/) 仅明确全局调光，不可将其视为 DP855 的等效资料。结论：DP855 型号本身不识别 Mini-LED 分区控制器，也不能排除同芯片选配能力；J604 具体屏侧背光硬件和正常独立控制仍未确认。下一轮优先找真实同板组件证据与受支持功能，不追未知寄存器。
 
 - 09:42 出厂基准的产业对照：[Chroma 7661-K003 AOI](https://www.chromaate.com/kr/product/mini_led_backlight_module_aoi_system_7661_k003_137) 原厂资料确实描述了背光模组单 LED 光色测量、可选电测集成及保存测量记录；这支持寻找制造阶段电光配对原始记录这一方向，而非假定存于终端的改正系数即原始测量。公开资料没有指定 Apple/J604 客户、每区匹配驱动的流程或相关档案可获得性，暂不外联或采购；这只是其他厂商已实现的测量能力。
 
