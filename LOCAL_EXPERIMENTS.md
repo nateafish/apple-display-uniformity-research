@@ -55,3 +55,11 @@ Dot 只在这里提出和维护待核实假设；本地 Codex 可链接自己的
 - **方法**（仅当 Nathan 和本地 Codex 觉得值得执行）：优先已有自有 Metal/AVFoundation 测试窗口或 Apple 官方带正确色彩标记的 SDR/HDR 测试图；在固定亮度、参考模式、同一物理位置和相同场景下各做遮罩开/关对照。记录公开 NSScreen 的 current/potential EDR headroom（作为场景元数据，不等于位深），比较相同刺激的光学 on/off 比值，以及 SDR 与 HDR 两种内容中共同 SDR 刺激、灰阶阶梯和高光是否保留。使用固定曝光且不饱和的相机或色度计，避免把截图或 headroom 数值当作真实光强；若无需精确测量，先观察官方 ramp 有无明显色带及异常高光。不要改变 Profile，保留原应用可随时恢复的状态。本轮不安排实际设备运行。
 - **判读**：相同场景 on/off 比值可估计真实整体光学衰减；若不同动态范围对照明显不同，说明按显示模式/EDR 条件选择校准图可能有收益，但不能仅据光学结果确定 WindowServer 的数学混合域，局部调光与面板响应也会改变结果。若比值与渐变稳定，维持现行软件，不因为它是 Gamma 映射而重写。若头部余量变化但光学比值无变，不能单独判定降位深；21 步测试不足以验证有效 10 位，另需足够细的自有高精度梯度和对照。
 - **权限/风险**：仅公共自有内容绘制、常规播放、现有遮罩开关及正常测量，无屏幕捕获、驱动调用、系统权限或硬件数据写入；用户可决定时机。优先级高于省静态纹理存储；不影响 PZA 研究继续。
+
+## LX-08｜当前最高优先：遮罩延迟究竟来自直送丢失还是合成负担
+
+- **新证据**：[Apple Metal Performance HUD 官方讲解](https://developer.apple.com/videos/play/tech-talks/110339/) 明确重叠图层可能引入额外呈现缓冲；[Apple 对 Present Delay 的定义](https://developer.apple.com/documentation/xcode/understanding-metal-performance-hud-metrics) 区分 present 到显示与帧间隔、GPU 耗时。macOS 27 新增 [metalperftrace](https://developer.apple.com/videos/play/wwdc2026/388/?time=189) 支持事后读取性能轨迹，不需要当场显示 HUD，适合避免诊断叠层干扰。官方 overview 示例包括帧间隔、CPU begin-to-present、GPU 时间和 nextDrawable wait，尚未确认导出是否含 direct/composited 或 present delay。
+- **验证问题**：已有 C103 约 8.3 ms 增量究竟只发生在原本直送的全屏应用，还是普通已合成桌面也同样增加？该区别决定该找保留直送的系统叠层，还是优化合成开销。
+- **建议方法**：本地 Codex 在获得当次许可时，沿用现有自建 Metal 性能探针，固定同一显示模式和渲染内容，分别测原本直送的全屏窗口与原本已合成的普通窗口，每个模式做 C109 开/关配对；不改变现用校准精度和面积，不在测量中显示独立 HUD。已有记录优先复用。若工具存在，可仅采明确实验时段的 metalperftrace，过滤到自有探针并本地留存，不采用户其他应用历史；用原有呈现回调或公开 Instruments 补足模式与 present delay。不要把 GPU 时间/帧间隔当作端到端延迟。
+- **解释**：若直送→合成始终多一个刷新周期，而已合成→已合成变化接近零，优化重点是恢复独立硬件路径，而非纹理或重绘。若两种模式都多一帧，检查共同合成/排队成本；若延迟与实际 GPU 工作增长同步，才考虑减少每帧读写或格式转换。保留实际刷新间隔和分布，避免只看平均值。若只发现工具不提供所需指标，不做漫无目的日志采集。
+- **边界**：`CAMetalDisplayLink.preferredFrameLatency` 只控制自有应用的帧预算，系统可提高实际延迟，不是全局 WindowServer 开关；不修改 SIP、驱动/固件、显示设置或用户日常应用。现未执行测试，也没有证明 C109 延迟能降低。
