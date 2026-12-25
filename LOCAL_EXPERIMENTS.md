@@ -10,6 +10,8 @@ Dot 只在这里提出和维护待核实假设；本地 Codex 可链接自己的
 - **权限/风险**：仅用户同意时显示两个自有小窗，测试程序可退出/自动退出。无录屏权限，不读其他应用像素；若同时有工作暂停测试而不是常驻运行。
 - **旧照片给出的验收优先级，不新增实机任务**：仅在已有 LX-01 拍照档案可复用或本地原计划复拍时，按同一物理像素标记把中央 6 对与较宽近区其余 6 对分开；中央优先报告 50% 灰有符号左右差、周围优先报告白场，两处都保留白／75%／50% 三档最坏绝对差。现装 C106、只分灰阶的中性亮度对照、分色候选若没有同场数据，不跨拍摄组补齐，也不把截图符合当光学通过。[区域定义与旧照片复算](scripts/compare-notch-center-gray.mjs)。
 
+- **12/25 17:10 新的成熟软件正控（不新增强制实机任务）**：BetterDisplay 5.0.1 已把自定义 3D LUT 导入桌面 compositor filter，开发者 [#4284](https://github.com/waydabber/BetterDisplay/issues/4284) 展示多个局部滤镜窗并行；[官方滤镜窗说明](https://betterdisplay.pro/guide/interface-reference/app-menu/tools/video-filter-window/) 确认默认 compositor 模式处理窗后内容，不经过 Screen Recording capture，[官方图像调整](https://betterdisplay.pro/guide/interface-reference/app-menu/device-menu/image-adjustments/) 确认全屏也可配置 LUT。若本机已经有可用版本和授权，在原 LX-01 一次实验中可用该成熟功能作两区独立 RGB 乘法的正控（SDR、相同被测自有窗口，2³ identity / 两个不同通道斜率的合成 LUT，对比原有自建方法）；不安装/购买软件，不录屏，不替代 C109。必须检验黑位、灰阶、RGB 通道独立性及物理坐标稳定，不把 3D RGB LUT 当自带 XY 表。开发者“无延迟”未给测量值；[5.4.0 #6161](https://github.com/waydabber/BetterDisplay/issues/6161) 提供全屏 compositor filter 的区域更新省 GPU 选项，默认关以避免视频游戏冻结，且不适用于滤镜小窗。只在已经通过 LX-01 的候选上考虑借用现有 LX-08 评估时序，不为这项功能单跑大套 A/B；使用视频时只用自有非保护素材。没有发现该软件的底层公开实现，不能推断其内部 API 或硬件直送。
+
 ## LX-02｜并行可选：亮度不均是否随邻域变化，而非一次拟合的固定倍率
 
 - **证据**：[镜像光学对照](evidence/notch-mirror-probe-optical-control.md)、[Apple US11475865B2](https://patents.google.com/patent/US11475865B2/en)。苹果设计中背光重建与补偿后的 LCD 输出可以互相抵消，单张均匀灰照片无法区分前者和后者。专利不证明 M4 使用这个实现。
