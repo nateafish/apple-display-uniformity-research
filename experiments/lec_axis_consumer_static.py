@@ -6,12 +6,14 @@ emulation, calibration reads, display requests or firmware execution.
 
 import hashlib
 import json
+import re
 import struct
 from pathlib import Path
 
 from capstone import CS_ARCH_ARM, CS_MODE_MCLASS, CS_MODE_THUMB, Cs
 
 from bcal_direction import dcp_file
+from dcp_config import tree
 from pza_access import decode
 from pza_axis_slots_static import graph, reachable
 from pza_m3 import image
@@ -39,6 +41,222 @@ def in_span(value, span):
 
 def slot(dcp, table, offset, target, tag):
     assert struct.unpack_from("<IH", dcp, table + offset) == (target, tag)
+
+
+def display_targets(dcp):
+    """Follow the DisplayTargets constructor, including noncontiguous blobs."""
+    def keys(value):
+        if isinstance(value, dict):
+            for key, item in value.items():
+                yield key.casefold()
+                yield from keys(item)
+        elif isinstance(value, list):
+            for item in value:
+                yield from keys(item)
+
+    def address(pc, reg, step=4):
+        # Two literal instructions at known sites, with no runtime memory reads.
+        pair = code(dcp, pc, pc + step + 4)
+        page = int(pair[pc][1].split("#")[1], 0)
+        delta = int(pair[pc + step][1].split("#")[1], 0)
+        assert pair[pc] == ("adrp", f"{reg}, #{page:#x}")
+        assert pair[pc + step] == ("add", f"{reg}, {reg}, #{delta:#x}")
+        return page + delta
+
+    assert address(0x386FF8, "x1", 8) == address(0x1844C8, "x1") == 0x3AE04F
+    assert dcp.startswith(b"DisplayTargets\0", 0x3AE04F)
+    rows = code(dcp, 0x38700C, 0x387204)
+    calls = [(pc, int(args[1:], 0)) for pc, (op, args) in rows.items() if op == "bl"]
+    assert len(calls) == 27 and calls[-1] == (0x387200, 0x18BAF0)
+    verify(dcp, {
+        0x387018: "mov x1, x22", 0x3870F8: "add x1, x22, #0x7ac",
+        0x387090: "add x1, x21, #0x4ac", 0x3871DC: "mov x1, x21",
+        0x387168: "add x1, x8, #0x668", 0x3871A0: "mov x1, x24",
+        0x3871C4: "add x1, x24, #0xa90", 0x3871F4: "add x0, sp, #0x2e0",
+        0x3871F8: "mov w1, #0xd", 0x387204: "str x20, [sp, #0x240]",
+        0x38720C: "str x0, [sp, #0x248]",
+    })
+    first, last = address(0x387010, "x22"), address(0x387080, "x21")
+    ext, ext5k = address(0x387158, "x8"), address(0x387198, "x24")
+    shared = {0: first, 3: last + 0x4AC, 6: first + 0x7AC, 9: ext + 0x668,
+              10: ext5k, 11: ext5k + 0xA90, 12: last}
+    names = "401 604 624 707 713 715 717 720 737 EXT EXT5K QB QBJ7xxPOC".split()
+    geometry, twod = {}, []
+    for i, name in enumerate(names):
+        (pc, getter), (call, loader) = calls[2*i:2*i+2]
+        if i == 10:
+            assert (pc, getter) == (0x387194, 0x1973D8)
+            label = address(pc - 12, "x1", 8)
+        else:
+            label = address(getter + 4, "x1", 8)
+            verify(dcp, {getter + 16: "b #0x1973d8"})
+        assert dcp.startswith(b"DispTarget" + name.encode() + b"\0", label)
+        key_reg = "x21" if i < 3 else "x23" if i < 7 else "x22"
+        assert ("str", f"{key_reg}, [sp, #{0x2E0 + i*16:#x}]") in rows.values()
+        assert ("str", f"x0, [sp, #{0x2E8 + i*16:#x}]") in rows.values()
+        start = shared[i] if i in shared else address(pc + 4, "x1", 8)
+        end, obj = tree(dcp, start)
+        assert loader == 0x18B0F4 and rows[call - 4] == ("mov", f"w2, #{end-start:#x}")
+        assert not set(keys(obj)) & {"bcal", "adcl", "pza", "panel-overrides", "board-overrides"}
+        if "twod-backlight" in obj:
+            twod.append(name)
+        timing = obj["vid-link-data"]["timing"]
+        modes = timing if isinstance(timing, list) else [timing]
+        geometry[name] = [tuple(t.get(k, {}).get("active") for k in ("axis-0", "axis-1"))
+                          for t in modes]
+    native = [name for name, sizes in geometry.items() if (3024, 1964) in sizes]
+    assert native == twod == ["604"]
+    assert geometry["604"] == [(3024, 1964)] * 6 and geometry["720"] == [(2752, 2064)]
+    return {"checked": len(geometry), "with_twod_backlight": twod, "with_j604_geometry": native}
+
+
+def target_defaults(dcp):
+    """Distinguish an empty target, a null name and the BCAL default."""
+    slot(dcp, MAIN, 0xB18, 0x26043C, 0x8B70)
+    slot(dcp, MAIN, 0x550, 0x315FE0, 0xEDD0)
+    slot(dcp, MAIN, 0x518, 0x262900, 0x83CD)
+    slot(dcp, SECONDARY, 0x440, 0x300998, 0x844C)
+    slot(dcp, SECONDARY, 0x578, 0x3004E8, 0xBB9C)
+    slot(dcp, 0x86B490, 0x1E8, 0x17FD58, 0xA5C4)
+    assert dcp[0x9FFDE9:0x9FFDED][::-1] == b"dspT" and word(dcp, 0x9FFDED) == 32
+    assert dcp.startswith(b"DispTargetNone\0", 0x3AE05E)
+    assert dcp.startswith(b"DispTarget720\0", 0x734BAA)
+    verify(dcp, {
+        0x18415C: "adrp x1, #0x9ff000", 0x184160: "add x1, x1, #0xded",
+        0x184164: "ldr w2, [x1], #4", 0x184168: "add x0, sp, #0x60",
+        0x18416C: "bl #0x59fc", 0x18450C: "str x8, [x19, #0x1f0]",
+        0x184510: "ldrb w8, [sp, #0x60]", 0x184514: "cbz w8, #0x184528",
+        0x184530: "adrp x1, #0x3ae000", 0x184534: "add x1, x1, #0x5e",
+        0x184548: "bl #0x1807cc", 0x1807F0: "mov x20, x1",
+        0x180820: "ldr x0, [x19, #0x200]", 0x180834: "cbz x0, #0x180878",
+        0x180838: "str x20, [x19, #0xd0]", 0x18083C: "str x21, [x19, #0x1f8]",
+        0x180890: "mov x17, #0x1e8", 0x1808A8: "blraa x8, x16",
+        0x17FD6C: "ldr x0, [x0, #0x1f0]", 0x17FD70: "bl #0x18b4d8",
+        0x260448: "b #0x186064", 0x186064: "ldr x0, [x0, #0xd0]",
+        0x186068: "b #0x1970c8", 0x31EF14: "str wzr, [x19, #0x370]",
+        0x31EF34: "cbz w0, #0x31f084", 0x31EF48: "mov x17, #0xb18",
+        0x31EF58: "blraa x8, x16", 0x31EF5C: "cbnz x0, #0x31ef94",
+        0x31EF8C: "adrp x0, #0x734000", 0x31EF90: "add x0, x0, #0xbaa",
+        0x31EFB0: "adrp x9, #0x87f000", 0x31EFB8: "add x9, x9, #0xc0",
+        0x31EFBC: "ldr x11, [x9, x8, lsl #3]", 0x31F008: "cmp x8, #0xc",
+        0x31F038: "b #0x324d64", 0x324D6C: "mov w0, wzr",
+        0x31F03C: "add w9, w8, #1", 0x31F048: "str w9, [x19, #0x370]",
+        0x316018: "cbz w0, #0x316048", 0x3009D8: "cbz w0, #0x300a08",
+        0x262900: "ldr w8, [x0, #0x3a8]", 0x26290C: "ret",
+        0x316044: "ldr w0, [x19, #0x370]", 0x300A04: "ldr w0, [x19, #0x360]",
+        0x3004E8: "ldr x8, [x0, #0x80]", 0x3004EC: "add x8, x8, #6, lsl #12",
+        0x3004FC: "ldr w9, [x8, #0x8c]", 0x300504: "str w9, [x2]",
+        0x2CF1CC: "mov x17, #0x440", 0x2CF1EC: "mov w21, w0",
+        0x2CF230: "cmp w21, #5", 0x2CF338: "cmp w21, #5",
+        0x2CF354: "add x2, sp, #0xc", 0x2CF364: "mov x17, #0x578",
+        0x2CF378: "ldr w8, [sp, #0xc]", 0x2CF380: "cmp w8, #7",
+        0x31F110: "add x0, x25, #4", 0x31F114: "mov w1, #0x70",
+        0x31F11C: "bl #0x57c0", 0x31F120: "bl #0x18628c",
+        0x31F124: "bl #0x18606c", 0x186074: "ldr x0, [x0, #0x1f8]",
+        0x301AAC: "mov w0, wzr", 0x301AC0: "lsr w9, w9, w8",
+        0x2EA1DC: "mov x17, #0x440", 0x2EA1F0: "sub w8, w0, #1",
+        0x2EA204: "mov w9, #0x71f", 0x2EA208: "lsr w9, w9, w8",
+        0x2EA20C: "tbz w9, #0, #0x2ea260", 0x2EA21C: "add x9, x9, #0x978",
+        0x2EA220: "add x10, x10, #0x920", 0x2EA22C: "ldr x8, [x9, w8, uxtw #3]",
+        0x2EA238: "ubfx w9, w9, #8, #7", 0x2EA248: "and w8, w8, #0x7f",
+    })
+    names = [word(dcp, 0x87F0C0 + 8*i) for i in range(12)]
+    assert all(not dcp.startswith(b"DispTargetNone\0", addr) for addr in names)
+    for i, suffix in ((2, "720"), (5, "604"), (6, "604SFM2"), (7, "604SFM3")):
+        assert dcp.startswith(b"DispTarget" + suffix.encode() + b"\0", names[i-1])
+    for mask in (0x171F, 0x71F):
+        assert [i for i in (2, 5, 6, 7) if mask & (1 << (i-1))] == [2, 5]
+    for addr in (0x8A2008, 0x8A2070, 0x87D920, 0x87D978):
+        assert not any(word(dcp, addr + 8*i) for i in (5, 6))
+    for addr in (0x8A2008, 0x8A2070):
+        assert word(dcp, word(dcp, addr + 8)) == 1
+    for addr in (0x87D920, 0x87D978):
+        size = word(dcp, word(dcp, addr + 4*8))
+        assert (size & 127, (size >> 8) & 127) == (56, 36)
+
+
+def validity_stores(dcp):
+    """Look for a normal reset of BCAL that leaves the BLM object alive."""
+    # Count overlapping stores even if the displacement precedes the flag.
+    # Only literal offsets from an X register. Dynamic aliases are not resolved.
+    rows = {p: ins for lo, hi in ((0x2C587C, 0x2C8DA0), (0x2C99E0, 0x2D8F50))
+            for p, ins in code(dcp, lo, hi).items()}
+    stores = []
+    for pc, (op, args) in rows.items():
+        if not op.startswith("st"):
+            continue
+        match = re.search(r"\[x\d+, #(0x[0-9a-f]+|\d+)\]", args)
+        if not match:
+            continue
+        start = int(match[1], 0)
+        width = {"w": 4, "x": 8, "q": 16, "d": 8, "s": 4}[args[0]]
+        if op.endswith(("b", "h")):
+            width = 1 if op.endswith("b") else 2
+        if op == "stp":
+            width *= 2
+        if start <= 0x1D0 < start + width:
+            stores.append(pc)
+    assert stores == [0x2D7C68, 0x2D8120]
+    zeros = {pc for pc, (op, a) in rows.items() if op in {"bl", "b"} and a == "#0x57c0"}
+    copies = {pc for pc, (op, a) in rows.items() if op in {"bl", "b"} and a == "#0x59fc"}
+    assert copies == {0x2CADB8, 0x2D1510, 0x2D15C0, 0x2D1C88, 0x2D41A4, 0x2D8104}
+    # Destination and length arguments of the clear calls. Low displacement
+    # is a conservative lower bound on object addresses for the page adds.
+    scratch = {0x2C9B20, 0x2D876C, 0x2D8778}
+    stack = {pc for pc in zeros if any(rows[p][1].startswith("x0, sp, #")
+                                       for p in range(pc-28, pc, 4))} | {0x2CAA00}
+    assert len(stack) == 11 and not stack & scratch
+    special = {0x2C79BC: 0x2C3B0, 0x2C8054: 0x2BE38, 0x2C9AF4: 0x4EC,
+               0x2CA5D8: 0x480, 0x2D6A68: 0x348}
+    hits = []
+    for pc in sorted(zeros - stack - scratch):
+        args = [rows[p][1] for p in range(pc-48, pc, 4)
+                if rows[p][0] in ("add", "mov") and rows[p][1].startswith(("x0,", "w1,"))]
+        dest, length = args[-2:]
+        assert dest.startswith("x0,") and length.startswith("w1, #")
+        lower = special[pc] if pc in special else int(dest.split("#")[1], 0)
+        if lower <= 0x1D0 < lower + int(length.split("#")[1], 0):
+            hits.append(pc)
+    assert len(zeros) == 33 and hits == [0x2D8574]
+    verify(dcp, {
+        0x57CC: "mov x2, x1", 0x57D0: "eor x1, x1, x1",
+        0x2C7964: "mov w20, #0xc3b0", 0x2C7968: "movk w20, #2, lsl #16",
+        0x2C7FFC: "mov w20, #0xbe38", 0x2C8000: "movk w20, #2, lsl #16",
+        0x2C9ADC: "bl #0x2ae54", 0x2C9AE4: "add x24, x20, #0x4ec",
+        0x2C9AE8: "mov x21, x0", 0x2C9B18: "mov x0, x21",
+        0x2CA598: "add x20, x0, #0x480", 0x2CA9F4: "add x8, sp, #0x860",
+        0x2D6A1C: "cmp w1, #2", 0x2D6A20: "b.hi #0x2d6a6c",
+        0x2D6A48: "add x9, x19, #0x348", 0x2D6A50: "add x0, x9, x8, lsl #3",
+        0x2D872C: "bl #0x2ae54", 0x2D8738: "mov x22, x0",
+        0x2D875C: "add x0, x0, #0x3c", 0x2D8770: "add x0, x22, #0x360",
+        0x2CADA4: "add x8, sp, #0x860", 0x2CADA8: "add x0, x8, #8",
+        0x2D14A4: "add x0, x19, #0x79a", 0x2D15AC: "add x0, x1, #0xa6",
+        0x2D1C7C: "add x8, x0, #0x2c, lsl #12", 0x2D1C80: "add x0, x8, #0x554",
+        0x2D3FFC: "mov x19, x4", 0x2D419C: "add x0, x19, x27",
+        0x2D8100: "add x0, x8, #0xf9c", 0x2D569C: "add x0, x0, #0x1d4",
+        0x2D856C: "add x0, x19, #0xc4", 0x2D8570: "mov w1, #0x110",
+        0x2D85A0: "add x0, x19, #0x1d4", 0x2CF00C: "add x8, x19, #0x14",
+        0x2CF014: "stlr wzr, [x8]", 0x2CF020: "strb wzr, [x19, #0xc0]",
+        0x2D7C60: "mov w8, #0xb", 0x2D7C64: "movk w8, #0x8000, lsl #16",
+        0x2D7C68: "strb wzr, [x0, #0x1d0]", 0x2D7C6C: "tbnz w9, #0, #0x2d7f28",
+        0x2D7C78: "b.ne #0x2d7f28", 0x2D7F24: "mov w8, #-0x7fffffff",
+        0x2D7F2C: "mov w0, w8", 0x2D7F34: "retab", 0x2D7F48: "stur x0, [x29, #-8]",
+        0x2D80D4: "cbz w8, #0x2d8108", 0x2D8108: "ldur x9, [x29, #-8]",
+        0x2D810C: "mov w8, wzr", 0x2D8114: "orr w10, w10, #2",
+        0x2D8118: "str w10, [x9, #0x20]", 0x2D811C: "mov w10, #1",
+        0x2D8120: "strb w10, [x9, #0x1d0]", 0x2D8124: "b #0x2d7f28",
+    })
+    receiver = code(dcp, 0x2D7C4C, 0x2D812C)
+    flow = graph(receiver)
+    assert [p for p, (op, _) in receiver.items() if op.startswith("ret")] == [0x2D7F34]
+    assert {p for p, out in flow.items() if 0x2D7F28 in out} == {
+        0x2D7C6C, 0x2D7C78, 0x2D7F24, 0x2D8124}
+    assert reachable(flow, 0x2D7C4C, 0x2D8124)
+    for pc in (0x2D7C68, 0x2D7F48, 0x2D810C, 0x2D8118, 0x2D8120):
+        assert not reachable(flow, 0x2D7C4C, 0x2D8124, omit=pc)
+    return {"overlapping_immediate_stores": list(map(hex, stores)),
+            "direct_clear_sites": len(zeros), "direct_copy_sites": len(copies),
+            "clear_overlapping_header_flag": list(map(hex, hits))}
 
 
 def row_layouts(dcp, paths):
@@ -594,6 +812,23 @@ def mapper(dcp, blob, values):
         0xA28: "ubfx r0, r0, #0x10, #7", 0xA2C: "cmp r6, #8",
         0x26FE: "ldr r0, [r0]", 0x2704: "ubfx r0, r0, #0x18, #4",
         0x270A: "str r0, [r5, #0x24]", 0x2720: "bl #0x28cc",
+        0x26E6: "movw r5, #0x6a74", 0x26EC: "movt r5, #0x1000",
+        0x2742: "movw r0, #0x8040", 0x275A: "movt r0, #0x4029",
+        0x275E: "ldr r0, [r0]", 0x2762: "ubfx r0, r0, #0xc, #0xd",
+        0x2766: "str.w r0, [r5, #0x1d0]", 0x276A: "str.w r0, [r5, #0x1cc]",
+        0x28D4: "movw r8, #0x6a74", 0x28D8: "movt r8, #0x1000",
+        0x2BD4: "ldr.w r0, [r8, #0x1d0]", 0x2BDE: "bne #0x2bcc",
+        0x2FB8: "bl #0x3066", 0x2FC4: "b.w #0x3066",
+        0x306E: "movw sb, #0x6a74", 0x3072: "movt sb, #0x1000",
+        0x30D2: "add.w r6, sb, #0x1d0", 0x3108: "addeq.w r0, sb, #0x1cc",
+        0x310C: "ldr r0, [r0]", 0x3120: "movw r8, #0x8020",
+        0x3126: "movt r8, #0x4029", 0x31BA: "ldr.w r0, [sb, #0x1d0]",
+        0x31BE: "str.w r0, [sb, #0x1cc]", 0x31C2: "ldr.w r0, [r8, #0x20]",
+        0x31CA: "ubfx r0, r0, #0xc, #0xd", 0x31D0: "str.w r0, [sb, #0x1d0]",
+        0x31E4: "ldr.w r0, [sb, #0x1cc]", 0x31F8: "ldr.w r0, [sb, #0x1d0]",
+        0x32D2: "add.w r5, sb, #0x1d0", 0x3308: "addeq.w r0, sb, #0x1cc",
+        0x330C: "ldr r0, [r0]", 0x3336: "add.w r1, sb, #0x1d0",
+        0x333E: "addeq.w r1, sb, #0x1cc", 0x3342: "ldr r0, [r1]",
         0x2778: "ldr.w r0, [r6, #0xc34]", 0x277C: "lsls r0, r0, #0xd",
         0x2798: "ldr.w r0, [r6, #0xc34]", 0x279E: "bpl #0x2802",
         0x27A0: "movw r4, #0x1000", 0x27A4: "movt r4, #0x4071",
@@ -612,6 +847,9 @@ def mapper(dcp, blob, values):
         0xF02: "lsls r0, r1", 0xF2A: "ldrb.w r0, [r0, #0x30]",
         0xF22: "movw r0, #0x6840", 0xF26: "movt r0, #0x1000",
         0x24CA: "movw sb, #0", 0x24CE: "movt sb, #0x1000",
+        0x24E0: "mov r5, r0", 0x24E2: "str r1, [sp, #8]",
+        0x24E4: "ldr.w r1, [sb, #0xd70]", 0x24E8: "str r1, [sp, #4]",
+        0x24EA: "ldr.w sl, [sb, #0xd6c]", 0xF2E: "bx lr",
         0x24EE: "ldr.w fp, [sb, #0xc54]", 0x24F6: "cbz r0, #0x2502",
         0x2502: "and r0, fp, #0x1f", 0x2506: "add.w r1, sb, r0, lsl #2",
         0x250A: "ldr.w r5, [r1, #0xc58]", 0x2512: "str r5, [r4, #0x14]",
@@ -707,6 +945,7 @@ def main():
     raw = dcp_file("*/boot/*/usr/standalone/firmware/FUD/DCP.img4")
     assert hashlib.sha256(raw).hexdigest() == DIGEST
     dcp = raw[4096:]
+    target_defaults(dcp)
     module_enable(dcp)
     boot_and_power(dcp)
     reload_routes(dcp)
@@ -719,6 +958,8 @@ def main():
     assert all(sum(lengths) == 4032 for lengths in loads.values())
     print(json.dumps({
         "dcp_sha256": DIGEST,
+        "display_targets": display_targets(dcp),
+        "validity": validity_stores(dcp),
         "loaded_stage_and_power_gates": "verified static references",
         "control_word_in_basic_config": control_word(dcp),
         "rows_per_group_by_timing": layouts,
