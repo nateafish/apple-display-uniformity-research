@@ -73,14 +73,15 @@ def memory(i):
 
 class Sources:
     """Look backwards from uses. Keep alternatives at conditional branches."""
-    def __init__(self, d):
+    def __init__(self, d, *, regions=None):
+        regions = REGIONS if regions is None else tuple(regions)
         md = Cs(CS_ARCH_ARM64, CS_MODE_ARM)
         md.detail = True
         self.ins, edges = {}, {}
-        for start, end in REGIONS:
+        for start, end in regions:
             self.ins.update((i.address, i) for i in md.disasm(d[start:end], start))
             edges.update(cfg(d, start, end))
-        assert len(self.ins) == sum((q-p)//4 for p, q in REGIONS)
+        assert len(self.ins) == sum((q-p)//4 for p, q in regions)
         self.pred = defaultdict(set)
         self.kills = {}
         for p, ends in edges.items():

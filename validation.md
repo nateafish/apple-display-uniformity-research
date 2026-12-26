@@ -2,6 +2,27 @@
 
 先从[研究总图](RESEARCH_MAP.md)定位要核对的结论。这里的复核分为档案检查、按既有数据重算、读暂存二进制做静态检查，以及实际离屏渲染。每项只说明所用材料和通过范围。
 
+## J604 背光的独立复核
+
+在仓库根目录运行以下命令。只需 Python 3 标准库，无需连接 J604。
+
+```sh
+python3 -B scripts/reproduce-bcal-static.py
+```
+
+[脚本](scripts/reproduce-bcal-static.py)交叉核对公开的历史记录、三组轴、样本大小、两个整屏值和 47 种 ADCL 标签的[主机与 DCP 分派表](evidence/local/2026-12-26-bcal/adcl-dispatch.csv)。历史屏幕摘要来自 26D5036g，未重新采集。默认输出 `staged: null`，表示只检查了公开档案。
+
+在 J604 上复核 26D5036l 的软件路径时，用以下命令。第一条跑全部，第二条只核对接收和重装。
+
+```sh
+.venv/bin/python -B scripts/reproduce-bcal-static.py --staged
+.venv/bin/python -B scripts/reproduce-bcal-static.py --staged --group receiver --group reload
+```
+
+本机模式只运行列出的 25 个静态脚本，按来源 `sources`、接收 `receiver`、配置选择 `selection`、重装 `reload` 分组。需要对应的暂存系统文件、已安装的加载器和显示框架、本项目 Python 环境和系统反汇编工具。旧工具库的导入依赖包括 NumPy、Capstone 和 Unicorn，复核不启动模拟器。不读取逐屏原始缓存或实时显示属性，不执行原厂加载器、诊断请求或校准写入。某个脚本失败时列出名称并返回非零，不自动改用其他构建。
+
+2026-12-26 本机运行的公开档案检查和 25 项静态检查均通过。`hardware_adoption: unmeasured` 指明硬件采用状态未经测量。[研究总图](RESEARCH_MAP.md#j604-默认背光与原表恢复)区分了各项检查能回答的问题。
+
 ## 统一入口
 
 ```sh
@@ -27,6 +48,8 @@
 | `public_assets` | 复核公开 26C62 DP855 的两个应用、31 项短请求分派和嵌入式 BLM 包头。复核 J604 板级 `dven` 的 26C60／26D5036g 版间一致性，以及 25G83 五个板型文件的组内一致性。 | 公开资产确认文件与协议边界。J604 SPI 长包的物理接收芯片和本机当前表采用需要额外证据。 |
 
 ## J604 的默认背光和 LEC 行组
+
+`.venv/bin/python -B experiments/bcal_parser_identity_static.py` 核对两组显示和管线接口的对象偏移、四处实参及三段解析代码的全部直接入口。[记录](evidence/local/2026-12-26-bcal/bcal-parser-identity.md)
 
 `.venv/bin/python -B experiments/bcal_indirect_stores_static.py` 核对 310 处间接写入、57 组原子操作及 43 处首参数变址。[记录](evidence/local/2026-12-26-bcal/bcal-indirect-stores.md)
 
