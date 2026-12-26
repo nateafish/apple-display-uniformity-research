@@ -28,6 +28,8 @@
 
 ## J604 的默认背光和 LEC 行组
 
+`.venv/bin/python -B experiments/bcal_lifetimes_static.py` 区分显示记录、整包和模块的生命周期，检查 29 处 BLM 获取、跨对象同偏移写入及 VFTG 时序返回。[记录](evidence/local/2026-12-26-bcal/bcal-lifetimes.md)
+
 `.venv/bin/python -B experiments/bcal_psf_fallback_static.py` 检查资源 6 的 BRC 归属、内建复制和提交长度、两种块 53 覆盖范围及内建表的排列。[记录](evidence/local/2026-12-26-bcal/bcal-psf-fallback.md)
 
 `.venv/bin/python -B experiments/bcal_iboot_adcl_static.py` 静态核对 iBoot 的 ADCL 提供者、面板比对、回退分支和 `chosen` 属性字节长度。[记录](evidence/local/2026-12-26-bcal/bcal-iboot-adcl.md)
