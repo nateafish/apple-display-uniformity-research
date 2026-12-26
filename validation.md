@@ -28,6 +28,8 @@
 
 ## J604 的默认背光和 LEC 行组
 
+`.venv/bin/python -B experiments/bcal_panel_predicate_static.py` 核对 26D5036l 的两套目标表、PCC0DBLC 面板判断和 ADCL 提交后跳过刷新的范围。[记录](evidence/local/2026-12-26-bcal/bcal-panel-predicate.md)
+
 `.venv/bin/python -B experiments/bcal_registration_static.py` 用 26D5036l 暂存 DCP 核对[块 47 登记顺序](evidence/local/2026-12-26-bcal/bcal-registration.md)，追溯 114 处直接登记的分配对象和块号。
 
 `.venv/bin/python -B experiments/bcal_boot_order_static.py` 可单独核对[冷启动默认值与资源 7 的交付顺序](evidence/local/2026-12-26-bcal/bcal-boot-order.md)。读取同摘要的本机暂存 iBoot、DCP，核对首屏模板、命令分派、两种电源状态和时序启用条件。没有运行态读取。
