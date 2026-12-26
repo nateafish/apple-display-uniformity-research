@@ -4,6 +4,8 @@
 
 ## 2026-12-26 · J604 · macOS 27.4（26D5036l）
 
+[RTKit 分开重放的两组参数写到哪里](evidence/local/2026-12-26-bcal/bcal-rtk-tunables.md) · 内屏两组启动表各有 3、36 条记录。两组能分别重放，默认写入窗口和 LEC 分开。
+
 [J604 的通用行表为何不能充当另一份内屏校准](evidence/local/2026-12-26-bcal/bcal-display-roles.md) · iBoot 内屏描述符 `role=0x01000000`。两份外接描述符会绕过 BLM 构造。角色稳定时，44 行通用时序需满足的条件和正常创建 BLM 相冲突。
 
 [退出用户校准时清理的请求和可切换的背光曲线](evidence/local/2026-12-26-bcal/bcal-user-exit.md) · 用户校准退出后的 D106 删除加载请求。可切换的两点备用表归 WPC，三组 17 点写到 `0x900508`。主机复位先走 EAN 擦除，已排除该试验。

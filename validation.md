@@ -28,6 +28,8 @@
 
 ## J604 的默认背光和 LEC 行组
 
+`.venv/bin/python -B experiments/bcal_rtk_tunables_static.py` 在暂存 iBoot、DCP、设备树之间核对内屏 39 条掩码写和两组重放条件。[记录](evidence/local/2026-12-26-bcal/bcal-rtk-tunables.md)
+
 `.venv/bin/python -B experiments/bcal_display_roles_static.py` 核对 iBoot 角色描述符、DCP 的 61 项参数节、BLM 构造前的两个条件及后续重装。[记录](evidence/local/2026-12-26-bcal/bcal-display-roles.md)
 
 `.venv/bin/python -B experiments/bcal_user_exit_static.py` 只读核对退出和复位顺序、D106 的属性名及 WPC 备用曲线的四处写入范围。[记录](evidence/local/2026-12-26-bcal/bcal-user-exit.md)
