@@ -4,6 +4,8 @@
 
 ## 2026-12-26 · J604 · macOS 27.4（26D5036l）
 
+[S3～S6 写出时的样本来源](evidence/local/2026-12-26-bcal/pza-sample-source.md) · 反查 `0x2c98b0` 的写值，S1/S2 和 S3～S6 都从背光对象的同一个内联样本区读取。整屏统计也重读其中的电流组。接收器的空复制分支和冷初始化均不能为本屏的原配置单独选择零表。
+
 [RXTK v1 的记录来源与通用单字写入](evidence/local/2026-12-26-bcal/pza-legacy-writers.md) · 本机加载器和 DCP 的正常 RXTK 解析路径都输出内部版本 2。旧版分槽容纳每组六点、五间隔。通用单字写入另有两处 PCC2DLed 构造，已解析的写入均与 PZA 电流表分开。
 
 [从电流表地址反查第二写入者](evidence/local/2026-12-26-bcal/pza-write-window.md) · 按实写区间核对 PZA 相邻表、固定配置、SFM、BLM M3 行反馈和批量填充，未找到单独覆盖电流表的原厂写入入口。
