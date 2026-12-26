@@ -186,6 +186,17 @@ def targets(d):
     return [hex(p + 4) for p in tags[0x1397]]
 
 
+def tagged_slots(d, tag):
+    marker = struct.pack("<I", 0x80110000 | tag)
+    pos = d.find(marker)
+    slots = {}
+    while pos >= 0:
+        if pos >= 4:
+            slots[pos - 4] = word(d, pos - 4)
+        pos = d.find(marker, pos + 1)
+    return slots
+
+
 def wake_routes(d):
     # Rule out a direct branch into the middle of the timing or wake path.
     bounds = ((0x28F218, 0x291AF4), (0x27F8E8, 0x27FF24))
@@ -207,12 +218,7 @@ def wake_routes(d):
     slot(d, SECONDARY, 0x748, 0x2FE054, 0x614E)
     slot(d, SECONDARY, 0x778, 0x2FDC20, 0x8F6A)
     # All three encoded slots with this discriminator point to the same leaf.
-    marker = struct.pack("<I", 0x801128AF)
-    pos = d.find(marker)
-    slots = {}
-    while pos >= 4:
-        slots[pos - 4] = word(d, pos - 4)
-        pos = d.find(marker, pos + 1)
+    slots = tagged_slots(d, 0x28AF)
     assert slots == {pc: 0x25D680 for pc in (0x877E08, 0x8809F0, 0x89D3D0)}
     verify(d, {
         0x25D680: "mov w0, wzr", 0x25D684: "ret", 0x29031C: "ldr x0, [x19, #0x6330]",
@@ -328,6 +334,160 @@ def control(d):
             "after_0_to_1_to_2": [hex(ctrl + offset), hex(ctrl), hex(ctrl + offset)]}
 
 
+def host_modes(d):
+    """Bind the mode-related AP calls to DCP handlers, without issuing them."""
+    from bcal_hibernate_static import (
+        BASE, DIGEST as KERNEL_SHA, boot_image, inspect, pointer, stub, verify as kverify,
+    )
+    kernel = boot_image()
+    symbols, regions = inspect(kernel)
+    for site, dest, label in ((0x9B404BC, 0xAE8689C, "DCPLink3rpc"),
+                              (0x9B3FC6C, 0xAEA0244, "iomfb_status_from_link")):
+        stub(kernel, site, dest)
+        assert label in symbols[dest]
+    assert "UPPipeAP_H16GSC9late_initEv" in symbols[0x9B1524C]
+    assert "UPPipeAP_H16GSC" in symbols[0x8279060]
+    pointer(kernel, 0x8279470, 0x9B11C3C, 0xF983)
+    kverify(kernel, {
+        0x9B1545C: "mov w1, #1", 0x9B15480: "b #0x9b1150c",
+        0x9B11538: "sturb w1, [x29, #-4]", 0x9B11558: "sub x2, x29, #4",
+        0x9B11568: "mov w3, #4", 0x9B1156C: "mov w5, #4",
+        0x9B11574: "bl #0x9b404bc", 0x9B1157C: "and w0, w8, #1",
+        0x9B11C18: "mov x4, #0", 0x9B11C1C: "mov w5, #0", 0x9B11C38: "b #0x9b404bc",
+        0x9B11C94: "ldur w0, [x29, #-4]", 0x9B11C98: "bl #0x9b3fc6c",
+    })
+    direct, tag_sites = {0x9B1150C: [], 0x9B11C3C: []}, []
+    for lo, hi in regions:
+        for n, (v,) in enumerate(struct.iter_unpack("<I", kernel[lo-BASE:hi-BASE])):
+            p = lo + 4*n
+            if v & 0x7C000000 == 0x14000000:
+                dest = p + 4*(((v & 0x3FFFFFF) ^ 0x2000000) - 0x2000000)
+                if dest in direct:
+                    direct[dest].append(p)
+            if v & 0xFFE00000 == 0xF2E00000 and (v >> 5) & 65535 == 0xF983:
+                tag_sites.append(p)
+    assert direct == {0x9B1150C: [0x9B15480], 0x9B11C3C: []} and not tag_sites
+
+    # Each entry checks a named AP wrapper, its tag construction, a signed
+    # relative jump-table entry, and the destination formed by the DCP thunk.
+    rows = {
+        "A000": (0x9B1150C, 0x9B11560, "late_init_signal", 0x1A013C, 0x3368EC),
+        "A014": (0x9B11AA4, 0x9B11AE0, "is_run_mode_change_pending", 0x1A0544, 0x336024),
+        "A015": (0x9B11B10, 0x9B11B4C, "ready_for_run_mode_change", 0x1A0694, 0x335F84),
+        "A017": (0x9B11BDC, 0x9B11C08, "emergency_shutdown_normal_mode", 0x1A0654, 0x335E54),
+        "A018": (0x9B11C3C, 0x9B11C78, "set_target_run_mode", 0x1A06B4, 0x335DB4),
+    }
+    for tag, (entry, p, name, thunk, dest) in rows.items():
+        assert "UPPipeAP_H16GSC" in symbols[entry] and name in symbols[entry]
+        top, bottom = struct.unpack(">HH", tag.encode("ascii"))
+        kverify(kernel, {p: f"mov w1, #{bottom:#x}", p+4: f"movk w1, #{top:#x}, lsl #16"})
+        # Also count forward adjacent tag loads into the DCPLink opcode argument.
+        pattern = struct.pack("<II", 0x52800001 | (bottom << 5), 0x72A00001 | (top << 5))
+        assert [addr for lo, hi in regions for addr in range(lo, hi - 4, 4)
+                if kernel.startswith(pattern, addr - BASE)] == [p]
+        if tag != "A000":
+            kverify(kernel, {p+8: "mov x2, #0", p+12: "mov w3, #0"})
+        if tag in ("A014", "A015", "A018"):
+            kverify(kernel, {p+16: "mov w5, #4", p+24: "bl #0x9b404bc"})
+        origin, table = ((0x1A0130, 0x1A0FC8) if tag == "A000" else (0x19FFBC, 0x1A0FF0))
+        delta, = struct.unpack_from("<i", d, table + 4*int(tag[-1]))
+        assert origin + delta == thunk
+        verify(d, {
+            thunk: f"adrp x16, #{dest & ~4095:#x}",
+            thunk+4: f"add x16, x16, #{dest & 4095:#x}",
+            thunk+12: "b #0x1a08b0",
+        })
+    verify(d, {
+        0x19FE48: "ldr w23, [x8]", 0x19FE4C: "mov w8, #0xcfd0",
+        0x19FE50: "movk w8, #0xbecd, lsl #16", 0x19FE54: "add w9, w23, w8",
+        0x19FE5C: "add w9, w9, #0x20, lsl #12", 0x19FE60: "lsr w9, w9, #0x10",
+        0x19FE64: "cbnz w9, #0x19fee0", 0x19FE6C: "mov w8, #0x322f",
+        0x19FE70: "movk w8, #0x4130, lsl #16", 0x19FE74: "cmp w23, w8", 0x19FE78: "b.le #0x19ff80",
+        0x19FF80: "mov w8, #0xcfd0", 0x19FF84: "movk w8, #0xbecf, lsl #16",
+        0x19FF88: "add w16, w23, w8", 0x19FF8C: "cmp w16, #9", 0x19FF90: "b.ls #0x1a011c",
+        0x19FF94: "mov w8, #0xced0", 0x19FF98: "movk w8, #0xbecf, lsl #16",
+        0x19FF9C: "add w16, w23, w8", 0x19FFA0: "cmp w16, #9", 0x19FFA4: "b.hi #0x1a08b4",
+        0x19FFB0: "adrp x17, #0x1a0000", 0x19FFB4: "add x17, x17, #0xff0",
+        0x19FFB8: "ldrsw x16, [x17, x16, lsl #2]", 0x19FFBC: "adr x17, #0x19ffbc",
+        0x19FFC0: "add x16, x17, x16", 0x19FFC4: "br x16", 0x1A0124: "adrp x17, #0x1a0000",
+        0x1A0128: "add x17, x17, #0xfc8", 0x1A012C: "ldrsw x16, [x17, x16, lsl #2]",
+        0x1A0130: "adr x17, #0x1a0130", 0x1A0134: "add x16, x17, x16", 0x1A0138: "br x16",
+        0x1A08B0: "mov x24, x16", 0x1A090C: "mov w3, w21", 0x1A0910: "mov w5, w22",
+        0x1A0914: "blraaz x24",
+    })
+    for off, dest, tag in ((0x7B0, 0x30F5C4, 0xDC72), (0x7B8, 0x30F4AC, 0x3C99),
+                           (0x850, 0x261ACC, 0xBA55), (0x870, 0x261A14, 0x8DDC),
+                           (0xAD8, 0x26048C, 0x269E)):
+        slot(d, MAIN, off, dest, tag)
+    slot(d, SECONDARY, 0xE0, 0x301B88, 0x7C6B)
+    slot(d, DISPLAY, 0x530, 0x2960F0, 0xFC49)
+    verify(d, {
+        0x3368EC: "cmp w3, #4", 0x3368F0: "b.hs #0x3368fc", 0x336928: "ldr w8, [x2]",
+        0x336938: "adrp x9, #0xb33000", 0x33693C: "ldr x0, [x9, #0x670]", 0x336944: "and w1, w8, #1",
+        0x336960: "mov x17, #0x10c8", 0x33696C: "movk x16, #0x3b7b, lsl #48",
+        0x336970: "blraa x9, x16", 0x3369A8: "ldrb w1, [x2]", 0x3369BC: "mov x17, #0x10c8",
+        0x3369C8: "movk x16, #0x3b7b, lsl #48", 0x3369CC: "blraa x8, x16",
+        0x303730: "mov w8, #0x3f6a", 0x303734: "add x8, x0, x8", 0x30373C: "strb w1, [x8]",
+        0x3038E4: "mov x17, #0x870", 0x3038F0: "movk x16, #0x8ddc, lsl #48",
+        0x3038F4: "blraa x8, x16", 0x3038F8: "tbnz w0, #0, #0x303958", 0x30393C: "blraa x8, x16",
+        0x261A28: "ldr x16, [x0, #0x10]!", 0x261A38: "ldr x8, [x16, #0xe0]!",
+        0x261A3C: "movk x16, #0x7c6b, lsl #48", 0x261A44: "tbz w0, #0, #0x261a58",
+        0x261A4C: "mov w0, #1", 0x261A6C: "mov x17, #0xad8", 0x261A84: "movk x16, #0x269e, lsl #48",
+        0x301B88: "mov w8, #0x3f53", 0x301B8C: "add x8, x0, x8", 0x301B90: "ldrb w0, [x8]",
+        0x26048C: "ldr x8, [x0, #0x90]", 0x260490: "mov w9, #0x4775", 0x260494: "add x8, x8, x9",
+        0x260498: "ldrb w0, [x8]",
+    })
+    verify(d, {
+        0x336024: "cmp w5, #4", 0x336060: "mov x17, #0x7b0", 0x33606C: "movk x16, #0xdc72, lsl #48",
+        0x336070: "blraa x8, x16", 0x336080: "strb w8, [x19]", 0x30F5C4: "mov w8, #0x3f61",
+        0x30F5C8: "add x8, x0, x8", 0x30F5CC: "ldrb w0, [x8]", 0x335F84: "cmp w5, #4",
+        0x335FF0: "mov x17, #0x7b8", 0x335FFC: "movk x16, #0x3c99, lsl #48",
+        0x336000: "blraa x8, x16", 0x336004: "bl #0x1de370", 0x30F4AC: "mov w8, #0x3f61",
+        0x30F4B4: "ldrb w8, [x8]", 0x30F4B8: "cmp w8, #1", 0x30F4BC: "b.ne #0x30f598",
+        0x30F4DC: "ldr w21, [x0, #0x3eb8]", 0x30F4E4: "cmn w21, #1", 0x30F4E8: "b.eq #0x30f5a4",
+        0x30F4EC: "mov w8, #-1", 0x30F4F0: "str w8, [x19, #0x3eb8]", 0x30F554: "mov w2, w21",
+        0x30F558: "bl #0x30bb4c", 0x30F55C: "cbz w0, #0x30f584", 0x30F580: "bl #0x30938",
+        0x30F58C: "bl #0x2cb9c", 0x30F590: "mov w0, wzr", 0x335E80: "mov x17, #0xa28",
+        0x335E8C: "movk x16, #0xbeee, lsl #48", 0x335E90: "blraa x8, x16",
+        0x335EAC: "mov x17, #0x850", 0x335EB8: "movk x16, #0xba55, lsl #48",
+        0x335EBC: "blraa x8, x16", 0x261ACC: "ret",
+    })
+    verify(d, {
+        0x335DB4: "cmp w5, #4", 0x335DB8: "b.hs #0x335dc4", 0x335DD4: "adrp x8, #0xb33000",
+        0x335DD8: "ldr x20, [x8, #0x670]", 0x335DDC: "mov x19, x4", 0x335DF4: "mov x17, #0xa28",
+        0x335E00: "movk x16, #0xbeee, lsl #48", 0x335E04: "blraa x8, x16", 0x335E0C: "mov x1, x0",
+        0x335E20: "mov x17, #0x7c8", 0x335E2C: "movk x16, #0x1397, lsl #48",
+        0x335E30: "blraa x8, x16", 0x335E34: "bl #0x1de370", 0x335E40: "mov w0, wzr",
+        0x335E44: "str w8, [x19]", 0x30B684: "ldr w2, [x0, #0x3eb4]", 0x30B690: "cmp w2, #4",
+        0x30B694: "b.ne #0x30b6c8", 0x30B698: "ldr x0, [x19, #0x90]", 0x30B6AC: "mov x17, #0x530",
+        0x30B6B8: "movk x16, #0xfc49, lsl #48", 0x30B6BC: "blraa x8, x16",
+        0x30B6C0: "cbz w0, #0x30b6e0", 0x30B6C4: "ldr w2, [x19, #0x3eb4]", 0x30B6DC: "b #0x30b714",
+        0x30B6E4: "adrp x3, #0x842000", 0x30B6F0: "add x3, x3, #0x996", 0x30B704: "mov w0, #0xa",
+        0x30B708: "movk w0, #0x8000, lsl #16", 0x2960F0: "mov w8, #0x6101",
+        0x2960F4: "add x8, x0, x8", 0x2960F8: "ldrb w0, [x8]", 0x2960FC: "ret",
+        0x27F904: "mov w8, #0x60ed", 0x27F908: "mov w20, w1", 0x27F910: "add x24, x0, x8",
+        0x27F914: "strb w1, [x24, #0x14]", 0x27F918: "cbz w1, #0x27facc",
+        0x3101A8: "mov x17, #0x530", 0x3101B4: "movk x16, #0xfc49, lsl #48",
+        0x3101B8: "blraa x8, x16", 0x3101BC: "cbz w0, #0x310100",
+    })
+    assert tagged_slots(d, 0xBA55) == {p: 0x261ACC for p in (0x8772F0, 0x87FA00, 0x89C8C8)}
+    assert tagged_slots(d, 0x1397) == {0x877268: 0x261B74, 0x87F978: 0x30B674, 0x89C840: 0x261B74}
+    assert tagged_slots(d, 0x3B7B) == {0x880278: 0x303710}
+    verify(d, {0x261B74: "mov w0, #0xb", 0x261B78: "movk w0, #0x8000, lsl #16",
+               0x261B7C: "ret"})
+    assert d.startswith(b"IOMFB Cannot switch to normal mode without timings enabled", 0x842996)
+    ready = cfg(d, 0x30F4AC, 0x30F5C4)
+    mandatory(ready, 0x30F4AC, 0x30F558, 0x30F4B4, 0x30F4DC, 0x30F4F0)
+    mandatory(ready, 0x30F580, 0x30F5C0, 0x30F590)
+    mandatory(ready, 0x30F584, 0x30F5C0, 0x30F590)
+    assert 0x60ED + 0x14 == 0x6101 and 0x10 + 0x3F53 == 0x3F63
+    timings = cfg(d, 0x27F8E8, 0x27FF24)
+    mandatory(timings, 0x27F8E8, 0x27FAF8, 0x27F914)
+    assert not reachable(timings, 0x27FAF8, 0x27F914)
+    return {"kernel_sha256": KERNEL_SHA, "methods": {t: r[2] for t, r in rows.items()},
+            "A018_input_bytes": 0, "A018_runtime_call": "unmeasured"}
+
+
 def main():
     if not __debug__:
         raise RuntimeError("Run with assertions enabled.")
@@ -338,7 +498,7 @@ def main():
     power_order(d)
     print(json.dumps({"check": "PASS", "static_only": True, "dcp_sha256": DIGEST,
                       "literal_store_counts": counts, "target_call_sites_before_pruning": targets(d),
-                      "wake": wake_routes(d),
+                      "wake": wake_routes(d), "host": host_modes(d),
                       "relative_write_read_write_if_unchanged": control(d),
                       "hardware_adoption": "unmeasured"}, indent=2))
 

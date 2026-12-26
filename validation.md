@@ -49,7 +49,7 @@ python3 -B scripts/reproduce-bcal-static.py
 
 ## J604 的默认背光和 LEC 行组
 
-`.venv/bin/python -B experiments/bcal_stream_phases_static.py` 核对 5 处目标模式请求、3 个恒返零的表项、唤醒分支及控制字的读写偏移。[记录](evidence/local/2026-12-26-bcal/bcal-stream-phases.md)
+`.venv/bin/python -B experiments/bcal_stream_phases_static.py` 核对主机 5 个具名方法与 DCP 分派、5 处应用目标模式的请求、唤醒条件和控制字的读写偏移。[记录](evidence/local/2026-12-26-bcal/bcal-stream-phases.md)
 
 `.venv/bin/python -B experiments/bcal_parser_identity_static.py` 核对两组显示和管线接口的对象偏移、四处实参及三段解析代码的全部直接入口。[记录](evidence/local/2026-12-26-bcal/bcal-parser-identity.md)
 
