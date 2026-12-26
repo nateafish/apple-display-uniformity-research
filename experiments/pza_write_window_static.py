@@ -12,7 +12,7 @@ from bcal_direction import dcp_file
 from pza_access import decode
 from pza_m3 import image
 from pza_stream_calls import BULK, DIRECT, callers
-from pza_switch_paths import TEXT, thumb_terms
+from pza_switch_paths import A64, TEXT, thumb_terms
 from pza_timing_override import spans, verify
 
 DIGEST = "2b9a8266d6d3865d407020b47f3f878a4b2b000bcef7cef462d625691ad2aff8"
@@ -268,6 +268,30 @@ def blm_bulk_ranges(dcp):
     print("BLM bulk: 38 bounded calls, 6 legacy RXTK-v1 lengths left dynamic")
 
 
+def timing_writer_reference(dcp):
+    verify(
+        dcp,
+        {
+            0x24C9EC: "str x0, [x19, #0x38]",
+            0x24CD00: "bl #0x2b144",
+            0x246634: "ldr x0, [x19, #0x30]",
+            0x249CB4: "ldr x0, [x19, #0x30]",
+        },
+    )
+    assert struct.unpack_from("<II", dcp, 0x87C3E0) == (0x2AC2B8, 0x80319804)
+    A64.skipdata = True
+    loads = [
+        (pc, mnemonic, args)
+        for pc, _, mnemonic, args in A64.disasm_lite(dcp[0x23C000:0x24F300], 0x23C000)
+        if mnemonic.startswith("ld") and args.endswith(", #0x38]")
+    ]
+    assert loads == [
+        (0x24CCF8, "ldr", "x0, [x19, #0x38]"),
+        (0x24CF00, "ldr", "w11, [x21, #0x38]"),
+    ]
+    print("Timing module: sole direct +0x38 pointer load is on the release path")
+
+
 def main():
     firmware = dcp_file("*/boot/*/usr/standalone/firmware/FUD/DCP.img4")
     assert hashlib.sha256(firmware).hexdigest() == DIGEST, "unsupported staged DCP"
@@ -281,6 +305,7 @@ def main():
     dcp_address_scan(dcp)
     generated_writer_ranges(dcp)
     blm_bulk_ranges(dcp)
+    timing_writer_reference(dcp)
 
 
 if __name__ == "__main__":
