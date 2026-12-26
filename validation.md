@@ -28,6 +28,8 @@
 
 ## J604 的默认背光和 LEC 行组
 
+`.venv/bin/python -B experiments/bcal_hibernate_static.py` 与 `.venv/bin/python -B experiments/bcal_loader_sources_static.py` 核对本机静态驱动的休眠分支、显示服务注册、两切片 52 行预设与 BCAL 提交条件。[记录](evidence/local/2026-12-26-bcal/bcal-hibernate.md)
+
 `.venv/bin/python -B experiments/bcal_validity_writers_static.py` 核对 BLM 表头范围、整段复位、块 47 附件长度和全部一般返回。[记录](evidence/local/2026-12-26-bcal/bcal-validity-writers.md)
 
 `.venv/bin/python -B experiments/bcal_vendor_replay_static.py` 与 `.venv/bin/python -B experiments/bcal_iboot_vendor_static.py` 分别核对两槽处理、Expert 索引重读与厂商刷新，以及内屏描述符、资源回执和索引表。[记录](evidence/local/2026-12-26-bcal/bcal-vendor-replay.md)

@@ -4,6 +4,8 @@
 
 ## 2026-12-26 · J604 · macOS 27.4（26D5036l）
 
+[休眠恢复时谁请求原厂校准，哪些请求会重送 BCAL](evidence/local/2026-12-26-bcal/bcal-hibernate.md) · 休眠恢复状态 2 可触发主机请求。J604 默认来源为 2、3、4，普通请求本身不会强制加载器提交 BCAL。
+
 [两组留空、清有效位和重新初始化 BLM 的区别](evidence/local/2026-12-26-bcal/bcal-validity-writers.md) · 块 47 成功必置有效，两组同时留空会被拒绝。另核 1,834 处存储与 39 处批量操作，已定位的整段复位只在冷初始化。
 
 [厂商包先到，逐屏 BCAL 还能接管背光吗](evidence/local/2026-12-26-bcal/bcal-vendor-replay.md) · 同一资源批中 13 先于 7，厂商索引可触发缓存重配。厂商包没有 BCAL 也能再次使用本屏已接收的 BCAL。
