@@ -28,6 +28,8 @@
 
 ## J604 的默认背光和 LEC 行组
 
+`.venv/bin/python -B experiments/bcal_receipt_conditions_static.py` 核对块 47 的 56 处读取、33 处条件跳转和本屏历史样本长度。[记录](evidence/local/2026-12-26-bcal/bcal-receipt-conditions.md)
+
 `.venv/bin/python -B experiments/bcal_manager_slots_static.py` 核对管理器八项操作、93 张匹配方法表、逐块缓冲区和链表移除的实际范围。[记录](evidence/local/2026-12-26-bcal/bcal-manager-slots.md)
 
 `.venv/bin/python -B experiments/bcal_system_type_static.py` 核对两处类型读取、备用 PCC 模式、LTM 资源分支、块 47 登记和上电写值。[记录](evidence/local/2026-12-26-bcal/bcal-system-type.md)

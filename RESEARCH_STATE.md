@@ -1,5 +1,20 @@
 # RESEARCH_STATE
 
+## 12 月 26 日 23:07（北京时间）｜J604 原厂背光的选择与恢复
+
+**J604 可以在初始化时写入默认值 `13860`，后续仍能装回本屏的 `20646` 和分区表。当前没有已证实的日用开关。** 目标是保留动态局部调光，优先找到可恢复的关闭入口。整块回退可以作为第一步，精细目标仍是只停用 S3～S6，保留原 A、`20646`、S1/S2 和原统计。以下静态核对以 26D5036l 为准，对应块 47。25G83 的同类接收器登记为块 46。
+
+| 环节 | 原厂代码的动作 | 对实机关闭的影响 |
+| --- | --- | --- |
+| 启动和逐屏包 | [默认背光可先于资源 7](evidence/local/2026-12-26-bcal/bcal-boot-order.md)配置。厂商[资源 13](evidence/local/2026-12-26-bcal/bcal-vendor-replay.md)与资源 7 分槽保存。主机关闭全量加载时，[DCP 仍可处理 BCAL](evidence/local/2026-12-26-bcal/bcal-adcl-dispatch.md)。 | 主机跳过 BCAL 不能覆盖 iBoot 交付。整包缺失还会影响[原屏 PSF 数据](evidence/local/2026-12-26-bcal/bcal-psf-fallback.md)。 |
+| 块 47 和有效位 | [登记和分派](evidence/local/2026-12-26-bcal/bcal-manager-slots.md)中的直接路径和加锁路径都能送到同一接收器。[56 处读取和 33 处条件跳转](evidence/local/2026-12-26-bcal/bcal-receipt-conditions.md)表明，固定合法原包和屏幕行列后，活动标志决定能否接收。 | 成功会置有效。活动时先清软件有效位再拒收，硬件还可能保留旧表。[整包解析成功](evidence/local/2026-12-26-bcal/bcal-adcl-result.md)也无法确认块 47 成功。 |
+| 两组空间补偿 | [本屏记录](evidence/local/2026-12-26-bcal/pza-sample-source.md)的两组和统计共用内联样本。`0x6b4010[5:2]` 初次配置跟随同一有效字节，未能独立命名四位。 | 现有证据没有把某一位或四位全清与“只跳过空间补偿”对应起来。`13860` 分支会一并更换整屏值和统计输入。 |
+| 重装与恢复 | [断电和重启时序](evidence/local/2026-12-26-bcal/bcal-lifetimes.md)保留软件有效位。完整重配、部分厂商刷新和[唤醒静态重装](evidence/local/2026-12-26-bcal/lec-axis-consumer.md)都可能再用缓存。 | 只在开机切换一次可能被后续重配覆盖。停用须覆盖重装到首个作业之前的路径，恢复须确认原表重新提交并被采用。 |
+
+本屏两条配置路径能产生相同的五个 Mapper 行组参数字，保留 36 行时序有静态依据。仍缺少在默认状态下实际出图、动态局部调光和恢复原表的实机证据。照片与校准表的空间相似性无法确认哪侧实收峰值电流更大。此次只检查静态代码和存档，没有执行停用或恢复操作。
+
+[研究总图](RESEARCH_MAP.md) · [本机记录与逐项证据](LOCAL_RESULTS.md) · [复核命令](validation.md)
+
 ## 12 月 26 日 10:00（北京时间）｜副线证据校正
 
 依据 12 月 25 日 21:56 的优先级调整，此项目只做每日低成本核查，不占用微博智搜主线。未见新增本机 Codex 结果或可改变既有结论的原生接口。复核 [Peeknext Keypress 原始实现](https://github.com/peeknext/keypress/blob/main/keypress.c#L186-L236) 和 [计时循环](https://github.com/peeknext/keypress/blob/main/keypress.c#L332-L409)，先前 20.5/37.7 ms 的 P95 测的是合成键入到截屏像素变化，不是面板出光。已在 [LX-08](https://github.com/nateafish/apple-display-uniformity-research/blob/73fea84a25442c16cb994fcccf7b900f5fb55275/LOCAL_EXPERIMENTS.md#lx-08当前最高优先遮罩延迟究竟来自直送丢失还是合成负担) 修正描述，并保留必要时才采用的独立光学测量参考；不追加本机实验或采购。下一次仍以正常可用的原生空间处理或新实机证据为优先，无新线索不重复旧实验。

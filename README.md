@@ -5,7 +5,7 @@
 先看 [J604 研究总图](RESEARCH_MAP.md) 和 [本机复核入口](validation.md)。硬件、原生 RGB 和软件光学证据的上下游关系在总图维护，原始实验在 [本机结果](LOCAL_RESULTS.md)，新增研究保留在 [研究日志](RESEARCH_STATE.md) 和 [接口记录](INTERFACES.md)。
 
 - **原生 RGB 路线**：`ABG` 与宿主非合成增益图，先核对[目标内屏能力](experiments/display-gainmap-capability.c)，再找正常系统内容的生产路径。不能把 `CAGainMapLayer.contents` 当数据上传；[离屏阴性对照](experiments/carenderer-gainmap-layer.m)显示普通位图仍是叠色。
-- **原生背光路线**：[J604 本机逐屏原厂记录](evidence/local/2026-12-20-bcal/README.md)含 56 × 36 区的 `BCAL`，已与两组白场照片对照，尚未确认当前应用状态。分区表有真实接收器，但在背光微控制器开启时被拒绝，不是日常实时 setter。与面板的 `DUCl` 位置网格分开记录。
+- **原生背光路线**见 [J604 逐屏原厂记录](evidence/local/2026-12-20-bcal/README.md)与[当前关闭和恢复条件](RESEARCH_STATE.md)。初始化能先写 `13860`，原表随后仍可重装。[块 47](evidence/local/2026-12-26-bcal/bcal-receipt-conditions.md)在活动时先清软件有效位再拒收。尚未找到保留动态局部调光的可逆开关。
 - **逐屏二维网格**：`DUCl` 从显示服务初始化时建立的产品属性提供器读取数据，再核对面板身份。身份不符会拒绝；尚未定位加密签名核验或用户写入路径。[调用链](https://github.com/nateafish/apple-display-uniformity-research/blob/a104da9bef62b0dad750f06f236395f7f35e38e8/INTERFACES.md)
 - **内容相关的像素补偿**：`PCC/BRC` 重建背光后校正像素，与背光分区偏移和固定均匀度网格不同。两份 M4 镜像嵌入同样的 PSF 数据，固件也有独立校准输入处理；尚未确认内屏实际使用的供数支路。[静态证据](https://github.com/nateafish/apple-display-uniformity-research/blob/835777275e11f1ec4a16af9d0a78c0e75bf63ebf/INTERFACES.md)
 - **可先验证的替代路线**：Core Animation 背景颜色矩阵已验证自有图层的 [二维 RGB 位图](experiments/carenderer-rgb-zones.m)、[P3 换基](experiments/carenderer-color-basis.m) 和浮点高光。[本机独立窗口实验](LOCAL_RESULTS.md)已在 26D5036g 上验证跨进程 SDR 空间衰减的合成读数，单窗要修正三张蒙版的叠放权重。尚待相机复拍与动态开销验证。
