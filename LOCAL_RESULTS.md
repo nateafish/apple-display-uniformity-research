@@ -4,6 +4,8 @@
 
 ## 2026-12-26 · J604 · macOS 27.4（26D5036l）
 
+[参考预设在 LED 上电时改变两个输入](evidence/local/2026-12-26-bcal/bcal-preset-led.md) · 块 62 和 EAN 同用一字节。LED 上电按它选择两个计算条件，已追到一个标量修正和曲线，后续 BLM 仍可按原有效位重装。
+
 [关屏再开会保留哪份校准](evidence/local/2026-12-26-bcal/bcal-lifetimes.md) · 请求 2、资源 7、BCAL 的状态分属三层。29 处 BLM 获取点里，时序开关不重建背光模块。正常关电会预先登记分区重装。
 
 [跳过整份 ADCL 还会影响光场重建](evidence/local/2026-12-26-bcal/bcal-psf-fallback.md) · 资源 6 可先为 BRC 写入 2560 项，目标 5 计算 2016 项的提交长度。跳过全部逐屏来源会同时影响光场系数。

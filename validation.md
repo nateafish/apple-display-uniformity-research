@@ -28,6 +28,8 @@
 
 ## J604 的默认背光和 LEC 行组
 
+`.venv/bin/python -B experiments/bcal_preset_led_static.py` 核对主机预设块 62、DCP 上电两轮顺序和 LED 小核的两条消费路径。[记录](evidence/local/2026-12-26-bcal/bcal-preset-led.md)
+
 `.venv/bin/python -B experiments/bcal_lifetimes_static.py` 区分显示记录、整包和模块的生命周期，检查 29 处 BLM 获取、跨对象同偏移写入及 VFTG 时序返回。[记录](evidence/local/2026-12-26-bcal/bcal-lifetimes.md)
 
 `.venv/bin/python -B experiments/bcal_psf_fallback_static.py` 检查资源 6 的 BRC 归属、内建复制和提交长度、两种块 53 覆盖范围及内建表的排列。[记录](evidence/local/2026-12-26-bcal/bcal-psf-fallback.md)
