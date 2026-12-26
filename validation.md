@@ -28,6 +28,8 @@
 
 ## J604 的默认背光和 LEC 行组
 
+`.venv/bin/python -B experiments/bcal_iboot_adcl_static.py` 静态核对 iBoot 的 ADCL 提供者、面板比对、回退分支和 `chosen` 属性字节长度。[记录](evidence/local/2026-12-26-bcal/bcal-iboot-adcl.md)
+
 `.venv/bin/python -B experiments/bcal_adcl_dispatch_static.py` 比对 DCP、两个主机切片的 47 种标签、已归档的四种本屏记录、加载阶段字段和整包迭代分支。[记录](evidence/local/2026-12-26-bcal/bcal-adcl-dispatch.md)
 
 `.venv/bin/python -B experiments/bcal_hibernate_static.py` 与 `.venv/bin/python -B experiments/bcal_loader_sources_static.py` 核对本机静态驱动的休眠分支、显示服务注册、两切片 52 行预设与 BCAL 提交条件。[记录](evidence/local/2026-12-26-bcal/bcal-hibernate.md)

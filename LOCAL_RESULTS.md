@@ -4,6 +4,8 @@
 
 ## 2026-12-26 · J604 · macOS 27.4（26D5036l）
 
+[iBoot 允许 ADCL 回退时仍能把原包交给 DCP](evidence/local/2026-12-26-bcal/bcal-iboot-adcl.md) · `ADCL` 在八项描述符中独有回退许可。面板比对的回退保留原载荷，资源 7 仍可送出。`load-status` 与回退列表的顺序和长度不同。
+
 [同一份校准包在 DCP 和主机上会处理哪些记录](evidence/local/2026-12-26-bcal/bcal-adcl-dispatch.md) · 两端识别同一批 47 种标签。主机查全量标志的 8 种和 DCP 查的 25 种没有重叠。DCP 的非全量路径仍可提交 BCAL、PSFA 和 PSFM。
 
 [休眠恢复时谁请求原厂校准，哪些请求会重送 BCAL](evidence/local/2026-12-26-bcal/bcal-hibernate.md) · 休眠恢复状态 2 可触发主机请求。J604 默认来源为 2、3、4，普通请求本身不会强制加载器提交 BCAL。
