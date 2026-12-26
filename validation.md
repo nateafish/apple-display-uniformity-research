@@ -28,6 +28,8 @@
 
 ## J604 的默认背光和 LEC 行组
 
+`.venv/bin/python -B experiments/bcal_registration_static.py` 用 26D5036l 暂存 DCP 核对[块 47 登记顺序](evidence/local/2026-12-26-bcal/bcal-registration.md)，追溯 114 处直接登记的分配对象和块号。
+
 `.venv/bin/python -B experiments/bcal_boot_order_static.py` 可单独核对[冷启动默认值与资源 7 的交付顺序](evidence/local/2026-12-26-bcal/bcal-boot-order.md)。读取同摘要的本机暂存 iBoot、DCP，核对首屏模板、命令分派、两种电源状态和时序启用条件。没有运行态读取。
 
 `.venv/bin/python -B experiments/lec_axis_consumer_static.py` 可单独核对 26D5036l 的[BCAL 回退和 M3 启用](evidence/local/2026-12-26-bcal/lec-axis-consumer.md)。脚本需同摘要的本机暂存启动 DCP 和仓库已有的 Python 依赖。它解析 13 份内建显示配置，核对有效字节的写入和清零范围，从归档比较结果取得四项相等标志，输出行数、区码长度和推算的五个参数字。它不查询当前显示状态，也不执行固件。此项独立于上面的统一入口。
