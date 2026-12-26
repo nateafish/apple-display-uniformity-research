@@ -23,7 +23,7 @@ LED = 0x87D2B8
 FB = "/System/Library/PrivateFrameworks/IOMobileFramebuffer.framework/Versions/A/IOMobileFramebuffer"
 
 
-def host_preset():
+def framework():
     # Use symbol-relative offsets. The dyld shared cache may have a different slide.
     lines = subprocess.check_output(["/usr/bin/dyld_info", "-disassemble", FB], text=True)
     labels, ins = {}, {}
@@ -37,6 +37,11 @@ def host_preset():
             if symbol:
                 labels[symbol], symbol = addr, None
             ins[addr] = " ".join(body.split())
+    return labels, ins
+
+
+def host_preset():
+    labels, ins = framework()
     p = labels["_IOMobileFramebufferSetPreset"]
     b = labels["_IOMobileFramebufferSetBlock"]
     assert ins[b+4] == "ldr x6, [x0, #0xf58]"
