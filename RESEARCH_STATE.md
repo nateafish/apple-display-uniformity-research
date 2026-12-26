@@ -1,5 +1,9 @@
 # RESEARCH_STATE
 
+## 12 月 26 日 10:00（北京时间）｜副线证据校正
+
+依据 12 月 25 日 21:56 的优先级调整，此项目只做每日低成本核查，不占用微博智搜主线。未见新增本机 Codex 结果或可改变既有结论的原生接口。复核 [Peeknext Keypress 原始实现](https://github.com/peeknext/keypress/blob/main/keypress.c#L186-L236) 和 [计时循环](https://github.com/peeknext/keypress/blob/main/keypress.c#L332-L409)，先前 20.5/37.7 ms 的 P95 测的是合成键入到截屏像素变化，不是面板出光。已在 [LX-08](https://github.com/nateafish/apple-display-uniformity-research/blob/73fea84a25442c16cb994fcccf7b900f5fb55275/LOCAL_EXPERIMENTS.md#lx-08当前最高优先遮罩延迟究竟来自直送丢失还是合成负担) 修正描述，并保留必要时才采用的独立光学测量参考；不追加本机实验或采购。下一次仍以正常可用的原生空间处理或新实机证据为优先，无新线索不重复旧实验。
+
 ## 当前结论与恢复点（12 月 25 日 21:40，北京时间）
 
 **最新一轮：** 21:40 找到真实 macOS 桌面应用改善延迟的近期 A/B，但与现有遮罩须严格区分。zgx 项目固定 [09144063fa55 的验证文档](https://github.com/zeronsh/zgx/blob/09144063fa556483ee681b65a718fa723e00abaa/docs/validation.md#macos-scrolling-on-screen-against-appkit)（M5/macOS 26，120 Hz，12/11，3轮交错）：同一 UI 使用 CAMetalLayer drawables 的稳定滚动 p50 25.8 ms，静态瓦片更新路径 13.5 ms，AppKit 13.9 ms；drawables 掉帧反而更少。公开呈现日志解释为应用快速完成绘制但有两帧排在前方；第二组同应用提前交付的时点由 2 ms 改 5 ms 后，四轮中稳定滚动 p50 18.1→12.8 ms，遗漏刷新数中位112→7.5；安静机器上的额外扫参也支持更早交付，但仍是特定应用和显示设备。其 [Python runner](https://github.com/zeronsh/zgx/blob/09144063fa556483ee681b65a718fa723e00abaa/scripts/macos_scroll_probe.py) 使用相同滚动轨迹、交错各路径；核对 [Swift 实现 L95–100、144–159](https://github.com/zeronsh/zgx/blob/09144063fa556483ee681b65a718fa723e00abaa/scripts/macos_scroll_probe.swift#L95-L159)，实际使用 ScreenCaptureKit 窗口独立捕获，取 displayTime 和内容编码，不是无捕获的实际出光时间；验证文档甚至将前台出现其他叠层的运行重试。因此不能套用这些数值当 C109 的普通桌面额外延迟，也不能建议遮罩用 5 ms 定时器（静态遮罩没有不断提交的新帧，控制的是前台应用的交付时序）。作者的 [独立捕获扰动测试](https://github.com/zeronsh/zgx/blob/09144063fa556483ee681b65a718fa723e00abaa/docs/benchmarking.md#frame-pacing-a-capture-changes-it) 此前已记录，说明不应直接照搬该测量。实际价值是证实更流畅的帧间距可与更慢的响应并存，且将延迟优化限定为排队和前台渲染调度；保留 C109 一次性缓存策略、不要为寻求低延迟改成每帧 Metal。现有 LX08 的不录屏、同进程配对测量已覆盖这一点，不新增重复实验。本轮查 macOS 普通独立硬件叠层正常分配未找到新入口；本机结果未改变，无设备操作。下一轮回到空间原生补偿或其他有新证据的 macOS 输出机制，而不是继续逐项比较应用滚动框架。
