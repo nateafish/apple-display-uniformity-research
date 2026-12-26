@@ -4,6 +4,8 @@
 
 ## 2026-12-26 · J604 · macOS 27.4（26D5036l）
 
+[跳过整份 ADCL 还会影响光场重建](evidence/local/2026-12-26-bcal/bcal-psf-fallback.md) · 资源 6 可先为 BRC 写入 2560 项，目标 5 计算 2016 项的提交长度。跳过全部逐屏来源会同时影响光场系数。
+
 [iBoot 允许 ADCL 回退时仍能把原包交给 DCP](evidence/local/2026-12-26-bcal/bcal-iboot-adcl.md) · `ADCL` 在八项描述符中独有回退许可。面板比对的回退保留原载荷，资源 7 仍可送出。`load-status` 与回退列表的顺序和长度不同。
 
 [同一份校准包在 DCP 和主机上会处理哪些记录](evidence/local/2026-12-26-bcal/bcal-adcl-dispatch.md) · 两端识别同一批 47 种标签。主机查全量标志的 8 种和 DCP 查的 25 种没有重叠。DCP 的非全量路径仍可提交 BCAL、PSFA 和 PSFM。

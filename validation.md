@@ -28,6 +28,8 @@
 
 ## J604 的默认背光和 LEC 行组
 
+`.venv/bin/python -B experiments/bcal_psf_fallback_static.py` 检查资源 6 的 BRC 归属、内建复制和提交长度、两种块 53 覆盖范围及内建表的排列。[记录](evidence/local/2026-12-26-bcal/bcal-psf-fallback.md)
+
 `.venv/bin/python -B experiments/bcal_iboot_adcl_static.py` 静态核对 iBoot 的 ADCL 提供者、面板比对、回退分支和 `chosen` 属性字节长度。[记录](evidence/local/2026-12-26-bcal/bcal-iboot-adcl.md)
 
 `.venv/bin/python -B experiments/bcal_adcl_dispatch_static.py` 比对 DCP、两个主机切片的 47 种标签、已归档的四种本屏记录、加载阶段字段和整包迭代分支。[记录](evidence/local/2026-12-26-bcal/bcal-adcl-dispatch.md)
