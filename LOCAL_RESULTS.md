@@ -4,6 +4,8 @@
 
 ## 2026-12-26 · J604 · macOS 27.4（26D5036l）
 
+[厂商包先到，逐屏 BCAL 还能接管背光吗](evidence/local/2026-12-26-bcal/bcal-vendor-replay.md) · 同一资源批中 13 先于 7，厂商索引可触发缓存重配。厂商包没有 BCAL 也能再次使用本屏已接收的 BCAL。
+
 [ADCL 提交后的跳过条件还用于识别 OLED 设备](evidence/local/2026-12-26-bcal/bcal-panel-predicate.md) · 这个条件同时用于 OLED 设备的缩放检查。J604 两套目标表的低位初值均为零，跳过当次刷新也不会撤回已提交的 BCAL。
 
 [块 47 的登记顺序与同号处理器](evidence/local/2026-12-26-bcal/bcal-registration.md) · 114 处直接登记对应 109 种块号，只有 13、14、123 多次构造。块 47 唯一的设置处理器由 BLM 登记。管理器为空会跳过同段 15 个背光块。
