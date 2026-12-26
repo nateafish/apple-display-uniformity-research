@@ -2,6 +2,10 @@
 
 按上下游查证据见 [研究总图](RESEARCH_MAP.md)，复跑入口见 [验证记录](validation.md)。本页按时间索引已完成的本机实验和相关发行包核对。Dot 的待验证问题见 [LOCAL_EXPERIMENTS.md](LOCAL_EXPERIMENTS.md)。
 
+## 2026-12-26 · J604 · macOS 27.4（26D5036l）
+
+[S3～S6 写表前的回调与配置分派](evidence/local/2026-12-26-bcal/pza-writer-dispatch.md) · S1/S2 写完后的回调只拿到已写出的偏移和值。随后打包器从原背光对象重读 A。唤醒创建的时序写入对象仍使用原流，完整配置的另一静态方法项直接返回。已定位的两条正常路径共用原背光对象、配置流和打包器，未找到独立的电流组补零输入。
+
 ## 2026-12-24 · J604 · macOS 27.4（26D5036l）
 
 [背光 SPI 的连接器与屏侧接收器](evidence/local/2026-12-24-bcal/j604-board-spi-connector.md) · 旧款 A2485 板图把背光 SPI 和同步线接到背光排线，把 TCON SPI 接到 eDP 排线。A3112 原厂图定位了背光接头，公开同代屏侧照片仍无法辨认接收芯片或走线。复核了后续辨认长包所需的 Mapper 包头和既有包长。
