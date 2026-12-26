@@ -12,7 +12,7 @@
 
 [同一份校准包在 DCP 和主机上会处理哪些记录](evidence/local/2026-12-26-bcal/bcal-adcl-dispatch.md) · 两端识别同一批 47 种标签。主机查全量标志的 8 种和 DCP 查的 25 种没有重叠。DCP 的非全量路径仍可提交 BCAL、PSFA 和 PSFM。
 
-[休眠恢复时谁请求原厂校准，哪些请求会重送 BCAL](evidence/local/2026-12-26-bcal/bcal-hibernate.md) · 休眠恢复状态 2 可触发主机请求。J604 默认来源为 2、3、4，普通请求本身不会强制加载器提交 BCAL。
+[休眠恢复时谁请求原厂校准，哪些请求会重送 BCAL](evidence/local/2026-12-26-bcal/bcal-hibernate.md) · 休眠恢复状态 2 可触发主机请求。J604 默认按 FDR、系统文件、EAN 的顺序取数。两处提示共用文案，三路走同一 BCAL 条件。普通请求本身不会强制提交。
 
 [两组留空、清有效位和重新初始化 BLM 的区别](evidence/local/2026-12-26-bcal/bcal-validity-writers.md) · 块 47 成功必置有效，两组同时留空会被拒绝。另核 1,834 处存储与 39 处批量操作，已定位的整段复位只在冷初始化。
 
