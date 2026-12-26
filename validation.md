@@ -28,6 +28,8 @@
 
 ## J604 的默认背光和 LEC 行组
 
+`.venv/bin/python -B experiments/bcal_adcl_dispatch_static.py` 比对 DCP、两个主机切片的 47 种标签、已归档的四种本屏记录、加载阶段字段和整包迭代分支。[记录](evidence/local/2026-12-26-bcal/bcal-adcl-dispatch.md)
+
 `.venv/bin/python -B experiments/bcal_hibernate_static.py` 与 `.venv/bin/python -B experiments/bcal_loader_sources_static.py` 核对本机静态驱动的休眠分支、显示服务注册、两切片 52 行预设与 BCAL 提交条件。[记录](evidence/local/2026-12-26-bcal/bcal-hibernate.md)
 
 `.venv/bin/python -B experiments/bcal_validity_writers_static.py` 核对 BLM 表头范围、整段复位、块 47 附件长度和全部一般返回。[记录](evidence/local/2026-12-26-bcal/bcal-validity-writers.md)
