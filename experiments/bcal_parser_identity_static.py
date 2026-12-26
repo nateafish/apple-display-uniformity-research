@@ -20,7 +20,7 @@ BODIES = ((0x1B675C, 0x1B6EF4), (0x1B7304, 0x1B7670), (0x1C4484, 0x1C6BE4))
 SENDERS = ((0x2FC9DC, 0x2FCB80), (0x2FF144, 0x2FF888), (0x2FF888, 0x2FFB08))
 
 
-def incoming(d):
+def external_edges(d, bodies):
     # Include conditional branches to an interior instruction, not only BL
     # to the prologue. ADR and ADRP/ADD pairs are checked separately.
     edges = {}
@@ -37,8 +37,13 @@ def incoming(d):
                 continue
             sign = 1 << (bits-1)
             dest = pc + 4*(((field & (2*sign-1)) ^ sign) - sign)
-            if any(a <= dest < b and not a <= pc < b for a, b in BODIES):
+            if any(a <= dest < b and not a <= pc < b for a, b in bodies):
                 edges[pc] = dest
+    return edges
+
+
+def incoming(d):
+    edges = external_edges(d, BODIES)
     assert edges == {
         0x2FCB4C: 0x1C4484, 0x2FF98C: 0x1C4484,
         0x1C4680: 0x1B675C, 0x2FF4C4: 0x1B675C, 0x2FF5A4: 0x1B675C,

@@ -30,7 +30,7 @@ GROUPS = {
         "bcal_boot_keys", "bcal_rtk_tunables", "bcal_psf_fallback", "bcal_user_exit",
         "bcal_preset_led",
     ),
-    "reload": ("bcal_lifetimes", "lec_axis_consumer"),
+    "reload": ("bcal_lifetimes", "lec_axis_consumer", "bcal_stream_phases"),
 }
 
 

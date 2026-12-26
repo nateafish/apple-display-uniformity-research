@@ -19,9 +19,9 @@ python3 -B scripts/reproduce-bcal-static.py
 .venv/bin/python -B scripts/reproduce-bcal-static.py --staged --group receiver --group reload
 ```
 
-本机模式只运行列出的 25 个静态脚本，按来源 `sources`、接收 `receiver`、配置选择 `selection`、重装 `reload` 分组。需要对应的暂存系统文件、已安装的加载器和显示框架、本项目 Python 环境和系统反汇编工具。旧工具库的导入依赖包括 NumPy、Capstone 和 Unicorn，复核不启动模拟器。不读取逐屏原始缓存或实时显示属性，不执行原厂加载器、诊断请求或校准写入。某个脚本失败时列出名称并返回非零，不自动改用其他构建。
+本机模式只运行列出的 26 个静态脚本，按来源 `sources`、接收 `receiver`、配置选择 `selection`、重装 `reload` 分组。需要对应的暂存系统文件、已安装的加载器和显示框架、本项目 Python 环境和系统反汇编工具。旧工具库的导入依赖包括 NumPy、Capstone 和 Unicorn，复核不启动模拟器。不读取逐屏原始缓存或实时显示属性，不执行原厂加载器、诊断请求或校准写入。某个脚本失败时列出名称并返回非零，不自动改用其他构建。
 
-2026-12-26 本机运行的公开档案检查和 25 项静态检查均通过。`hardware_adoption: unmeasured` 指明硬件采用状态未经测量。[研究总图](RESEARCH_MAP.md#j604-默认背光与原表恢复)区分了各项检查能回答的问题。
+2026-12-26 本机运行的公开档案检查和 26 项静态检查均通过。`hardware_adoption: unmeasured` 指明硬件采用状态未经测量。[研究总图](RESEARCH_MAP.md#j604-默认背光与原表恢复)区分了各项检查能回答的问题。
 
 ## 统一入口
 
@@ -48,6 +48,8 @@ python3 -B scripts/reproduce-bcal-static.py
 | `public_assets` | 复核公开 26C62 DP855 的两个应用、31 项短请求分派和嵌入式 BLM 包头。复核 J604 板级 `dven` 的 26C60／26D5036g 版间一致性，以及 25G83 五个板型文件的组内一致性。 | 公开资产确认文件与协议边界。J604 SPI 长包的物理接收芯片和本机当前表采用需要额外证据。 |
 
 ## J604 的默认背光和 LEC 行组
+
+`.venv/bin/python -B experiments/bcal_stream_phases_static.py` 核对 5 处目标模式请求、3 个恒返零的表项、唤醒分支及控制字的读写偏移。[记录](evidence/local/2026-12-26-bcal/bcal-stream-phases.md)
 
 `.venv/bin/python -B experiments/bcal_parser_identity_static.py` 核对两组显示和管线接口的对象偏移、四处实参及三段解析代码的全部直接入口。[记录](evidence/local/2026-12-26-bcal/bcal-parser-identity.md)
 
