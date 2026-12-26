@@ -28,6 +28,8 @@
 
 ## J604 的默认背光和 LEC 行组
 
+`.venv/bin/python -B experiments/bcal_validity_writers_static.py` 核对 BLM 表头范围、整段复位、块 47 附件长度和全部一般返回。[记录](evidence/local/2026-12-26-bcal/bcal-validity-writers.md)
+
 `.venv/bin/python -B experiments/bcal_vendor_replay_static.py` 与 `.venv/bin/python -B experiments/bcal_iboot_vendor_static.py` 分别核对两槽处理、Expert 索引重读与厂商刷新，以及内屏描述符、资源回执和索引表。[记录](evidence/local/2026-12-26-bcal/bcal-vendor-replay.md)
 
 `.venv/bin/python -B experiments/bcal_panel_predicate_static.py` 核对 26D5036l 的两套目标表、PCC0DBLC 面板判断和 ADCL 提交后跳过刷新的范围。[记录](evidence/local/2026-12-26-bcal/bcal-panel-predicate.md)

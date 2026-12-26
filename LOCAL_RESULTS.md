@@ -4,6 +4,8 @@
 
 ## 2026-12-26 · J604 · macOS 27.4（26D5036l）
 
+[两组留空、清有效位和重新初始化 BLM 的区别](evidence/local/2026-12-26-bcal/bcal-validity-writers.md) · 块 47 成功必置有效，两组同时留空会被拒绝。另核 1,834 处存储与 39 处批量操作，已定位的整段复位只在冷初始化。
+
 [厂商包先到，逐屏 BCAL 还能接管背光吗](evidence/local/2026-12-26-bcal/bcal-vendor-replay.md) · 同一资源批中 13 先于 7，厂商索引可触发缓存重配。厂商包没有 BCAL 也能再次使用本屏已接收的 BCAL。
 
 [ADCL 提交后的跳过条件还用于识别 OLED 设备](evidence/local/2026-12-26-bcal/bcal-panel-predicate.md) · 这个条件同时用于 OLED 设备的缩放检查。J604 两套目标表的低位初值均为零，跳过当次刷新也不会撤回已提交的 BCAL。
