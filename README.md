@@ -1,5 +1,7 @@
 # Apple Silicon 内屏二维均匀度研究
 
+**刚进入 Aurora Linux？** 打开 [J604 内屏实验备忘](AURORA.md)。从克隆仓库、记录原版内核和拍摄对照图开始，再核对深睡唤醒时 DCP 的消息顺序。
+
 目标：在不改写出厂校准的前提下，查明 M4 MacBook Pro 的内屏空间补偿是否存在可调用路径。区分实机观察、已读源码、其他产品类比与未验证假设。
 
 先看 [J604 研究总图](RESEARCH_MAP.md) 和 [本机复核入口](validation.md)。硬件、原生 RGB 和软件光学证据的上下游关系在总图维护，原始实验在 [本机结果](LOCAL_RESULTS.md)，新增研究保留在 [研究日志](RESEARCH_STATE.md) 和 [接口记录](INTERFACES.md)。

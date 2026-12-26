@@ -1,0 +1,133 @@
+diff --git a/drivers/gpu/drm/apple/dcp-internal.h b/drivers/gpu/drm/apple/dcp-internal.h
+index 45ec46a..455d7f4 100644
+--- a/drivers/gpu/drm/apple/dcp-internal.h
++++ b/drivers/gpu/drm/apple/dcp-internal.h
+@@ -814,6 +814,7 @@ const struct drm_edid *dcp_panel_edid_snapshot(struct apple_dcp *dcp,
+ bool dcp_panel_metadata_current(struct apple_dcp *dcp, u64 generation);
+ 
+ void dcp_s2r_dart_power(struct apple_dcp *dcp, u32 on);
++void dcp_j604_wake_note(struct apple_dcp *dcp, const char *event, int value);
+ 
+ /*
+  * One immutable indicator image, described for DCP once when it is drawn.
+diff --git a/drivers/gpu/drm/apple/dcp.c b/drivers/gpu/drm/apple/dcp.c
+index e7f6cd0..cae722d 100644
+--- a/drivers/gpu/drm/apple/dcp.c
++++ b/drivers/gpu/drm/apple/dcp.c
+@@ -12954,10 +12954,25 @@ static void dcp_s2r_dart_end(struct apple_dcp *dcp)
+ 	WRITE_ONCE(dcp->s2r_active, false);
+ }
+ 
++/* Diagnostic build only. No new transactions and no calibration contents. */
++void dcp_j604_wake_note(struct apple_dcp *dcp, const char *event, int value)
++{
++	static atomic_t seq = ATOMIC_INIT(0);
++
++	if (!dcp->dev || dcp->external || !dcp->v27_methods ||
++	    dcp->v27_methods != iomfb_v27_methods("27.2.0") ||
++	    !of_machine_is_compatible("apple,j604"))
++		return;
++	dev_info(dcp->dev, "j604-wake seq=%d event=%s value=%d\n",
++		 atomic_inc_return(&seq), event, value);
++}
++
+ void dcp_s2r_dart_power(struct apple_dcp *dcp, u32 on)
+ {
+ 	int ret = 0;
+ 
++	dcp_j604_wake_note(dcp, "D572", !!on);
++
+ 	if (dcp->fw_compat == DCP_FIRMWARE_V_26_6_DESKTOP)
+ 		dev_dbg(dcp->dev, "D572(%u) s2r_active=%u\n",
+ 			on, READ_ONCE(dcp->s2r_active));
+@@ -14710,6 +14725,7 @@ static int dcp_s2r_warm_rtkit_boot(struct apple_dcp *dcp)
+ 	int ret;
+ 
+ 	KUNIT_STATIC_STUB_REDIRECT(dcp_s2r_warm_rtkit_boot, dcp);
++	dcp_j604_wake_note(dcp, "warm-begin", 0);
+ 	ret = apple_rtkit_warm_restart(dcp->rtk);
+ 	if (ret)
+ 		return ret;
+@@ -14811,6 +14827,7 @@ static int dcp_s2r_warm_restart(struct apple_dcp *dcp)
+ 	}
+ 
+ 	ret = dcp_s2r_warm_rtkit_boot(dcp);
++	dcp_j604_wake_note(dcp, "warm-result", ret);
+ 	if (ret)
+ 		return ret;
+ 
+@@ -15040,6 +15057,8 @@ static int dcp_s2r_resume(struct apple_dcp *dcp)
+ {
+ 	bool real = pm_resume_via_firmware();
+ 
++	dcp_j604_wake_note(dcp, "resume", real);
++
+ 	dcp->s2r_stopped = false;
+ 	/* No RTKit session since the suspend stopped it: nothing to start. */
+ 	if (IS_ERR_OR_NULL(dcp->rtk))
+diff --git a/drivers/gpu/drm/apple/iomfb.c b/drivers/gpu/drm/apple/iomfb.c
+index dcf810e..b8bd152 100644
+--- a/drivers/gpu/drm/apple/iomfb.c
++++ b/drivers/gpu/drm/apple/iomfb.c
+@@ -3222,6 +3222,24 @@ static int iomfb_queue_command(struct apple_dcp *dcp, bool oob,
+ 	return ret;
+ }
+ 
++/* Observe the resolved command at the common send site, not its queueing.
++ * Record only the PRC config, never the 72 table bodies or any other block.
++ */
++static void j604_note_command(struct apple_dcp *dcp, const char *tag,
++			      const void *data, u32 len)
++{
++	if (!memcmp(tag, "A451", 4))
++		dcp_j604_wake_note(dcp, "tx-A451", 0);
++	else if (!memcmp(tag, "A550", 4))
++		dcp_j604_wake_note(dcp, "tx-A550", 0);
++	else if (!memcmp(tag, "A534", 4) && data && len == 16)
++		dcp_j604_wake_note(dcp, "tx-A534", !!get_unaligned_le64(data));
++	else if (!memcmp(tag, "A119", 4) && data &&
++		 len == sizeof(struct dcp_iomfb_set_block_req) &&
++		 get_unaligned_le32((const u8 *)data + 8) == DCP_IOMFB_BLOCK_PRC_CONFIG)
++		dcp_j604_wake_note(dcp, "tx-A119-config", 5);
++}
++
+ /* Call a DCP function given by a tag */
+ static int dcp_push_context(struct apple_dcp *dcp, enum dcp_context_id context,
+ 			    const struct dcp_method_entry *call, u32 in_len,
+@@ -3306,6 +3324,7 @@ static int dcp_push_context(struct apple_dcp *dcp, enum dcp_context_id context,
+ 		memset(out_data + in_len, dcp_is_ext26(dcp) ? 0 : 0xff, out_len);
+ 
+ 	trace_iomfb_push(dcp, call, context, offset, depth);
++	j604_note_command(dcp, call->tag, data, in_len);
+ 
+ 	ch->callbacks[depth] = cb;
+ 	ch->cookies[depth] = cookie;
+@@ -3320,6 +3339,8 @@ static int dcp_push_context(struct apple_dcp *dcp, enum dcp_context_id context,
+ 		dma_wmb();
+ 	ret = dcp_send_message_ret(dcp, IOMFB_ENDPOINT,
+ 				       dcpep_msg(context, data_len, offset));
++	if (ret)
++		dcp_j604_wake_note(dcp, "send-error", ret);
+ 	if (ret && unwind_on_err && ch->depth == depth + 1) {
+ 		ch->callbacks[depth] = NULL;
+ 		ch->cookies[depth] = NULL;
+@@ -10559,6 +10580,7 @@ static void iomfb_recv_message(struct apple_dcp *dcp, u64 message)
+ 		return;
+ 
+ 	if (type == IOMFB_MESSAGE_TYPE_INITIALIZED) {
++		dcp_j604_wake_note(dcp, "initialized", 1);
+ 		/*
+ 		 * H17P reports its interface version (bits 63:48) and a
+ 		 * firmware hash in the high half of the InitComplete word.
+diff --git a/drivers/gpu/drm/apple/iomfb_template.c b/drivers/gpu/drm/apple/iomfb_template.c
+index 6db7aee..487b352 100644
+--- a/drivers/gpu/drm/apple/iomfb_template.c
++++ b/drivers/gpu/drm/apple/iomfb_template.c
+@@ -2076,6 +2076,7 @@ dcpep_cb_read_edt_data(struct apple_dcp *dcp, struct dcp_read_edt_data_req *req)
+ static void iomfbep_cb_enable_backlight_message_ap_gated(struct apple_dcp *dcp,
+ 							 u8 *enabled)
+ {
++	dcp_j604_wake_note(dcp, "D598", 1);
+ #if DCP_FW_DESKTOP_26(DCP_FW_VER)
+ 	/* The backlight is on: a held EDR ramp starts (dcp_edr_prepare()). */
+ 	WRITE_ONCE(dcp->edr_bl_off, false);
