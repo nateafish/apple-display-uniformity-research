@@ -28,6 +28,8 @@
 
 ## J604 的默认背光和 LEC 行组
 
+`.venv/bin/python -B experiments/bcal_boot_keys_static.py` 核对启动参数余下 33 处的来源及 DPTX、通用属性和转发函数的名称集合。[记录](evidence/local/2026-12-26-bcal/bcal-boot-keys.md)
+
 `.venv/bin/python -B experiments/bcal_adcl_result_static.py` 检查整包结果与块 47 的关系、资源 7 和属性重读后的两条配置路径。[记录](evidence/local/2026-12-26-bcal/bcal-adcl-result.md)
 
 `.venv/bin/python -B experiments/bcal_rtk_tunables_static.py` 在暂存 iBoot、DCP、设备树之间核对内屏 39 条掩码写和两组重放条件。[记录](evidence/local/2026-12-26-bcal/bcal-rtk-tunables.md)

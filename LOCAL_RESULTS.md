@@ -4,6 +4,8 @@
 
 ## 2026-12-26 · J604 · macOS 27.4（26D5036l）
 
+[启动解析器剩余 33 处调用的参数来源](evidence/local/2026-12-26-bcal/bcal-boot-keys.md) · 304 个直接调用点中，原来未定的 33 处已对上来源。属性 301 筛选主机一侧的 BCAL，DCP 仍能接收。
+
 [ADCL 解析成功时，背光可能仍用默认值](evidence/local/2026-12-26-bcal/bcal-adcl-result.md) · 整包返回值由九项延后检查合并。资源 7 另看面板类型和 BLM 对象，属性重读可以延后或合并刷新。
 
 [RTKit 分开重放的两组参数写到哪里](evidence/local/2026-12-26-bcal/bcal-rtk-tunables.md) · 内屏两组启动表各有 3、36 条记录。两组能分别重放，默认写入窗口和 LEC 分开。
