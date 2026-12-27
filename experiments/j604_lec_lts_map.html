@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>J604 的 2,016 个位置与 54 项背光统计</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#142f3d;--soft:#425d66;--accent:#096b63;--sep:#cedbd7}
+body{margin:0;background:#f4f5f0;color:var(--ink);font:16px/1.65 system-ui,"PingFang SC",sans-serif}
+main{max-width:1210px;margin:auto;padding:30px clamp(14px,3vw,36px)}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px;font-size:13px;font-weight:650;color:var(--accent);letter-spacing:.06em}
+h1{font-size:clamp(24px,3.3vw,38px);line-height:1.28;margin:12px 0 8px;letter-spacing:-.015em}
+p{margin:5px 0;font-size:15px}
+.lead,footer{color:var(--soft)}
+nav,.key{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+nav{margin:18px 0}
+button,input{font:inherit;color:inherit;font-variant-numeric:tabular-nums}
+button{border:1px solid #aebfbc;border-radius:6px;background:#fcfdf9;cursor:pointer;padding:6px 13px;font-size:14px}
+button:hover{border-color:var(--accent);background:#e3f2eb}
+button[aria-pressed=true]{background:#0b615b;color:#fff;border-color:#0b615b}
+button:focus-visible,input:focus-visible,svg:focus-visible{outline:3px solid #c46729;outline-offset:3px}
+figure{margin:0}
+#panel{display:grid;grid-template-columns:minmax(0,1fr) 292px;gap:20px;align-items:start}
+svg{display:block;width:100%;height:auto;touch-action:manipulation;cursor:crosshair;font-family:ui-monospace,monospace}
+aside{border-left:1px solid var(--sep);padding-left:22px;min-height:100%}
+h2{margin:0 0 12px;font-size:20px}
+h3{font-size:16px;margin:18px 0 6px}
+#number{font:600 56px/1 system-ui;font-variant-numeric:tabular-nums;letter-spacing:-.04em;color:var(--accent)}
+#pair{font-size:13px;font-weight:500;color:var(--soft);margin-left:9px}
+#bounds{font-weight:620;margin-top:8px}
+#detail{min-height:76px;font-size:14px;color:var(--soft)}
+#mark{min-height:28px;font-weight:600}
+#sliders{display:grid;gap:4px;padding:14px 0;margin:14px 0;border-block:1px solid var(--sep)}
+label{display:grid;align-items:center;grid-template-columns:2.7em 1fr 2em;gap:6px;font-size:14px}
+input{accent-color:var(--accent);width:100%;min-width:0}
+output{text-align:right;font-weight:600}
+.key{gap:8px 16px;font-size:13px;color:var(--soft);padding:8px 0}
+.key i{display:inline-block;width:15px;height:11px;border:1px solid #547477;margin-right:5px;vertical-align:baseline}
+.key .cut{border-color:#af6a22;background:repeating-linear-gradient(125deg,#fff2cb 0px 3px,#c07825 3px 5px)}
+#insight{margin:16px 0 18px;border-top:1px solid var(--sep);display:grid;grid-template-columns:1fr 1fr;gap:24px}
+#insight p{font-size:14px}
+footer{font-size:13px;border-top:1px solid var(--sep);padding-top:14px}
+@media(max-width:875px){#panel{grid-template-columns:1fr;gap:10px}aside{padding:12px 0 0;border-left:none;border-top:1px solid var(--sep)}#sliders{margin:10px 0}#detail{min-height:0}#insight{gap:4px;grid-template-columns:1fr}#number{font-size:38px}nav{gap:5px}button{padding:5px 9px}.key{gap:8px}main{padding-top:15px}}@media(max-width:480px){.key{display:grid;grid-template-columns:1fr 1.4fr;gap:2px}header{font-size:12px;letter-spacing:0}h1{font-size:23px}p{font-size:14px}}
+</style>
+<main>
+<header><span>J604　/　LTS 背光统计</span><span>目标 5　·　块 71　·　离线图解</span></header>
+<h1>2,016 个位置与 54 项读数</h1>
+<p class="lead">每个小格是一个累计位置。粗线圈出共用一项读数的区域。点选亮窗位置或图中任意小格，也可以用方向键移动。</p>
+<nav aria-label="比较区域">
+<button data-x="20" data-y="4">刘海下方</button>
+<button data-x="13" data-y="4">上部外侧</button>
+<button data-x="20" data-y="30">下部中央</button>
+<button data-x="25" data-y="0">顶行扣除区</button>
+</nav>
+<div id="panel">
+<figure>
+<svg id="grid" viewBox="0 0 944 620" tabindex="0" role="group" aria-label="56 列、36 行的统计位置。用方向键选择一个位置。">
+<defs>
+<pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="7" height="7" fill="#ffebba"/><path d="M1 0V7" stroke="#a25c15" stroke-width="2"/></pattern>
+<pattern id="small" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#507374" stroke-opacity=".24" stroke-width="1.5"/></pattern>
+</defs>
+<g transform="translate(40 34)">
+<g id="rects"></g>
+<rect width="896" height="576" fill="url(#small)"/>
+<rect x="400" y="0" width="96" height="16" fill="url(#hatch)" stroke="#9a601d"/>
+<g id="titles"></g>
+<rect id="cell" x="0" y="0" width="14" height="14" fill="#ffc568" stroke="#3e2510" stroke-width="2"/>
+</g>
+</svg>
+<figcaption class="key"><span><i style="background:#096b63"></i>当前区域</span><span><i style="background:#a4dcce"></i>左右对称区域</span><span><i class="cut"></i>单独扣除的六处</span><span><i style="background:#ffc568"></i>选中位置</span></figcaption>
+</figure>
+<aside>
+<h2>所选统计项</h2>
+<div><span id="number"></span><span id="pair"></span></div>
+<p id="bounds"></p>
+<p id="detail"></p>
+<div id="sliders">
+<label>行号<input id="row" type="range" min="0" max="35" value="5"><output id="r"></output></label>
+<label>列号<input id="col" type="range" min="0" max="55" value="20"><output id="c"></output></label>
+</div>
+<p id="mark" aria-live="polite"></p>
+<p id="evidence"></p>
+<h3>图中色块的含义</h3>
+<p>颜色只标出统计范围。实际亮度、电流和 LEC 各控制位的作用仍需独立观测。</p>
+</aside>
+</div>
+<div id="insight">
+<section><h3>为什么有些变化读不出来</h3><p>同一矩形内部互换数值，矩形总和就能保持原样。将顶行扣除区也在自身范围内互换，两版程序的测试中，2,016 项全变，54 个结果仍然相同。</p></section>
+<section><h3>第 4 项为何特殊</h3><p>它覆盖第 0～1 行、第 24～31 列。程序分别换算整个矩形与斜纹六格，取整后相减。先把六格清零再换算，结果可能相差一个单位。</p></section>
+</div>
+<footer>行号、列号和项号都从 0 开始。区域取自 26B123 与 26D5036l 的内建参数。亮窗位置用既有实验的最大响应项定位，点选的单格只作示例。此页不联网、不读取设备数据。</footer>
+</main>
+<script>
+"use strict";
+const rows=[0,2,10,16,24,28,36], cols=[0,8,9,17,24,32,39,47,48,56];
+const el=id=>document.getElementById(id);
+const svg=el("grid"), rc=el("rects"), titles=el("titles");
+const buttons=Array.from(document.querySelectorAll("nav button"));
+const zones=[];
+function item(parent,tag,props,label){
+  const n=document.createElementNS("http://www.w3.org/2000/svg",tag);
+  for(const [key,value] of Object.entries(props)) n.setAttribute(key,value);
+  if(label!==undefined)n.textContent=label;
+  parent.appendChild(n);
+  return n;
+}
+function label(x,y,value,color="#415e64",size=15){
+  return item(titles,"text",{x,y,"font-size":size,"text-anchor":"middle",
+    "dominant-baseline":"central","font-weight":"600",fill:color},value);
+}
+for(let y=0;y<6;y++){
+  for(let x=0;x<9;x++){
+    const id=y*9+x;
+    const w=16*(cols[x+1]-cols[x]),h=16*(rows[y+1]-rows[y]);
+    const rect=item(rc,"rect",{x:cols[x]*16,y:rows[y]*16,width:w,height:h,stroke:"#6f8f91","stroke-width":1.6});
+    const text=label(cols[x]*16+w/2,rows[y]*16+h/2+(id===4?7:0),String(id),"#244047",w<24?12:17);
+    if(w<24 && id>=10)text.setAttribute("transform","rotate(-90 "+(cols[x]*16+w/2)+" "+(rows[y]*16+h/2)+")");
+    zones.push({rect,text,shade:(x+y)%2?"#e5eeea":"#d8e6e3"});
+  }
+}
+for(let i=0;i<56;i+=4)label(i*16+8,-16,i);
+for(let i=0;i<36;i+=2)label(-20,i*16+8,i);
+label(55*16+8,-16,55);
+const index=(axis,v)=>axis.findIndex(n=>n>v)-1;
+const range=(axis,i)=>axis[i+1]-axis[i]===1?String(axis[i]):axis[i]+"～"+(axis[i+1]-1);
+const keyAt=(c,r)=>9*index(rows,r)+index(cols,c);
+const history=new Map([[12,"刘海下方"],[14,"刘海下方"],[11,"上部外侧"],[15,"上部外侧"],[48,"下部中央"],[50,"下部中央"]]);
+function set(c,r){
+  c=Math.max(0,Math.min(55,c));
+  r=Math.max(0,Math.min(35,r));
+  const i=index(rows,r),j=index(cols,c),k=keyAt(c,r),mirror=keyAt(55-c,r);
+  const count=(rows[i+1]-rows[i])*(cols[j+1]-cols[j]), cut=r===0&&c>=25&&c<=30;
+  el("row").value=el("r").textContent=r;
+  el("col").value=el("c").textContent=c;
+  el("number").textContent=k;
+  el("pair").textContent=k===mirror?"跨越中线":"对称项 "+mirror;
+  el("bounds").textContent="行 "+range(rows,i)+"　列 "+range(cols,j);
+  el("detail").textContent="共 "+count+" 个位置。"+(k===4?
+    "其中顶行 6 个位置的合计另算一次，从整块结果中扣除。":
+    "先把这些位置的累计值相加，再按照同一个比例换算。");
+  el("mark").textContent="行 "+r+"，列 "+c+"　·　第 "+k+" 项";
+  el("evidence").textContent=history.has(k)?
+    "既有亮窗实验中，"+history.get(k)+(j<4?"左":"右")+"侧点亮时，这一项的增量最大。":
+    (cut?"此处同时参与矩形求和与顶行扣除。":"项号等于所在的汇总行号乘 9，再加汇总列号。");
+  el("cell").setAttribute("x",16*c+1);
+  el("cell").setAttribute("y",16*r+1);
+  for(const [q,z] of zones.entries()){
+    z.rect.setAttribute("fill",q===k?"#096b63":q===mirror?"#a4dcce":z.shade);
+    const clash=q===k && Math.abs(+z.text.getAttribute("x")-16*c-8)<19 &&
+      Math.abs(+z.text.getAttribute("y")-16*r-8)<16;
+    z.text.setAttribute("visibility",clash?"hidden":"visible");
+    z.text.setAttribute("fill",q===k?"#fff":"#254548");
+  }
+  for(const b of buttons){
+    const a=keyAt(+b.dataset.x,+b.dataset.y);
+    b.setAttribute("aria-pressed",a===4?cut:a===k||a===mirror);
+  }
+}
+for(const b of buttons)b.onclick=()=>set(+b.dataset.x,+b.dataset.y);
+el("row").oninput=el("col").oninput=()=>set(+el("col").value,+el("row").value);
+svg.onclick=e=>{
+  const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(rc.getScreenCTM().inverse());
+  if(p.x>=0&&p.x<896&&p.y>=0&&p.y<576)set(Math.floor(p.x/16),Math.floor(p.y/16));
+};
+svg.onkeydown=e=>{
+  const moves={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+  if(!Object.hasOwn(moves,e.key))return;
+  e.preventDefault();
+  const [x,y]=moves[e.key];set(+el("col").value+x,+el("row").value+y);
+};
+set(20,4);
+</script>
+</html>
