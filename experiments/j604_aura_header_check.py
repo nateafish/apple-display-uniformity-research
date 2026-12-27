@@ -13,6 +13,7 @@ import plistlib
 import subprocess
 
 import construct as c
+import j604_afkv2 as v2
 
 EPIC_SHA256 = 'e8382ad46b6fe3bc5cedc53275fd03ed727e247dbb5dafe7c5f9b61f871baa5e'
 
@@ -62,18 +63,22 @@ def check(root):
     assert sub.parse_stream(stream).category == 'COMMAND'
     assert stream.tell() == len(classic) == 48
 
-    # Just the AFKv2 header and inert padding. No command body or device addresses.
-    # The Linux host command has a zero token. Sequence/interface are arbitrary.
-    for size in (0, 8, 32):
-        frame = struct.pack('<BBHIQBBHI', 7, 0, 1, 16 + size, 0, 0xc0, 1, 0, 0) + bytes(size)
-        assert len(frame) == 24 + size and frame[8] == 0
-        try:
-            hdr.parse_stream(BytesIO(frame))
-        except c.ConstError as exc:
-            assert exc.path.endswith(' -> version')
-        else:
-            raise AssertionError('expected EPIC.version mismatch')
-        print('AFKv2 synthetic bytes', len(frame), 'rejected at EPIC.version')
+    # rbep.read() retains channel and type, both zero for AFKv2. Offset
+    # eight in this input is sequence, not the bare frame's token.
+    for seq, problem in [(7, 'version'), (2, 'unk')]:
+        for size in (0, 8, 32):
+            frame = struct.pack('<BBHIQBBHI', seq, 0, 1, 16 + size, 0, 0xc0,
+                                int(size != 0), 0, 0) + bytes(size)
+            reader_data = bytes(8) + frame
+            try:
+                hdr.parse_stream(BytesIO(reader_data))
+            except c.ConstError as exc:
+                assert exc.path.endswith(' -> ' + problem)
+            else:
+                raise AssertionError('expected EPIC constant mismatch')
+            decoded = v2.decode(reader_data, 'aura')
+            assert decoded['sequence'] == seq and decoded['payload_bytes'] == size
+            print('AFKv2 bytes', len(frame), 'rejected by EPIC at', problem, 'v2 parsed')
     print('Classic EPIC control parsed, endpoint mapping and recorder scope checked')
 
 
@@ -104,7 +109,10 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('aura', type=Path, help='local Aura f4270ab6 source directory')
     parser.add_argument('--local-registry', action='store_true', help='also check local macOS service names')
+    v2.arguments(parser)
     args = parser.parse_args()
     check(args.aura)
     if args.local_registry:
         local_registry()
+    if args.afkv2 or args.tx_file or args.framing:
+        v2.display(args, parser)

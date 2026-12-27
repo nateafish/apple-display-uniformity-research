@@ -1,0 +1,20 @@
+--- a/tools/auractl/dcp_pkt_decode.py
++++ b/tools/auractl/dcp_pkt_decode.py
+@@ -106,3 +106,17 @@
+     ap.add_argument("--hex", type=int, default=32, help="bytes of hex per line")
++    ap.add_argument("--afkv2-framing", choices=("queue", "aura", "frame"),
++                    help="instead read one separately exported display record, not AURATRC1")
++    ap.add_argument("--tx-file", type=Path, help="optional separate AFKv2 command body")
+     a = ap.parse_args(argv)
++    if a.afkv2_framing:
++        if a.outdir or a.tag:
++            ap.error("AFKv2 mode only prints a summary of one input")
++        try:
++            import j604_afkv2
++        except ModuleNotFoundError:
++            ap.error("AFKv2 mode requires the J604 project's experiments directory on PYTHONPATH")
++        a.afkv2, a.framing = Path(a.dump), a.afkv2_framing
++        return j604_afkv2.display(a, ap)
++    if a.tx_file:
++        ap.error("--tx-file requires --afkv2-framing")
+     want = {t for t in a.tag.split(",") if t}
