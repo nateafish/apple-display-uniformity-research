@@ -71,8 +71,8 @@ def commands(image, offset=0):
         p += n
 
 
-def components(image):
-    match = re.compile(r"AppleMobileDisp|AppleDCP|IO(MobileGraphics|Graphics|Framebuffer|Display)"
+def components(image, pattern=None):
+    match = pattern or re.compile(r"AppleMobileDisp|AppleDCP|IO(MobileGraphics|Graphics|Framebuffer|Display)"
                        r"|AppleDisplay|[Bb]acklight|TCON|DCPDisplay|DCPAV")
     for kind, p, n in commands(image):
         if kind == 0x80000035:
@@ -128,6 +128,49 @@ def descs(image, names):
     return entries
 
 
+def pcc_update(image):
+    # AppleARMPlatform is separate from the 12 display components below.
+    module, = (offset for name, offset in components(image, re.compile(r"\.AppleARMPlatform$")))
+    names = list(symbols(image, module))
+    origin, = (unpack_from("<Q", image, p+24)[0] for k, p, _ in commands(image)
+               if k == 25 and unpack_from("<Q", image, p+40)[0] == 0)
+    assert not re.search(rb"pcc-table|pcc-ramp-time", image)
+
+    def body(label, count):
+        addr, = (v for n, v in names if label in n)
+        size = min(v for _, v in names if v > addr)-addr
+        assert size == count*4 and addr >= origin
+        ops = [(op, args) for _, _, op, args in A64.disasm_lite(
+            bytes(image[addr-origin:addr-origin+size]), addr)]
+        assert len(ops) == count
+        return ops
+
+    action = body("17AppleARMBacklight20callPlatformFunction", 108)
+    assert action[75:79] == [("mov", "w8, #0x4355"), ("movk", "w8, #0x5043, lsl #16"),
+                              ("ldr", "w9, [x0, #4]"), ("cmp", "w9, w8")]
+    call = body("34AppleARMBacklightPCCUpdateFunction12callFunction", 28)
+    assert call[9] == ("mov", "x19, x3") and call[23] == ("str", "w8, [x19]")
+    assert call[16] == ("mov", "x17, #0x880")
+    direct = body("17AppleARMBacklight15handlePCCUpdateEii", 68)
+    assert direct[10] == ("sxtw", "x2, w20") and direct[13] == ("sxtw", "x3, w19")
+    gated = body("17AppleARMBacklight20handlePCCUpdateGatedEiiPi", 341)
+    assert gated[9] == ("mov", "x19, x3")
+    assert [i for i, (op, arg) in enumerate(gated) if op.startswith("str") and "[x19" in arg] == [332]
+    assert gated[332] == ("str", "w8, [x19]")
+
+    def string(i):
+        (m, src), (n, add) = gated[i:i+2]
+        reg, addr = src.split(", #")
+        assert m == "adrp" and n == "add" and add.startswith(f"{reg}, {reg}, #")
+        pos = int(addr, 16)+int(add.split("#")[1], 16)-origin
+        assert 0 <= pos < len(image)-128
+        return bytes(image[pos:pos+128]).split(b"\0", 1)[0]
+
+    assert b"pccOut" in string(36) and b"scalar" in string(36)
+    assert [string(i) for i in (109, 172, 237)] == [b"pcc-brightness", b"dpb-factor", b"brightness-nits"]
+    return tuple(op for code in (action, call, direct, gated) for op, _ in code)
+
+
 def audit(image, key):
     assert sha256(image).hexdigest() == SPECS[key][-1]
     groups = {k: list(symbols(image, p)) for k, p in components(image)}
@@ -149,7 +192,7 @@ def audit(image, key):
     result = descs(image, groups["IOMobileGraphicsFamily"])
     print(key, len(names), "symbols in 12 modules,", len(blm), "BLM names.",
           len(result), "mapped types, 51 layout triples")
-    return result
+    return result, pcc_update(image)
 
 
 def main():
@@ -171,7 +214,7 @@ def main():
         results.append(audit(image, key))
         del image
     assert results[0] == results[1]
-    print("All indexed layouts match across both families.")
+    print("Indexed layouts and PCCU mnemonic sequences match across both families.")
 
 
 if __name__ == "__main__":

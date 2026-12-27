@@ -112,6 +112,22 @@
 
 这解释了为什么先前成功读到块 59、60，能作为检查块 64 请求布局的对照。块 64 的名称明确涉及分区电流，名称和描述里都没有计算阶段、区码到实际电流的换算或当时的 LEC 主控制字。块 49、58、71 也各有自己的用途。
 
+## 设备树中的 BCAL 和背光更新
+
+[五份板型设备树](../experiments/j604_lec_board_trees.py)来自上面的 26D5036g 恢复包。每个板型三条安装清单记录给出相同的常规设备树路径与摘要，均与包中成员匹配。`RestoreDeviceTree` 写了相同路径和另一份摘要。这里只校验常规成员，没有把恢复条目计为另一份已核验的设备树。解析保留同名兄弟节点。
+
+五份的 `syscfg/BCAL` 都只出现在蓝牙节点的校准属性，背光校准和产品背光补偿分别引用 `BLCl` 与 `DBCl`。这些名字无法替代块 47 的 BCAL。每份 `disp0.reg` 都给出五个地址范围，未附 `reg-names` 或 LEC 位名。J604 第一段长 `0xc20000`，其余四份为 `0x4000000`。不能仅凭范围包含某个偏移就确定字段功能。
+
+五份 `disp0.function-pcc_update` 的节点引用都解析到背光，操作码为 `PCCU`。背光节点的 `pcc-table` 为 6，`pcc-ramp-time` 为 131072。上述两份内核和 22 份 DCP 都没有找到这两个完整的小写属性名。读取方和数值单位未定。
+
+[原有 J604 的 PCCU 记录](../evidence/local/2026-12-21-bcal/pza-lec-switch-timing.md)对应两份内核的 `AppleARMPlatform`。在前述 12 个模块之外，另对照它的操作码匹配、调用、转交与受门控处理四个函数。合计 545 条指令的助记符顺序相同，地址等操作数有差异。两边都转交两个整数，日志标为 `pccOut` 和 `scalar`，能追到 `pcc-brightness`、`dpb-factor`、`brightness-nits`，输出指针处均只写一个 32 位值。这个亮度回传没有逐区读数。
+
+## DCP 内置的二维背光配置
+
+[配置字典核对](../experiments/j604_lec_target_dicts.py)按序列化字典帧头定位。22 份输入中，175 处匹配都成功解析。31 项 `twod-backlight` 中，26 项分别列出背光与电源使能，5 项使用 `bcon-enable`。与 J604 主控制字同位置的七份输入共有 70 个字典，其中九项二维背光配置都使用前一种形式。逐项展开后，一级字段只有两项使能、两项系统亮度上下限，以及 `fsync`、`lsync`、`spi-cs`。使能下列出键名及开关值，后三项列出索引及开关值。
+
+在所解出的同位置字典中，名字含独立词 mask 或 masks 的键只出现在 `telemetry-mapping.masks`。22 份字典中，带 bypass 的键都叫 `phy-ldo-bypass`。没有找到用 PZA、独立词 LEC、分区电流或 PWM 命名的字段。这个结果限于能按上述帧头解析的键名，不涵盖无名称的数字表。
+
 ## 离线复核
 
 ```sh
@@ -131,3 +147,5 @@ AH 生产和记录展开用 `experiments/j604_lec_ah_records.py`。同样支持�
 LED 日志与附加输出用 `experiments/j604_lec_led_log.py`。同样支持上述输入。
 
 主机字段名对照用 `experiments/j604_lec_host_names.py --staged`，只看本机已有的 `mac16g` 恢复内核。`--files "$dir"` 读取目录里的 `kernelcache.release.mac16g` 和 `kernelcache.release.mac16j`，接受上述发行包的原成员或解压内容。`--apple` 仅取两段公开成员，合计约 68 MB。解压原成员用 macOS 的 libcompression。
+
+设备树用 `experiments/j604_lec_board_trees.py --files "$dir"`，文件名为 `DeviceTree.<板型>.im4p`。也可用 `--apple` 取五份公开成员。DCP 配置字典用 `experiments/j604_lec_target_dicts.py`，支持前述四种 DCP 输入。
