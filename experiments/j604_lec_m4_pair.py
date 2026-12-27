@@ -97,13 +97,15 @@ def blm(raw, rows):
     return raw[start:end]
 
 
-def replay(code, sites, samples):
+def replay(code, sites, samples, geometry=(36, 56)):
     shift, receive, capacity = sites
     r = Sandbox(code)
     m = r.m
     for addr, n in ((BANK, LENGTH), (SHARED, 0x12000), (LUS, 0x80000)):
         m.mem_map(addr, n, uc.UC_PROT_READ | uc.UC_PROT_WRITE)
-    put(m, OBJ+0x2485C, "II", 36, 56)
+    assert geometry[0] in (36, 40) and geometry[1] in (56, 64)
+    total = geometry[0]*geometry[1]
+    put(m, OBJ+0x2485C, "II", *geometry)
     put(m, OBJ+0x2486C, "I", 2800)
     put(m, OBJ+0x68, "Q", META)
     put(m, META+0x28, "I", SHARED-OUTPUT)
@@ -125,10 +127,14 @@ def replay(code, sites, samples):
                       (0x2C8C9C, 0), (0x2C9A28, 1)):
         assume(r, pc+shift, value)
     if samples is not None:
-        m.mem_write(DATA, early.descriptor(SEED, samples, step=2048))
+        assert len(samples) == 12*total <= 32768
+        # The helper constructs only a header. Its default is J604.
+        # Supply the full synthetic count and the complete separate attachment.
+        m.mem_write(DATA, early.descriptor(SEED, samples[:12*N], step=2048))
+        put(m, DATA+0x118, "I", total)
         m.mem_write(ALLOC, samples)
         assert r.call(receive, OBJ, DATA, 0, 0, ALLOC, 32768) == 0
-        assert get(m, OBJ+0x1C8, "IIB") == (len(samples), N, 1)
+        assert get(m, OBJ+0x1C8, "IIB") == (len(samples), total, 1)
     else:
         assert get(m, OBJ+0x1D0, "B") == (0,)
     trace = []
@@ -152,7 +158,7 @@ def verify_grid(reference, source_rows):
         expected[0x4800+12*i] = row[2] | row[3] << 16
         expected[0x4804+12*i] = row[4] | row[5] << 16
         expected[0x4808+12*i] = 0
-    assert len(expected) == 13*N
+    assert len(expected) == 13*len(source_rows)
     assert [a for a, _ in reference if a in expected] == list(dict.fromkeys(
         a for a, _ in reference if a in expected))
     assert {a: v for a, v in reference if a in expected} == expected
@@ -167,7 +173,7 @@ def contrast(reference, rows, mask):
             if mask & (1 << j):
                 addr = 0xcb40+40*i if j < 2 else 0x4800+12*i+4*((j-2)//2)
                 changes[addr] = changes.get(addr, 0) | v << (16*(j % 2))
-    assert len(changes) == N*sum(bool(mask & pair) for pair in (3, 12, 48))
+    assert len(changes) == len(rows)*sum(bool(mask & pair) for pair in (3, 12, 48))
     return [(a, v ^ changes.get(a, 0)) for a, v in reference]
 
 
