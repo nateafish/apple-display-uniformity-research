@@ -116,7 +116,8 @@ class Rows:
         assert get(m, STATE+0x14, "I")[0] == tick
         self.run(0x3702, 0x375C, r6=RAM+0x73D8, r10=STATE, r11=1)
         scales = get(m, STATE+0x58, "HH")
-        assert scales == (315, 10502)
+        source = get(m, STATE+0x34, "I")[0]
+        assert scales == tuple(get(m, source+0x68+48*i, "H")[0] for i in range(2))
         self.put(RAM+0x6760, 2)
         self.run(0x3474, 0x34E6, sp=STACK)
         assert get(m, RAM+0x6C80, "I")[0] == 2
