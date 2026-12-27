@@ -44,6 +44,16 @@
 
 设备映射能说明这次写入发往哪里。电路仍可能在内部暂存、按帧切换或分批取用。没有把 DCP 发出存储指令的时刻当作 LED 电流改变的时刻，也没有假定两个写入位置对应两份可任选的校准表。
 
+## Linux 知道寄存器范围，能否接管这批写入
+
+[主机回调对照](../experiments/j604_linux_after_callbacks.py)还编译了 T8132 的硬件配置、D411 的原版处理函数和 D451～D453。地址全部换成虚构数字，外部服务只返回约定值或计数。这里检查的是驱动的响应能力，没有观测本次开机是否实际调用过这些方法。
+
+* [D411](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/iomfb_template.c#L1969-L2025) 按编号返回寄存器范围。驱动[收集资源](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/dcp.c#L8967-L9006)后，允许另有[供固件使用的起点](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/dcp.c#L9055-L9073)。使用 [T8132 对应配置](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/dcp.c#L11537-L11546)时，两个编号、两种起点和两种其余字段填充值共八组答复中，`addr` 和 `dva` 都随固件起点走，长度取资源长度。没有新分配缓冲。另一个使用地址转换的假设配置连续请求两次，同一编号只调用一次模拟映射服务。
+* [D451](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/iomfb_v27.c#L822-L845) 是单独的缓冲申请。为检验仅凭长度能否认出目标，特意用 24,192 字节这个数做合成输入。四种答复按请求决定是否带地址和对齐后的容量，并带有描述编号。没有证据表明 DCP 给这张表发过同样的申请。容量或长度相符不能用于认定内容。
+* [D452、D453](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/iomfb_v27.c#L847-L865) 对有效编号执行写或读顺序约束。两个选项取值下，测试只记录到对应的顺序操作，样本原样保留。调用没有把分区数据送到 Linux，也没有返回硬件已取表的序号。[内核的 DMA 屏障说明](https://docs.kernel.org/core-api/wrappers/memory-barriers.html)解释了这些操作约束的读写顺序。
+
+D411 提供范围描述的方向是 Linux 到 DCP。它没有逐字转发之后的写入。D451～D453 服务于另一类有描述编号的内存，两条链之间缺少把本次打包结果交给 Linux 的步骤。也不能用 D572 管理扫描输出的地址转换来推断它能暂停这个设备的取表。
+
 ## Linux 收到的哪种通知能确认分区表生效
 
 在 [aurora22 固定提交](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/iomfb_v27.c#L1057-L1154)中，27.2 的 D594 才是换帧完成，D590 绑定空处理函数。[主机离线对照](../experiments/j604_linux_after_callbacks.py)核对 251 个源文件的摘要，用驱动中的结构、方法表和回调片段处理合成消息。需要外部服务的动作只记录参数或次数。

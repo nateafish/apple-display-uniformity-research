@@ -38,7 +38,7 @@ c = r'''
 #undef static_assert
 #define static_assert(x) _Static_assert((x),#x)
 typedef uint8_t u8; typedef uint16_t u16; typedef uint32_t u32,__le32;
-typedef uint64_t u64; typedef int64_t s64,ktime_t;
+typedef uint64_t u64,__le64,dma_addr_t; typedef int64_t s64,ktime_t;
 #define __packed __attribute__((packed))
 #define __maybe_unused __attribute__((unused))
 #define CONCAT_IMPL(a,b) a##b
@@ -87,8 +87,19 @@ c += 'static const char *cb_handlers[IOMFB_MAX_CB] = {\n' + ''.join(
     f'[{tag}]="{name}",\n' for tag,name in handlers.items()) + '};\n'
 c += lines('iomfb_v27.c',1156,1257)
 c += r'''
+struct resource {u64 start, size;};
+struct apple_dcp_hw_data {
+    int iomfb_method_profile, firmware_dma_bits, num_dptx_ports, firmware_compat;
+    bool adopt_live_session, s2r, s2r_no_secure_port, afk_name_fallback, v27_idle_cache, map_reg_dart;
+};
+enum {DCP_MAX_MAPPINGS=4};
 struct apple_dcp {
-    struct {int iomfb_method_profile;} hw;
+    struct apple_dcp_hw_data hw;
+    struct resource *disp_registers[2];
+    u32 nr_disp_registers;
+    u64 disp_firmware_base[2], map_reg_dva[2];
+    unsigned memdesc_map;
+    struct {void *buf;} memdesc[DCP_MAX_MAPPINGS];
     struct {bool update;} brightness;
     struct {struct dcp_backlight_state state; bool resent; unsigned long resent_at;} backlight;
     u32 fw_compat, a031_step, width, height, intent_id;
@@ -117,6 +128,95 @@ c += parts(('iomfb_internal.h',67,100),('iomfb_template.c',1042,1045),('iomfb_te
            ('iomfb_template.c',2043,2076),('iomfb_template.c',4182,4183),
            ('iomfb_template.c',2546,2571),('iomfb_template.c',4010,4016),
            ('iomfb_template.c',1199,1255),('iomfb_template.c',457,460))
+# Keep the T8132 profile, callback bodies and wire layout from the pinned
+# driver. All tokens are made-up integers. No resources or DMA are mapped.
+c += parts(('dcp.c',11537,11546),('iomfb_template.h',371,394),('iomfb.h',335,350))
+c += r'''
+#define dev_warn(...) ((void)0)
+#define WARN_ON(x) (x)
+#define DMA_MAPPING_ERROR UINT64_MAX
+#define resource_size(r) ((r)->size)
+#define cpu_to_le64(x) (x)
+#define le64_to_cpu(x) (x)
+#define le32_to_cpu(x) (x)
+#define ALIGN(x,y) (((x)+(y)-1)&~((u64)(y)-1))
+#define SZ_16K 16384
+#define PAGE_SIZE SZ_16K
+#define is_power_of_2(v) ((v)&&!((v)&((v)-1)))
+#define test_bit(i,mask) (((mask)>>(i))&1)
+static unsigned dart_maps,requests,reads,writes;
+#define dma_wmb() (++writes)
+#define dma_rmb() (++reads)
+static dma_addr_t dcpep_map_reg_dva(struct apple_dcp *d,u32 i,struct resource *r){
+    ++dart_maps;
+    return 700+i;
+}
+static struct dcp_allocate_buffer_resp dcpep_cb_allocate_buffer(
+        struct apple_dcp *d, struct dcp_allocate_buffer_req *r){
+    ++requests;
+    return (struct dcp_allocate_buffer_resp){.mem_desc_id=1,.dva=900,.dva_size=r->size};
+}
+'''
+c += parts(('iomfb_template.c',1969,2025),('iomfb_v27.c',797,865))
+c += r'''
+static void resources(void){
+    struct apple_dcp d={.hw=apple_dcp_hw_t8132_v27,.nr_disp_registers=2};
+    struct resource tokens[2]={{101,1000},{102,2000}};
+    d.fw_compat=d.hw.firmware_compat;
+    assert(!d.hw.map_reg_dart && d.fw_compat==DCP_FIRMWARE_V_27_0);
+    assert(!strcmp(cb_handlers[411],"trampoline_map_reg"));
+    assert(!strcmp(cb_handlers[451],"trampoline_allocate_buffer_v27"));
+    assert(!strcmp(cb_handlers[452],"trampoline_buffer_lifecycle_v27"));
+    assert(!strcmp(cb_handlers[453],"trampoline_buffer_lifecycle_v27"));
+    assert(sizeof(struct dcp_map_reg_req_h17p)==16 && sizeof(struct dcp_map_reg_resp_h17p)==28);
+    for(u32 i=0;i<2;i++){
+        d.disp_registers[i]=tokens+i;
+        for(unsigned alt=0;alt<2;alt++) for(unsigned fill=0;fill<2;fill++){
+            u64 base=tokens[i].start+alt*100;
+            d.disp_firmware_base[i]=base;
+            struct dcp_map_reg_req_h17p q;
+            memset(&q,fill?0xff:0,sizeof q);
+            q.index=i;
+            struct dcp_map_reg_resp_h17p a=dcpep_cb_map_reg(&d,&q);
+            assert(!a.ret&&a.addr==base&&a.dva==base&&a.length==tokens[i].size);
+        }
+    }
+    assert(!dart_maps&&!requests&&!writes&&!reads);
+    // An alternate profile exercises the mock DART path only as a control.
+    struct dcp_map_reg_req_h17p q={0};
+    d.hw.map_reg_dart=true;
+    for(unsigned n=0;n<2;n++){
+        struct dcp_map_reg_resp_h17p a=dcpep_cb_map_reg(&d,&q);
+        assert(!a.ret&&a.addr==201&&a.dva==700&&dart_maps==1);
+    }
+    d.hw=apple_dcp_hw_t8132_v27;
+    puts("D411: 8 T8132 replies with address, length, equal DVA and no allocation. Alternate profile cached one mock mapping.");
+    u8 sample[32],copy[32];
+    memset(sample,0xa5,sizeof sample);
+    memcpy(copy,sample,sizeof copy);
+    for(unsigned i=0;i<4;i++){
+        struct dcp_allocate_buffer_req_v27 req={.size=24192,.alignment=SZ_16K,
+            .dva_null=i&1,.capacity_null=(i>>1)&1};
+        struct dcp_allocate_buffer_resp_v27 res={0};
+        assert(trampoline_allocate_buffer_v27(&d,451,&res,&req));
+        assert(res.mem_desc_id==1&&res.dva==(i&1?0:900)&&res.capacity==(i&2?0:32768));
+    }
+    assert(requests==4);
+    d.memdesc_map=1u<<1;
+    d.memdesc[1].buf=sample;
+    for(unsigned i=0;i<2;i++){
+        struct dcp_buffer_lifecycle_req_v27 req={.mem_desc_id=1,.options=i?UINT32_MAX:0};
+        u32 out=99;
+        assert(trampoline_buffer_lifecycle_v27(&d,452,&out,&req));
+        assert(!out&&writes==i+1&&reads==i);
+        out=99;
+        assert(trampoline_buffer_lifecycle_v27(&d,453,&out,&req));
+        assert(!out&&writes==i+1&&reads==i+1);
+    }
+    assert(!memcmp(copy,sample,sizeof sample));
+    puts("D451: 4 synthetic allocation replies. D452/D453: ordering calls only, no payload transfer.");
+}
+'''
 # Stop at the driver's local bookkeeping. No queue or transport.
 c += '''
 static struct dcp_pipe_cfg_031 clients(struct apple_dcp *dcp,int notify_clients_form) {
@@ -282,7 +382,7 @@ static void swap(void) {
     puts("D594/D597: accepted, rejected, mismatched, duplicate and abort paths. 64 completion records, 32 shown, 1 scanout time accepted. Reservation release independent of shown.");
 }
 int main(void) {
-    const unsigned events[][3]={{6,84,80},{116,12,0},{572,4,4},{579,4,4},{580,0,0},
+    const unsigned events[][3]={{6,84,80},{116,12,0},{411,16,28},{451,20,20},{452,8,4},{453,8,4},{572,4,4},{579,4,4},{580,0,0},
         {581,0,0},{589,228,224},{590,20,0},{594,1840,0},{596,20,0},{597,4,0},{598,4,0}};
     for(unsigned i=0;i<ARRAY_SIZE(events);i++){
         unsigned tag=events[i][0],in=events[i][1],out=events[i][2];
@@ -291,7 +391,7 @@ int main(void) {
     }
     assert(!strcmp(cb_handlers[594],"trampoline_swap_complete"));
     assert(!strcmp(cb_handlers[590],"trampoline_nop"));
-    power(); notices(); backlight(); fences(); swap();
+    resources(); power(); notices(); backlight(); fences(); swap();
     puts("PASS. This test has no firmware, scheduling, display or panel timing model.");
 }
 '''
