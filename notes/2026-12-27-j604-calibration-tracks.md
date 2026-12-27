@@ -2,6 +2,8 @@
 
 2026 年 12 月 27 日，Mac16,1，T8132。可从[上次客体与原生亮度记录](2026-12-27-j604-aura-esp.md)和 [Linux V3 实测](2026-12-27-j604-bcal-received.md)接续。仓库公开，仅保留汇总和可重复检查的代码。
 
+后续结果见[完整校准的记录与块号](2026-12-27-j604-full-calibration.md)、[Aura 的显示记录能证明什么](2026-12-27-j604-aura-display-evidence.md)和 [Linux 睡眠、重启与持久化](2026-12-27-j604-linux-persistence.md)。
+
 ## macOS 27.4 有两款已签名的校准程序
 
 在 26D5036l 上执行 `python3 scripts/j604-calibration-scope.py`。验证两个已知组件的苹果签名，读取同一项授权，未运行校准。IOMFB_FDR_Loader 和 Pro Display Calibrator（214.3.5）主程序的 `com.apple.private.iomfb.set-block` 均为真。后者的应用清单未声明可打开的文档类型。这个检查不覆盖应用内部的文件选择或具体显示块权限。
