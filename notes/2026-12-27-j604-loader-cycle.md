@@ -30,3 +30,18 @@ Mac16,1，macOS 27.4（26D5036l），内屏 J604。**只要加载器在本次运
 ## 复核范围
 
 在项目环境依次运行 `experiments/bcal_loader_sources_static.py`、`experiments/j604_calibrator_records.py` 和 `experiments/j604_loader_cycle.py`。前两项核对两个已安装切片及启动参数，第三项用 Unicorn 执行已固定摘要的 arm64e 加载器 0x1a78 至 0x3538。按安装表设置初始状态，模拟属性与服务，0x3910 将已取得的数据流送到 0x4620 的共同读取逻辑，缺失时走无流返回。记录 0x8510 回调的系统调用参数和结果消息，核对关开屏与正常模式恢复。未运行存储层、框架、内核或 DCP。回放不回答哪一次校准结束实际设置并保留了 UserCal 属性，也不回答 DCP 是否接收成功。
+
+## 恢复预设何时会发到内屏
+
+在这版 macOS 上，[校准器结束会话](2026-12-27-j604-full-calibration.md)和保存用户数据是两个动作。写入用户数据走参数 21 的请求 2。**恢复预设可以再发块 62。DCP 处理这次预设时，如果仍处在校准状态 2 或 3，才会在这条路径发出退出请求 3。** 块 62 携带预设信息，原厂块 47 在之后的加载器进程里产生。
+
+[本机框架分支核对](../experiments/j604_preset_restore.py)补齐了从 SkyLight 保存的预设到 IOMobileFramebufferSetPreset 之间的调用。地址为这版 arm64e 共享缓存中的未滑动地址。检查时只读系统文件。
+
+1. SkyLight 在 0x182b0d848 调用 SLCADisplay::calibration_end。恢复用户调整失败时，0x182ad6f20 能跳过这次设置。允许恢复且保存区有效时，0x182ad6f2c 取出保存的索引，0x182ad6f34 交给 ProDisplayController::set_active_preset。
+2. 0x1829085a4 排除超范围索引，0x1829085b8 检查更新结果。更新成功且回调存在时，0x1829085dc 调用它。这一段没有第二次比较新旧索引。这个判断以更新成功为前提，不能据此推断同一预设每次都能通过前面的校验。
+3. 控制器创建时，0x182ac7800 将显示对象交给更新回调，0x182ac78e8 把控制器移入显示对象 +0xc50。根据 ProDisplayLibrary 的 PresetControlInterface，Internal 和 SDP 分别以 1、0 调用同一回调。两种类型都不匹配时，此处登记的是直接返回的函数。接口类型取自静态分支，没有读取 WindowServer 进程内的实例。
+4. 回调可直接走 0x182b142ec。若内屏支持指示灯且最短点亮时间还有剩余，程序可等待，或让定时回调代办。定时回调会重查剩余时间和待办状态，并可因另一个预设设置正在等待而返回。0x182adb4d4 是延后处理的入口。这里的计时属于预设更新，和 BLM 关屏收尾是两段不同的流程。
+5. apply_preset_update 先刷新活动预设。预设为空或内屏在 BaseSystem 环境时可跳过 0x182aca4bc 的 commitPreset。固定为预设有效、普通系统后，两种正常出口都要经过这里。核对覆盖直接返回和转入 user_adjustment_update 的尾调用。放宽其中任一条件都能找到跳过提交的路径。
+6. QuartzCore 的 CAWindowServerDisplay 在 0x18e30d540 检查服务器运行循环。运行循环存在时，AppleInternalDisplay 和 IOMFBDisplay 的 +0x558 槽均指向 0x18e3b1ccc。其正常返回必经 0x18e3b1e7c，目标为 IOMobileFramebufferSetPreset，使用块 62、56 字节。实际框架和 DCP 仍可能返回错误。
+
+[预设状态回放](2026-12-27-j604-preset-wake.md)复跑了四种参考模式变化。处于状态 2 或 3 时各有 4/4 走向请求 3，普通状态 1 或无对象时各为 0/4。以上结果说明完整校准后存在一条能触发重载的系统路径。没有从“完成”按钮推算发包时间，也没有把应用和系统各自可能恢复预设的动作算作两次原厂提交。
