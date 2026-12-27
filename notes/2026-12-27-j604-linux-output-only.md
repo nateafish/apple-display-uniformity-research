@@ -45,6 +45,20 @@
 
 [主机的 A473 颜色矩阵](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/iomfb.c#L131-L144)只有九个系数。名字接近目标的 A478 在[矩阵更新后](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/iomfb_template.c#L4609-L4622)传入一个数值，原版使用 1.0。两处都没有提供分区输出表。上面的 EDR 测试只检查请求构造，驱动的[默认内屏 HDR 名单](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/dcp.c#L6127-L6146)中未列出 J604。
 
+## 关屏、重装与重新初始化
+
+[26B123 的寄存器流](../experiments/j604_linux_output_stream.py)创建时，读写偏移都为零。正常上电按模式 0 → 1 → 2 成功转换、期间没有其他改写时，0 → 1 把读写偏移都设为 `0x1000000`，1 → 2 只把读偏移清零。2 → 1 又恢复读偏移。按目标 5 的两张尺寸表，几何都是 36 × 56，容量参数是 2,800。写偏移为 `0x1000000` 时，S1/S2 在流内从 `0x16c0b40` 开始，每区 40 字节。S3～S6 从 `0x16b8800` 开始，每区 12 字节。前面的零偏移实验用作对照。
+
+主控制字在打包前经历一次写入、一次读回、一次写回。后一次写入保留读回值的第 2～5 位和第 20 位。读写偏移不同时，两个位置在硬件上是否指向相同状态还不清楚。从地址差不能推出存在两张可以自行切换的表。
+
+完整配置会调用打包器，不靠待重装位决定是否执行，也不在这里清除该位。关电时，背光模块通过资格检查后会再次置位。下一次上电若保留有效对象并执行静态配置，程序先处理控制字，再按待重装位调用打包器，返回后清位。若跳过静态配置就没有这次调用。若 BCAL 无效，打包器可以立即返回，外层依然清位。冷初始化还会清除有效标志和样本区，因而需要另查原始数据何时重新装入。
+
+## 动态局部调光还缺什么证据
+
+[同版背光微控制器 M3](../experiments/j604_linux_output_m3.py)确实读取控制字第 20 位。对其代码每隔两个字节检查直接常量和同一寄存器上相距不超过 20 字节的 MOVW/MOVT 组合，能找到控制字地址，没有在对应的两段分区表范围找到同类常量。程序仍可能动态计算地址，硬件内部也可能直接取表。该检查不能确认实际采用哪张表、何时生效或光学响应如何。
+
+实测若要对比局部调光，需固定画面、亮度、图层、刷新率、EDR、静置时长和拍摄曝光。额外图层会影响[静止画面的重送条件](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/iomfb.c#L2026-L2082)。可将[重送计数与合成画面校验值](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/iomfb.c#L3033-L3110)用于排查输入差异。动态表现仍须比较相同黑底亮窗移动或熄灭时的亮区峰值、近端光晕、远端黑位和响应时间，同时保留未改动与恢复后的重复测量。
+
 ## 离线复核
 
 在项目环境中运行。默认使用合成 A/B。可加 `--pair` 和已有本地 A/B 目录，仅输出汇总。使用 `--apple` 时按区间读取 Apple 公开恢复包到内存。已有本地公共材料时可完全断网运行第二条命令。
@@ -62,4 +76,11 @@
 
 ```sh
 .venv/bin/python -B experiments/j604_linux_swap_scope.py "$linux/drivers/gpu/drm/apple"
+```
+
+下列两项仅读取同版解压镜像，分别检查重装与 M3 的直接地址。
+
+```sh
+.venv/bin/python -B experiments/j604_linux_output_stream.py "$dcp"
+.venv/bin/python -B experiments/j604_linux_output_m3.py "$dcp"
 ```
