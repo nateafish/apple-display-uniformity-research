@@ -109,7 +109,7 @@ class Rows:
         self.put(HISTORY, *([0x1234]*N))
         self.split, self.coeff, self.per_zone, self.total = split, coeff, per_zone, total
 
-    def frame(self, words, values, tick):
+    def frame(self, words, values, tick, *, due=False):
         m = self.m
         self.put(0x40298020, tick)
         self.run(0x3672, 0x36CC, sp=STACK)
@@ -141,8 +141,9 @@ class Rows:
                                     for i, (_, u) in enumerate(terms))
         else:
             assert not self.written and history == old
-        # Short accumulated interval, before any notification or external task.
-        self.run(0x3C1A, 0x3C74, r8=STATE)
+        # Stop after the interval check or the assignment of the pending flag.
+        self.run(0x3C1A, 0x3B78, r8=STATE)
+        assert get(m, STATE+0x1C, "B")[0] == due
         assert get(m, STATE+0x30, "B")[0] == (1-self.per_zone)
         return (*sums, history)
 
