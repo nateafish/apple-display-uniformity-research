@@ -1,4 +1,4 @@
-"""Why a matching J604 loader can report EAN read failed with status zero.
+"""Separate empty UCAL, positive integrity markers and last logged API result.
 
 26D5036l, pinned executable and optional exported loader messages. Simulate
 only the size-query result and the early return. No EAN, record creation,
@@ -48,13 +48,15 @@ def verify(d, arch):
         0x3D0C: 'cbz w0, '+target(0x40E4), 0x3D1C: 'Read EAN failed ret',
         0x3F00: 'str x20, [sp]', 0x3F08: SIZE_FAIL,
         0x3F10: 'mov x19, #0x0', 0x3F14: 'mov x25, #0x0',
+        0x411C: 'ADCL version is %x', 0x4138: 'md5 data size is %llx',
+        0x41A8: 'IOMFB: Checking MD5', 0x41E0: 'IOMFB: MD5 checksum passed',
         0x41FC: '_IOServiceClose', 0x4200: 'cbz x25, '+target(0x4214),
         0x4220: 'str x20, [sp]', 0x4228: READ_FAIL,
         0x4230: 'mov w0, #0x0', 0x4238: 'str xzr, [x8, #0x88]',
         0x423C: 'b '+target(0x6228),
     }.items():
         assert op in ops[addr-shift], (arch, hex(addr), ops[addr-shift])
-    assert '_vsyslog' in ops[0xC68]
+    assert '_vsyslog' in ops[0xC68] and '_vsyslog' in ops[0xB78]
     assert '_vsyslog' in ops[0x38AC-shift]
     assert [p+shift for p, op in ops.items() if op.endswith(' '+target(0x3F00))] == [0x3C98, 0x3CA0]
     assert sum(SIZE_FAIL in op for op in ops.values()) == 1
@@ -127,6 +129,18 @@ def classify(rows, image):
                          (3, 2, 4, 32): 'user'}.get(row, 'other')
             elif msg == FETCH:
                 label = 'fetch'
+            elif msg in ('UserCal: powering down', 'UserCal: powering up'):
+                label = msg.rsplit(' ', 1)[1]
+            elif re.fullmatch(r'Get EANSize\s+0x0*[1-9a-f][0-9a-f]*', msg, re.I):
+                label = 'size_positive'
+            elif re.fullmatch(r'IOMFB: ADCL version is\s+[0-9a-f]+', msg, re.I):
+                label = 'version'
+            elif re.fullmatch(r'IOMFB: md5 data size is\s+[0-9a-f]+', msg, re.I):
+                label = 'body_length'
+            elif msg == 'IOMFB: Checking MD5':
+                label = 'checking'
+            elif msg == 'IOMFB: MD5 checksum passed':
+                label = 'integrity_passed'
             elif msg.startswith(('Get EANSize', 'IOMFB: ADCL version', 'IOMFB: Checking MD5',
                                  'IOMFB: MD5 checksum passed', 'IOServiceOpen on AppleNVMeEAN',
                                  "Couldn't find AppleNVMeEAN", 'Num Sources')):
@@ -136,29 +150,53 @@ def classify(rows, image):
                 label = 'size_zero_result'
             elif re.fullmatch('EAN read failed: 0x0+', msg):
                 label = 'read_zero_result'
-            elif 'EAN' in msg:
+            elif 'EAN' in msg or 'MD5 mismatch' in msg:
                 label = 'other'
+        elif sender == image and pc == 0xB7C:
+            label = 'integrity_error' if msg.startswith('ean_open: MD5 mismatch') else 'other'
         elif sender == image and pc == 0xD4C4:
-            label = 'bcal'
+            label = {'Parser i: set BCAL data succeeded': 'bcal_ok',
+                     'Parser e: set BCAL data failed': 'bcal_failed'}.get(msg, 'bcal_unknown')
         if label:
             groups[key].add((t, tid, label))
-    ok, unknown = [], 0
+    ok, unknown, passed, failed = [], 0, Counter(), 0
     for group, items in groups.items():
         order = [name for _, _, name in sorted(items)]
         if 'user' not in order:
             continue
         # A factory BCAL is a separate event. It can precede the system source.
         start = order.index('user')
-        anchors = [k for k in order[:start] if k not in ('fetch', 'bcal')]
+        anchors = [k for k in order[:start] if k != 'fetch' and not k.startswith('bcal_')]
         workers = {tid for _, tid, k in items if k != 'primary'}
-        if (len(workers) == 1 and len(items) == len({t for t, _, _ in items})
-                and anchors == ['primary', 'factory', 'system']
-                and order[start:] == ['user', 'fetch', 'size_zero_result', 'read_zero_result',
-                                       'secondary_missing']):
+        cycle = anchors == ['primary', 'down', 'factory', 'system']
+        if (len(workers) != 1 or len(items) != len({t for t, _, _ in items})
+                or order[:(3 if cycle else 2)] != (['primary', 'down', 'factory']
+                                                    if cycle else ['primary', 'factory'])
+                or (not cycle and anchors != ['primary', 'factory', 'system'])):
+            unknown += 1
+            continue
+        tail = (['up'] if cycle else []) + ['secondary_missing']
+        body = order[start:len(order)-len(tail)]
+        verified = ['user', 'fetch', 'size_positive', 'version', 'body_length', 'checking',
+                    'integrity_passed']
+        if order[start:] == verified[:-1] + ['integrity_error']:
+            # Fatal reporting exits this process. Do not require a second
+            # display lookup or interpret the absence of "up" as screen state.
+            failed += 1
+        elif order[-len(tail):] != tail:
+            unknown += 1
+        elif body == ['user', 'fetch', 'size_zero_result', 'read_zero_result']:
             ok.append(group)
+        elif (body[:len(verified)] == verified
+              and all(k in ('bcal_ok', 'bcal_failed') for k in body[len(verified):])):
+            # Last observed callback, not firmware acceptance or payload identity.
+            scope = 'before_up' if cycle else 'without_power_markers'
+            final = body[-1] if len(body) > len(verified) else 'no_bcal_marker'
+            passed[scope+'_'+final] += 1
         else:
             unknown += 1
     return dict(boots_with_zero_size=len({b for b, _ in ok}), zero_size_runs=len(ok),
+                complete_checked_runs=dict(sorted(passed.items())), integrity_error_runs=failed,
                 user_source_groups_unresolved=unknown, current_record_size=None)
 
 
@@ -185,6 +223,43 @@ def controls():
     for msg, pc in [('Get EANSize  0x100', 0x38B0), ('Read EAN failed ret 0x2', 0xC6C),
                     ('set BCAL data succeeded', 0xD4C4)]:
         assert not check(rows+[dict(rows[6], senderProgramCounter=pc, eventMessage=msg)])
+    # These are synthetic log strings only, not records or measured events.
+    def info(msg):
+        return dict(rows[4], eventMessage=msg)
+
+    good = dict(info('Parser i: set BCAL data succeeded'), senderProgramCounter=0xD4C4)
+    bad = dict(good, eventMessage='Parser e: set BCAL data failed')
+    down, up = [info('UserCal: powering '+d) for d in ('down', 'up')]
+    pre = [rows[0], down, rows[1], good, *rows[2:5]]
+    positive = [info(x) for x in ('Get EANSize  0x1c000', 'IOMFB: ADCL version is  50000',
+                                  'IOMFB: md5 data size is  1ba60', 'IOMFB: Checking MD5',
+                                  'IOMFB: MD5 checksum passed')]
+
+    def trace(entries):
+        ordered = [dict(event, machTimestamp=i+1) for i, event in enumerate(entries)]
+        return classify(reversed(ordered+ordered), 'test')
+
+    for end, expected in (([], 'no_bcal_marker'), ([good], 'bcal_ok'),
+                          ([bad, good], 'bcal_ok'), ([good, bad], 'bcal_failed')):
+        out = trace(pre+positive+end+[up, rows[-1]])
+        assert not out['zero_size_runs']
+        assert out['complete_checked_runs'] == {'before_up_'+expected: 1}
+    assert trace([rows[0], *pre[2:], *positive, good, rows[-1]])['complete_checked_runs'] == {
+        'without_power_markers_bcal_ok': 1}
+    assert trace(pre+rows[5:7]+[up, rows[-1]])['zero_size_runs'] == 1
+    error = dict(info('ean_open: MD5 mismatch'), senderProgramCounter=0xB7C)
+    assert trace(pre+positive[:-1]+[error])['integrity_error_runs'] == 1
+    for seq in (pre+positive[:-2]+[error], pre+positive+[error, good, up, rows[-1]],
+                pre+positive[:-1]+[error, up, rows[-1]]):
+        out = trace(seq)
+        assert out['user_source_groups_unresolved'] == 1
+        assert not out['integrity_error_runs'] and not out['complete_checked_runs']
+    for idx in range(len(positive)):
+        incomplete = pre+positive[:idx]+positive[idx+1:]+[good, up, rows[-1]]
+        assert not trace(incomplete)['complete_checked_runs']
+    for tail in ([up, good], [good], [dict(good, threadID=2), up],
+                 [good, rows[6], up], [dict(good, eventMessage='unknown'), up]):
+        assert not trace(pre+positive+tail+[rows[-1]])['complete_checked_runs']
 
 
 def audit():

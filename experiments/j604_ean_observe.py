@@ -5,6 +5,7 @@ calibration, connect to storage or change the display. Return
 aggregate intervals only, never dates, device IDs, raw logs or calibration.
 """
 from collections import Counter, defaultdict
+from itertools import chain
 import argparse
 import ctypes
 import json
@@ -120,7 +121,8 @@ def match(rows, loader, factor):
         values = list(values)
         return [round(f(values), 4) for f in (min, max)] if values else None
 
-    return dict(counts=dict(sorted(labels.items())), paired=len(intervals),
+    return dict(loader=classify(chain.from_iterable(raw.values()), loader),
+                counts=dict(sorted(labels.items())), paired=len(intervals),
                 preset_to_gain_ms=span(x for x, _ in intervals),
                 gain_to_failure_ms=span(y for _, y in intervals),
                 pairs_following_zero_size_boot=len(after_loader),
