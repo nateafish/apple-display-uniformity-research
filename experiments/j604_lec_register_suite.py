@@ -17,8 +17,9 @@ from j604_lec_columns import VENDOR
 import j604_lec_host_names as host
 from j604_lec_m4_pair import MANIFEST, SITES, images, source
 from j604_lec_register_sources import sources
+from j604_lec_t604x_presets import C62
 
-FAMILY = ("register_sources", "embedded_maps", "packet_lanes", "ah_records",
+FAMILY = ("register_sources", "embedded_maps", "packet_lanes", "ah_records", "zone_status",
           "spi_flags", "led_log", "target_dicts", "property_versions")
 T8132 = "t8132dcp.im4p"
 
@@ -89,27 +90,38 @@ def suite(staged=False, files=None, exhaustive=False):
         run(name, inputs)
     host_results = [run("host_names", image, key) for key, image in kernels.items()]
     assert all(value == host_results[0] for value in host_results)
+    for key, image in kernels.items():
+        run("host_terms", image, key)
     run("named_writers", kernels["mac16g"], decoded[T8132])
     run("host_writers", kernels["mac16g"])
     run("timing_modes", kernels["mac16g"], decoded[T8132], inputs, decoded)
+    if files is not None:
+        comparison, = [raw for n, _, raw in inputs if n == C62]
+        run("t604x_presets", decoded | {C62: comparison})
+        run("timing_selectors", inputs, decoded, exhaustive)
+        run("zone_format", inputs, decoded)
+    for module in ("las_history", "las_queue"):
+        run(module, inputs, decoded if files is not None else None)
     run("property_aliases", kernels, decoded)
     run("property_handlers", decoded)
     run("geometry_packets", decoded)
     for raw, vendor in visibility:
         run("bank_events", raw, vendor)
         run("packet_visibility", raw, vendor, exhaustive)
-    expected = (17, 17) if files is None else (25+2*int(staged), 20)
+        run("matched_words", raw, vendor)
+    expected = (22, 22) if files is None else (34+3*int(staged), 28)
     assert (len(completed), len(set(completed))) == expected
     print("Passed", expected[0], "calls across", expected[1], "modules.",
           len(visibility)*16128 if exhaustive else 0, "single-byte trials.")
-    print("The two LTS inputs and output bytes were supplied independently. No hardware or optical test.")
+    print("Matched-word trials assume identical labels in separate buffers. No hardware or optical test.")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--staged", action="store_true")
     parser.add_argument("--files", type=Path, help="offline public inputs, including original archive members")
-    parser.add_argument("--exhaustive", action="store_true", help="also change each payload byte separately")
+    parser.add_argument("--exhaustive", action="store_true",
+                        help="change every payload byte separately and exhaust the timing integer parts with --files")
     args = parser.parse_args()
     if not (args.staged or args.files):
         parser.error("provide --staged, --files, or both")
