@@ -161,7 +161,6 @@ def projected_output(original, zero):
 
 def mapped_trace(r, req, reference, unchanged):
     from j604_linux_attachment import CAPACITY, STORAGE, mapped_control, select, setter
-    from j604_lus_isolation import receiver_state
 
     m = r.m
     _, _, descriptor, samples = req
@@ -193,7 +192,11 @@ def mapped_trace(r, req, reference, unchanged):
         m.hook_del(hook)
     check((bank, words) == reference and not pending(m), "direct vs mapped")
     unchanged()
-    return stores, receiver_state(r)
+    # The allocator also contains temporary mapping objects. Compare only
+    # the two existing board row arrays outside the backlight object.
+    rows = {ptr: bytes(m.mem_read(ptr, n)) for ptr, n in r.live.items() if n == 130*68}
+    check(len(rows) == 2, "two LUS arrays")
+    return stores, (bytes(m.mem_read(OBJ, 0x30000)), rows)
 
 
 def mapped_series(r, a, b, original, zero, unchanged):

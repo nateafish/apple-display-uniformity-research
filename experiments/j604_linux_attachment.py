@@ -53,6 +53,7 @@ def select(r, descriptor, host):
     check(m.reg_read(X+10) == 1 and m.reg_read(X+8) & 0xFFFFFFFF == 0x3AB028,
           "metadata lookup")
     check(get(m, 0x3AB028, "IHH") == (1, 272, 268), "metadata layout")
+    check(m.reg_read(X+11)+0x384 == 0xB2D384, "service byte address")
     if host:
         run(m, 0x1DB938, 0x1DBA18, x8=0x3AB028)
         check((m.reg_read(X+2), m.reg_read(X+3)) == (0, 0), "expected no attachment")
@@ -63,20 +64,65 @@ def select(r, descriptor, host):
 
 
 def mapped_control(r, samples, pad):
-    # Only for the module test. A hypothetical successful external mapping
-    # supplies a software buffer and its extent to the two normal accessors.
+    # Follow the descriptor and memory view constructors. Test indirect
+    # methods separately using the pinned file offsets. Omit class accounting,
+    # reference counting and the external mapping/cache services.
     m = r.m
-    view = HANDLE+0x4000
+    requested = m.reg_read(X), m.reg_read(X+1)
+    known = set(r.live)
+
+    def target(offset):
+        check(m.reg_read(X+8) & 0xFFFFFFFF == offset, "unexpected method")
+
+    run(m, 0x1DBAF8, 0x25468C)
+    run(m, 0x254690, 0x1DBB3C)
+    target(0x253F10)
+    run(m, 0x253F10, 0x253F44)
+    check(m.reg_read(X) == 0, "descriptor status")
+    run(m, 0x1DBB40, 0x1DBB6C)
+    target(0x253F88)
+    run(m, 0x253F88, 0x253AC4, lr=0x1DBB70)
+    target(0x253D00)
+    run(m, 0x253AD4, 0x2F408)
+    check((m.reg_read(X), m.reg_read(X+1)) == requested and requested[1] == CAPACITY,
+          "reference and extent at map boundary")
+    check([n for p, n in r.live.items() if p not in known] == [64, 72], "wrapper allocations")
+    # This is the sole hypothetical map result. No real translation attempted.
     m.mem_write(STORAGE, samples + bytes([pad])*(CAPACITY-SIZE))
-    put(m, view+0x30, "Q", STORAGE)
-    put(m, view+0x20, "Q", CAPACITY)
-    run(m, 0x253CF0, 0x253CF4, x0=view)
-    address = m.reg_read(X)
-    run(m, 0x253CE0, 0x253CE4, x0=view)
-    run(m, 0x1DB8D0, 0x1DB8F4, x26=address)
+    run(m, 0x253B54, 0x253FF4, x0=STORAGE)
+    target(0x203394)
+    run(m, 0x253FF8, 0x1DB8A8)
+    target(0x253CF0)
+    run(m, 0x253CF0, 0x253CF4)
+    run(m, 0x1DB8AC, 0x1DB8CC)
+    target(0x253CE0)
+    run(m, 0x253CE0, 0x253CE4)
+    run(m, 0x1DB8D0, 0x1DB8F4)
     check((m.reg_read(X), m.reg_read(X+1)) == (STORAGE, CAPACITY), "map accessors")
-    # No cache service in the RAM fixture.
     run(m, 0x1DB8F8, 0x1DBA18)
+
+
+def service_flags(d):
+    # Read the initial byte and the address/value of the startup store, stopping
+    # before it. Neither represents a live state or models an entire service start.
+    m = Receiver(d).m
+    run(m, 0x1EFFEC, 0x1F0814, x0=int.from_bytes(b"A451", "big"))
+    check(m.reg_read(X+16) & 0xFFFFFFFF == 0x1F7500, "start signal")
+    verify(d, {
+        0x1F75B0: "bl #0x1ecf40", 0x1ECF5C: "ldr x8, [x16, #0x38]!",
+        0x1ECF64: "blraa x8, x16", 0x2961E0: "strb w9, [x8, #0x384]",
+        0x1DB938: "ldrb w12, [x11, #0x384]", 0x253B50: "bl #0x2f408",
+        0x253B54: "str x0, [x19, #0x30]", 0x253CF0: "ldr x0, [x0, #0x30]",
+        0x253CE0: "ldr x0, [x0, #0x20]",
+    })
+    check(get(m, 0x89CC20+0x38, "I") == (0x2961AC,), "AP startup method")
+    put(m, CONTEXT+0x5EE8, "Q", HANDLE)
+    run(m, 0x2961AC, 0x2961E0, x0=CONTEXT, sp=STACK)
+    address, value = m.reg_read(X+8)+0x384, m.reg_read(X+9) & 255
+    check(address == 0xB2D384 and value == 1, "startup store")
+    initial, = get(m, address, "B")
+    check(initial == 0, "initial byte")
+    return initial, value
 
 
 def setter(r, attachment, desc=DATA+84):
@@ -181,12 +227,13 @@ def audit(raw):
         0x2D3478: "bl #0x2d34c8", 0x2D3C74: "bl #0x59fc",
     })
     routes(d)
+    early, started = service_flags(d)
     initial = inputs(d, fixture()[0])
     for mini in fixture():
         local_parser(d, mini)
         descriptor, samples = inputs(d, mini)
         states = []
-        for host, pad in ((1, 0), (0, 0), (0, 0xA5)):
+        for host, pad in ((started, 0), (early, 0), (early, 0xA5)):
             r = Receiver(d)
             r.accept(47, (), *initial)
             select(r, descriptor, host)

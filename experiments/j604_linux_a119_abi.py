@@ -26,6 +26,23 @@ if refs != [('iomfb.c',6362), ('iomfb.c',6377), ('iomfb.c',6436),
     sys.exit('unexpected direct method references')
 if any("a491" in p.read_text().lower() for p in files):
     sys.exit("unexpected A491 name")
+# Check the two original upload paths without executing any IPC code.
+for name, line, part in (
+        ("iomfb_v27.c", 203, 'IOMFB_METHOD("A451", dcpep_start_signal)'),
+        ("iomfb_v27.c", 266, 'IOMFB_METHOD("A119", dcpep_v27_set_block_a119)'),
+        ("iomfb_template.c", 6378, "if (dcp_start_prc_cal_begin(dcp))"),
+        ("iomfb_template.c", 6362, "dcp_start_prc_cal_cb, NULL"),
+        ("iomfb_template.c", 6333, "dcp->prc_start_idx < cal->nr_luts"),
+        ("iomfb_template.c", 6338, "dcp_start_prc_cal_cb, NULL"),
+        ("iomfb_template.c", 6347, "dcp_start_signal(dcp, false, dcp_started, NULL)"),
+        ("iomfb_template.c", 3080, "!READ_ONCE(dcp->prc_cal_uploaded)"),
+        ("iomfb_template.c", 3081, "dcp_v27_upload_prc_cal(dcp)"),
+        ("iomfb.c", 6413, "dcp_v27_upload_prc_cal_locked(dcp, false)"),
+        ("iomfb.c", 6365, "if (!ret && status)"),
+        ("iomfb.c", 6380, "if (!ret && status)")):
+    if part not in lines(name, line, line):
+        sys.exit("unexpected startup or synchronous PRC path")
+print("27.2 PRC: startup callbacks before A451 on success, separate conditional power-on upload.")
 print('v27 A119 direct uses excluding guards, tables and enum:', refs, flush=True)
 prefix = r"""
 #include <assert.h>
