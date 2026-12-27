@@ -280,6 +280,25 @@ t8132 的 `0x448028` 两次预设均为 `0x2438`。t604x 另有两次 `0x2840`�
 
 双包时第一包的第二字节首次为 `0xc0`，随后三次为 `0x80`。初始任务表在 `0x1000672c` 带一个值为 1 的字节，写首个包头时并入 `0xc000` 后清掉。后续按单包选择和出图事件标志组装。单包四次都为 `0xc0`。这些差异在每种控制位组合下重现。要把统计记录与一次出图对应起来，至少要知道当次选中的缓存、累计起点、分组以及哪一个包，单看事后读到的索引或包头会出错。
 
+## 主机和 DCP 对同一个参数用了哪些名字
+
+[名称与编号对照](../experiments/j604_lec_property_aliases.py)把检索从显示模块扩大到同版两份内核的全部 363 和 362 个文件集条目，分别核对 508,545 和 506,009 个符号条目。保留同名条目，每项按字符串表中的实际结尾取名。另查 717 个 `__cstring` 和 335 个 `__os_log` 区段。两份内核中，搜索 `CurrentOffset` 各多出 29 个条目，其中两个属于时钟计数，27 个属于配件电源。字符串和日志区各版搜到的三处独立词 LEC 都在 USB 模块。没有新增与 LEC 控制位相连的显示字段。
+
+再逐项核对两份内核的名称查询代码和四份 M4 DCP 的属性表。主机侧每份有两个静态名称查询函数，按编号读表。四份 DCP 中同样的 337 个静态标签逐项相同。编号 336 是计数标记。324～335 的名称另有空闲检测器分支，这里只比较其静态标签。0～323 的参数名均按实际选择分支解析，六份文件完全相同。319～321 走单独的色域分支，余下 321 个常规名称去掉公用前缀后，159 个与运行时的静态标签完全相同，仅忽略大小写时有 195 个相同。
+
+| 编号 | 参数名去掉通用前缀 | 运行时标签 |
+| ---: | --- | --- |
+| 173 | `bypassPCC2DLed` | `BypassPCC2DLed` |
+| 175 | `PCC2DLedLog` | `PCC2DLedAccelLog` |
+| 197 | `PCCNormBrightOut` | `IOMFBTestBacklightDimValue` |
+| 202、203 | `enableBLMSloper`、`enableLAC` | 两者各自同名 |
+| 245 | `enableBLMAHOutputLog` | `BLMAHOutputLogEnable` |
+| 246 | `enableBLMAHStatsLog` | `BLMAHStatsLogEnable` |
+| 247 | `enableBLMStandby` | `BLMStandbyEnable` |
+| 249 | `enableHBLD` | `HBLDEnable` |
+
+在这两列的完整检索范围里没有匹配 PZA、独立词 LEC、BCAL、`current_offset`、`current_gain`、`zone_offset` 或 `zone_current` 的名称。这里查的是属性名。块 47 和块 64 仍有前述明确的块描述。名称表可用于查别名，某一项是否在具体机型上有处理函数还要另查。
+
 ## 离线复核
 
 ```sh
@@ -315,3 +334,5 @@ H16G 全表用 `experiments/j604_lec_host_writers.py --staged`，或 `--file "$k
 整段通知调度用 `experiments/j604_lec_geometry_packets.py`，支持 `--staged`、`--file "$dcp"`、同版四份程序的 `--files "$dir"` 或 `--apple`。
 
 连续统计和通知条件用 `experiments/j604_lec_bank_events.py`，输入与逐字节对照相同，无需 `--exhaustive`。
+
+符号与参数名用 `experiments/j604_lec_property_aliases.py --staged`。完整六份对照用 `--files "$dir"` 同时提供上述两份内核和同版四份程序目录，或 `--apple`。
