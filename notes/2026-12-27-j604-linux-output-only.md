@@ -21,6 +21,16 @@
 
 完整配置中的打包调用和待重装分支都做了对照，另一次重复打包也得到相同结果。两个调用点都是 DCP 内部的操作。模拟目标的行为由实验指定，程序没有改写 DCP 指令，也没有向设备发出请求。这里的“输出”指打包器的写出结果，实际电路何时采用哪些值、零码是否正好消除可见偏差仍未知。
 
+## Linux 能否利用连续换帧单独控制这四项
+
+[Linux 背光接口](https://docs.kernel.org/gpu/backlight.html)提供亮度和电源控制。aurora22 的 [27.2 方法表](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/iomfb_v27.c#L196-L209)把提交画面的请求标为 A458。内屏亮度随[包含画面的提交](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/iomfb.c#L8992-L9015)交给 DCP。[离线检查](../experiments/j604_linux_swap_scope.py)校验了与上一轮相同的 251 份源文件，再编译原版结构和部分构造函数。只看生成的内存内容，未调用发送或调度函数。
+
+* 对比[普通 v27 请求](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/iomfb_v27.c#L17-L50)的全部 4,084 字节。几何、图面宽度和缓冲地址按预期改变。旧结构的四个背光相关字段单独变化时，生成的请求相同。
+* 给成功亮度更新的[编码分支](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/iomfb_template.c#L679-L707)输入 0～1,000 共 1,001 个合成整数亮度值。与无更新的请求相比，只有更新标志和整屏亮度数值参与变化。另用 200 尼特白点、两倍动态范围做一个[稳态 EDR 对照](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/iomfb_template.c#L519-L625)，变化限于整屏亮度、上限、缩放、余量和对应标志。
+* 驱动中的 [BLM 稳定过程](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/iomfb.c#L2765-L2794)会在条件满足时重复提交静止画面。按[阈值 9](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/dcp-internal.h#L2653-L2665)生成九个不同编号的[重复提交请求](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/iomfb.c#L2182-L2245)，画面描述、区域和缓冲地址保持相同，亮度块为空。测试只构造请求，实机的调度次数取决于画面、EDR 和缓存等条件。
+
+重复画面可以给动态背光更多更新机会。上述请求都在主机提交画面时形成，没有取得 DCP 刚打包的分区数据，也没有给四个偏移字段提供单独的选择项。前一轮的[块 47 接口](2026-12-27-j604-linux-attachment.md)改动的是打包和统计共用的输入。两边都没有实现本轮的模拟目标。
+
 ## 离线复核
 
 在项目环境中运行。默认使用合成 A/B。可加 `--pair` 和已有本地 A/B 目录，仅输出汇总。使用 `--apple` 时按区间读取 Apple 公开恢复包到内存。已有本地公共材料时可完全断网运行第二条命令。
@@ -31,3 +41,9 @@
 ```
 
 `dcp` 是带 4 KiB 头的解压 DCP，`dven` 是 J604 板级 IM4P。测试会校验两者的版本摘要。
+
+用小端环境和 Clang 复核主机请求，`linux` 指向 [aurora22 固定提交](https://github.com/aurora-silicon/linux/commit/de3d42b76e4f3aaf6b47159955504a79853859b9)的源码根目录。
+
+```sh
+.venv/bin/python -B experiments/j604_linux_swap_scope.py "$linux/drivers/gpu/drm/apple"
+```
