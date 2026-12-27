@@ -34,6 +34,16 @@
 
 属性名也容易引起误解。26B123 的三个登记器共有 194 处直接调用，其中未发现编号 99 的 `registerTraceEnable`。编号 100 的 `frameInfoTraceEnable` 确实登记了。回调先判流存在，再使用另一处帧信息缓冲，每条记录 160 字节。核对显示对象 `+0x5f38` 的 59 处直接读取时，只追到首个分支、返回或直接使用。这个范围内没有找到给原流安装观察者的操作。未覆盖任意别名和全部间接注册。
 
+## 分区数据是写入 Linux 缓冲区，还是直接写到设备映射
+
+[26B123 的目标追踪](../experiments/j604_linux_after_destination.py)给出了更直接的判断。**在追到的正常创建路径中，打包器本身就在向显示设备的映射写数据。** 搜索“打包完成后等 Linux 下发整张表”的前提，在这条路径上没有得到支持。
+
+1. DCP 查询 `service-node-match`，满足条件时取 `adisp-register` 和 `adisp-register-len`。另一条路径使用内置范围。两者都把起点与长度交给相同的映射服务。
+2. 新描述对象没有缓存映射。创建和首次请求的标志都是 `0x100`。两者合并后，在 `0x253ae4` 走到设备映射分支。返回值存到映射对象 `+0x30`。空地址诊断指明了 `RTK_vm_map_device`。本项只检查同版代码和方法表，未调用该服务。
+3. 流的创建函数从映射对象的 `+0x10` 视图再取 `+0x20`，正好得到上述返回值，保存为流基址。显示对象的 `+0x5f38` 保存这个流。[启动、唤醒及静态配置的流传递](../experiments/j604_linux_output_stream.py)与本轮结果相接。偏移写入指令使用流基址和写方向偏移，随后才查观察者。
+
+设备映射能说明这次写入发往哪里。电路仍可能在内部暂存、按帧切换或分批取用。没有把 DCP 发出存储指令的时刻当作 LED 电流改变的时刻，也没有假定两个写入位置对应两份可任选的校准表。
+
 ## Linux 收到的哪种通知能确认分区表生效
 
 在 [aurora22 固定提交](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/iomfb_v27.c#L1057-L1154)中，27.2 的 D594 才是换帧完成，D590 绑定空处理函数。[主机离线对照](../experiments/j604_linux_after_callbacks.py)核对 251 个源文件的摘要，用驱动中的结构、方法表和回调片段处理合成消息。需要外部服务的动作只记录参数或次数。
@@ -69,3 +79,5 @@ Linux 回调对照需要小端运行环境与 Clang。`linux` 指向 [aurora22 �
 ```sh
 .venv/bin/python -B experiments/j604_linux_after_callbacks.py "$linux/drivers/gpu/drm/apple"
 ```
+
+同版分区目标检查使用 `.venv/bin/python -B experiments/j604_linux_after_destination.py "$dcp"`。
