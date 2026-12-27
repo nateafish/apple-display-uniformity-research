@@ -203,6 +203,14 @@
 
 整个范围只命中上表 15 个字，均来自带 BLM 名称的函数。没有找到额外的主控制字、S3～S6 或 S1/S2 预设写入。统计覆盖该内核模块中具名的参数写入函数，实际会调用哪一套、DCP 运行时的算法写入以及硬件取表均另计。
 
+## 主机其他显示代码里能否找到控制字
+
+[主机地址对照](../experiments/j604_lec_host_terms.py)把范围从具名预设扩至两份内核各 12 个显示相关模块。逐段搜索正文、可执行区、数据、只读数据中直接存放的主控制字地址和两张表起点。对每个地址分别查相对偏移、加 `0x1000000` 的等距位置和加 `0x40000000` 的微控制器地址。没有找到这九个小端整字。
+
+进一步在两个内核的 458,049 和 422,551 个四字节指令位置，检查可线性追踪的访存地址和调用前三个参数。三个基址分别对照相对范围 `[0x6b4000, 0x6e1840)`。第一份的 14 处命中都在 H16G 的 BLM 预设里，第二份未命中。其中三处循环各发出八个行组字，所以展开后正好是上文的 35 项。这里没有覆盖需要运行时对象、间接调用结果或专用电路才能确定的地址。
+
+两份显示芯片模块各有三组同名函数。逐条核对，`record_dmem_info` 直接返回，`need_2D_temp_comp`、`get_prc_config_backlight_levels_count` 和 `needs_compass_display_calibration_coef` 均返回 0，`set_2D_temp_compensation` 返回 `0xe00002c7`。这些函数本身没有发起配置或读取。另见[画面与背光共用的 LED 输入](../evidence/local/2026-12-20-bcal/pza-led-gain.md)，名称中的 `copy_engine_blm_led_gain` 指向上游复制单元。
+
 ## 相同的数字同时出现在行组常量和分区偏移中
 
 [四份主程序的地址对照](../experiments/j604_lec_address_spaces.py)只改变指令解码时假设的程序基址，两次相差 `0x10000000`。按指令位置、操作、寄存器及地址逐项配对。范围取 J604 两组表的 `[0x6b8800, 0x6be680)` 和 `[0x6c0b40, 0x6d4640)`，程序位置从去掉 4,096 字节头部后算起。
@@ -500,3 +508,5 @@ t604x 预设对照用 `experiments/j604_lec_t604x_presets.py --files "$dir"`。�
 块 64 区码格式用 `experiments/j604_lec_zone_format.py --files "$dir"`，只用上述已有公开输入。
 
 双页对照用 `experiments/j604_lec_zone_status.py --staged` 或 `--files "$dir"`。
+
+主机地址对照用 `experiments/j604_lec_host_terms.py --staged` 或 `--files "$dir"`。
