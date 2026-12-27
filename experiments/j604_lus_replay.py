@@ -11,6 +11,7 @@ from unicorn import arm64_const as arm
 from bcal_isolation import X, get, put, run, OBJ, META, DATA, STACK, SIZE, N, WORK
 from j604_linux_lus_check import REFERENCE, VENDOR, apple, static_checks, groups, check, verify
 from j604_linux_prc_check import synthetic_pair
+from j604_linux_lus_log import DUPLICATE, RECONVERTED
 from j604_adcl_audit import compare, read_blob
 
 END = 0x1000
@@ -207,7 +208,8 @@ def study(d, vendor, pair):
         # This produces the same error count, with valid keys and full groups.
         duplicates = [p.receiver.accept(*req) for req in first[2:]]
         check(duplicates == [False]*260 and not p.receiver.reject
-              and p.receiver.failures == [r[1][:3] for r in first[2:]], "duplicate control")
+              and p.receiver.failures == [r[1][:3] for r in first[2:]]
+              and Counter(p.receiver.failures) == DUPLICATE, "duplicate control")
         p.receiver.filled(True)
         p = Parser(d)
         p.entire_vendor(vendor)
@@ -227,7 +229,7 @@ def study(d, vendor, pair):
               all(x[2] == y[2] and x[1][:3] != y[1][:3] and x[1][3] == y[1][3]
                   for x, y in zip(first[2:], p.requests[3:])), "changed row payload or group")
         check(p.failures == p.receiver.failures == [r[1][:3] for r in p.requests[3:]]
-              and len(set(p.failures)) == 11, "log arguments")
+              and Counter(p.failures) == RECONVERTED, "log arguments")
         p.receiver.filled(False)
         batches.append(p.requests[1:])
         p.requests.clear()
