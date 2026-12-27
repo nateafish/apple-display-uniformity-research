@@ -36,7 +36,6 @@ from factory_bcal import registry
 CTRL, LIMIT = 0x6B4010, 0x6B42C4
 SLOTS = {BANK - OUTPUT + off + 4 * i for off, stride, *_ in GROUPS for i in range(N * stride)}
 END = 0x2C81D0 - 4
-PROFILE = META + 0x200
 PC = arm.UC_ARM64_REG_PC
 
 
@@ -62,6 +61,11 @@ def fixture(*, stream_capacity=0x720000):
         m.mem_map(OUTPUT + base, length, uc.UC_PROT_READ | uc.UC_PROT_WRITE)
     state = receive(m, raw[12 : 24 + len(body)], body[pos : pos + SIZE])
 
+    install_fixture_calls(m, stream_capacity, META)
+    return m, state, flags
+
+
+def install_fixture_calls(m, stream_capacity, meta):
     # Fixture boundaries in emulated RAM only. Omit external setup and answer
     # dimension, capacity, grid and feature queries with fixed test inputs.
     def answer(cpu, addr, size, data):
@@ -73,7 +77,7 @@ def fixture(*, stream_capacity=0x720000):
         if addr in (0x2CF54C, 0x2CF63C):
             sp = cpu.reg_read(arm.UC_ARM64_REG_SP)
             put(cpu, sp + 0xC, "I", 2)
-            put(cpu, sp + (0x18 if addr == 0x2CF54C else 0x10), "Q", META + 0x500)
+            put(cpu, sp + (0x18 if addr == 0x2CF54C else 0x10), "Q", meta + 0x500)
         if value is not None:
             cpu.reg_write(X, value)
         cpu.reg_write(PC, resume)
@@ -98,7 +102,38 @@ def fixture(*, stream_capacity=0x720000):
         (0x2D844C, 0x2D8450, 0),
     ]:
         m.hook_add(uc.UC_HOOK_CODE, answer, (resume, value), begin=start, end=start)
-    return m, state, flags
+
+
+def configuration_inputs(m, module, meta, stack, profile, mode, features):
+    """Install synthetic feature and mode inputs without replacing received BCAL."""
+    profile_data = meta + 0x200
+    put(m, module + 0xB8, "Q", meta + 0x600)
+    put(m, module + 0xA0, "B", mode)
+    put(m, meta + 0x500, "II", 10, 20)
+    if profile:
+        put(m, module + 0x348, "II", 100, 200)
+        put(m, module + 0x348 + 0x3E, "HHHHB", 2, 1, 1, 1, 1)
+        put(m, module + 0x420, "QQQQ", profile_data, 2, profile_data, 2)
+        put(m, profile_data, "I", profile)
+        put(m, profile_data + 60, "I", 1)
+        put(m, profile_data + 68 + 60, "I", 1)
+        put(m, module + 0x60, "Q", meta + 0x400)
+        put(m, meta + 0x410, "B", 1)
+    if features is not None:
+        sloper, lac, first = features
+        obj = meta + 0x1000
+        grid = meta + 0x2000
+        put(m, module + 0xA8, "Q", obj)
+        put(m, obj + 0x358, "B", 2)
+        put(m, obj + 0x5E0, "B", 6)
+        put(m, obj + 0x5B8 + 0x10, "QQII", grid, N, 0, 12)
+        m.mem_write(grid, bytes(2 * N))
+        put(m, grid, "HH", first, 2)
+        for addr, enabled in [(0x2D0C70, sloper), (0x2D0C48, lac)]:
+            put(m, meta + 0x700, "I", 1)
+            put(m, meta + 0x840, "B", enabled)
+            run(m, addr, END, sp=stack, x0=module, x1=meta + 0x800, x2=meta + 0x700, lr=END)
+        check(get(m, module + 0xA0, "B") == ((sloper << 5) | (lac << 4),), "property callbacks")
 
 
 def configure(
@@ -106,33 +141,7 @@ def configure(
 ):
     m.mem_write(OBJ, state)
     put(m, OBJ + 0x1D0, "B", int(valid))
-    put(m, OBJ + 0xB8, "Q", META + 0x600)
-    put(m, OBJ + 0xA0, "B", mode)
-    put(m, META + 0x500, "II", 10, 20)
-    if profile:
-        put(m, OBJ + 0x348, "II", 100, 200)
-        put(m, OBJ + 0x348 + 0x3E, "HHHHB", 2, 1, 1, 1, 1)
-        put(m, OBJ + 0x420, "QQQQ", PROFILE, 2, PROFILE, 2)
-        put(m, PROFILE, "I", profile)
-        put(m, PROFILE + 60, "I", 1)
-        put(m, PROFILE + 68 + 60, "I", 1)
-        put(m, OBJ + 0x60, "Q", META + 0x400)
-        put(m, META + 0x410, "B", 1)
-    if features is not None:
-        sloper, lac, first = features
-        obj = META + 0x1000
-        grid = META + 0x2000
-        put(m, OBJ + 0xA8, "Q", obj)
-        put(m, obj + 0x358, "B", 2)
-        put(m, obj + 0x5E0, "B", 6)
-        put(m, obj + 0x5B8 + 0x10, "QQII", grid, N, 0, 12)
-        m.mem_write(grid, bytes(2 * N))
-        put(m, grid, "HH", first, 2)
-        for addr, enabled in [(0x2D0C70, sloper), (0x2D0C48, lac)]:
-            put(m, META + 0x700, "I", 1)
-            put(m, META + 0x840, "B", enabled)
-            run(m, addr, END, sp=STACK, x0=OBJ, x1=META + 0x800, x2=META + 0x700, lr=END)
-        check(get(m, OBJ + 0xA0, "B") == ((sloper << 5) | (lac << 4),), "property callbacks")
+    configuration_inputs(m, OBJ, META, STACK, profile, mode, features)
     trace = []
     reads = []
 
@@ -323,8 +332,10 @@ def visible(flags, original):
 
 
 def main():
+    build = subprocess.check_output(["sw_vers", "-buildVersion"]).decode().strip()
+    # Both staged DCP images have the digest checked by bcal_isolation.machine.
     check(
-        subprocess.check_output(["sw_vers", "-buildVersion"]).strip() == b"26D5036g"
+        build in ("26D5036g", "26D5036l")
         and subprocess.check_output(["sysctl", "-n", "hw.model"]).strip() == b"Mac16,1",
         "build or model",
     )
@@ -481,7 +492,7 @@ def main():
         json.dumps(
             {
                 "model": "Mac16,1",
-                "build": "26D5036g",
+                "build": build,
                 "emulator": uc.__version__,
                 "simulated": {
                     "features": features,

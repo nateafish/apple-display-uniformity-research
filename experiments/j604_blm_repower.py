@@ -82,15 +82,15 @@ def measure(m, operation):
     return sum(touched), writes
 
 
-def stats(m):
+def stats(m, *, obj=OBJ, stream=STREAM, stack=STACK):
     # Embedded defaults for J604 target 5, not an assertion about live BLTS.
     # Execute table providers after capacity, target and dispatch decisions.
-    run(m, 0x2ccb3c, 0x2ccbc8, x20=OBJ, x24=OBJ+0x2be70, x0=STREAM, sp=STACK)
-    run(m, 0x2d8cf0, 0x2d8d08, x1=STACK+0x1e0)
-    run(m, 0x2d8c9c, 0x2d8cbc, x19=STACK+0xc8, sp=STACK)
-    run(m, 0x2d8c08, 0x2d8c28, x19=STACK+0x80, sp=STACK)
-    run(m, 0x2d8b60, 0x2d8bac, x0=5, x21=STACK+0x3c, x20=STACK+0x38, x19=STACK+0x34, sp=STACK)
-    run(m, 0x2ccc80, 0x2cd114, x20=OBJ, x23=STREAM, sp=STACK)
+    run(m, 0x2ccb3c, 0x2ccbc8, x20=obj, x24=obj+0x2be70, x0=stream, sp=stack)
+    run(m, 0x2d8cf0, 0x2d8d08, x1=stack+0x1e0)
+    run(m, 0x2d8c9c, 0x2d8cbc, x19=stack+0xc8, sp=stack)
+    run(m, 0x2d8c08, 0x2d8c28, x19=stack+0x80, sp=stack)
+    run(m, 0x2d8b60, 0x2d8bac, x0=5, x21=stack+0x3c, x20=stack+0x38, x19=stack+0x34, sp=stack)
+    run(m, 0x2ccc80, 0x2cd114, x20=obj, x23=stream, sp=stack)
 
 
 def activity_reset(m):
