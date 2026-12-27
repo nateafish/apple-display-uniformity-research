@@ -94,6 +94,9 @@ class Framework(Fragment):
             assert (offset, p, n) == (0, BUF, len(self.header))
             assert bytes(u.mem_read(p, n)) == self.header
             self.calls.append(('block', self.selector, n))
+            if callable(self.status):
+                self.status = self.status(self.header)
+                assert self.status in (0, ERROR)
             result = self.status
         else:
             raise RuntimeError('unexpected instruction')
@@ -101,7 +104,7 @@ class Framework(Fragment):
         u.reg_write(reg.UC_ARM64_REG_PC, pc+4)
 
     def check(self, kind, key, status, header=b'', extra=(), *, present=True):
-        assert status in (0, ERROR)
+        assert status in (0, ERROR) or (callable(status) and kind == 'block' and key == 47)
         self.kind, self.selector, self.status = kind, key, status
         self.header, self.extra = header, extra
         block = kind == 'block'
@@ -125,7 +128,7 @@ class Framework(Fragment):
             if not block and not key:
                 expected[:0] = [('analytics',)] + ([('parameter', 18)] if self.analytics else [])
             assert self.calls[before:] == expected
-            assert self.x(0) == status
+            assert self.x(0) == self.status
         else:
             self.run(B+start, END, **args)
             assert before == len(self.calls)
@@ -139,6 +142,9 @@ class CheckedLaunch(Launch):
         super().__init__(code, raw, assets(143), user, initial=reload)
         self.fw, self.failure = framework, failure
         self.bcal, self.refused = [], Counter()
+
+    def response(self, source, key):
+        return ERROR if (source, key) in self.failure else 0
 
     def stub(self, u, pc, size, data):
         if pc not in (0x35E30, 0x35E40):
@@ -155,7 +161,7 @@ class CheckedLaunch(Launch):
             assert count in (0, 4, 5) and 0 < length <= 3488
             header = bytes(u.mem_read(ptr, length))
             extra = struct.unpack('<'+'I'*count, u.mem_read(args, 4*count)) if count else ()
-            error = ERROR if (source, key) in self.failure else 0
+            error = self.response(source, key)
             status = self.fw.check('block', key, error, header, extra)
             if status:
                 self.refused[source, key] += 1
