@@ -338,6 +338,22 @@ t8132 的 `0x448028` 两次预设均为 `0x2438`。t604x 另有两次 `0x2840`�
 
 [Aurora 发行版的头文件](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/dcp-internal.h#L2653-L2659)在注释中把阈值写成第 128 项。驱动实际用常量 9 [设置重送余数](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/iomfb.c#L1975-L2020)，[完成后递减](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/iomfb.c#L2360-L2378)，并据此[选择提交时机](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/iomfb.c#L2765-L2794)。这里没有用 128 去设置属性。重新核验 251 个源文件并运行[原有请求测试](../experiments/j604_linux_swap_scope.py)，九个合成请求的画面和地址相同，亮度块为空。重送次数不能标记哪次分区出图采用了哪张表。
 
+## M4 首发版主机有哪些不同的配置
+
+[跨版本的主机配置](../experiments/j604_lec_host_generations.py)另查苹果公开的 [Mac 24B2083](https://updates.cdn-apple.com/2024FallFCS/fullrestores/072-12302/3786987A-AD94-4BFB-81B8-56D3841CA81B/UniversalMac_15.1_24B2083_Restore.ipsw) 和 [iPad 21F84](https://updates.cdn-apple.com/2024SpringFCS/fullrestores/062-02936/7D63D3C6-20EE-405F-AAFF-9B839D09653B/iPad16,3,iPad16,4,iPad16,5,iPad16,6_17.5_21F84_Restore.ipsw)。三份内核分别与清单中的 12、15、8 条常规记录相符。每份选中 11 个显示相关模块。mac16g、mac16j 可查 19,866、17,690 个符号。ipad16 的这些模块没有可用的符号条目，只核对字符串区和日志区。三份都没有找到能为主控制字四位命名的字段。
+
+对比 24B2083 和 26D5036g 的 mac16g。两版的 384 个具名写入函数分别有 38,706 和 35,289 条指令。按函数名称、传入的相对地址、来源符号、数组内位置和数值逐一核对，每个函数自身发出的参数项完全相同，共 209,036 项。再按调用顺序把子函数插回原处。直接调用由 233 处减到 231 处，只有 `DispTarget717` 和 `DispTarget720` 各少调一次 VFTG 配置。少的 280 个字在 `0x19402c～0x1950f4`，未落入 LEC 范围。
+
+J604 的基础预设在两版中依次给出 23,024 个不同地址和数值。按 0 起算的序号 10,869～10,883 是前述 15 个 BLM 字。SFM2、SFM3 各给出基础预设中相同的 304 个地址，序号 293～301 是九个 BLM 字。每套预设跨版本的顺序、来源、值逐项一致。与基础预设相比，SFM2 改变 20 项，SFM3 改变 56 项。两套 SFM 之间相差 56 项，47 项属于 VFTG，3 项属于显示控制，6 项属于 PCC。
+
+| PCC 相对地址 | 主机符号中的字段 | SFM2 | SFM3 |
+| --- | --- | ---: | ---: |
+| `0x2a0038`、`0x434020`、`0x448120` | LTM、BLC、LED 统计各自的 `failsafe_config` | 185 | 617 |
+| `0x5d012c` | BRC 的 `rd_bwr_switch_event` | `0xc40001` | `0x2740001` |
+| `0x6b4034`、`0x6b4038` | BLM 的两个 `staggering_grp_config` | 20+16 行 | 24+12 行 |
+
+这六处在基础预设中与 SFM2 相同。此前两套行分组的实验固定了其他输入，只比较分组和发送程序。真实时序切换还可能同时改变上游参数。例如 LED 统计模块的一项预设发生变化，是否产生统计数值差异仍取决于实际输入和电路。两版的预设都没有给 `0x6b4010` 或两张分区表赋值。
+
 ## 离线复核
 
 [统一入口](../experiments/j604_lec_register_suite.py)只读已有文件，全程不联网。沿用本项目的 Python 环境和 macOS 的 libcompression，保持断言开启。所有输入均核验摘要。没有逐屏文件参数。
@@ -362,3 +378,5 @@ t8132 的 `0x448028` 两次预设均为 `0x2438`。t604x 另有两次 `0x2840`�
 整套复核用原成员比较清单。五个板型各三条身份记录，常规内核和设备树共 30 条 SHA-384 均吻合。同路径的 10 条恢复内核、15 条恢复设备树摘要与原成员不同。与前述两份恢复 DCP 一样，这些路径只用于辨认归档内容，未视作恢复时实际加载了相同字节。
 
 也可按正文各节的脚本链接单独运行，具体选项见各脚本的 `--help`。单项脚本中只有显式指定 `--apple` 才取公开样本。发行版请求测试见[主机提交对照](2026-12-27-j604-linux-output-only.md)。
+
+两版主机配置另用 `experiments/j604_lec_host_generations.py --files "$dir"`。按版本分目录，`24B2083/` 放清单 `BuildManifest.plist`、两份 Mac 原内核，`21F84/` 放同名清单和 `kernelcache.release.ipad16`，`26D5036g/` 放 `kernelcache.release.mac16g`。也可选 `--apple` 只取这六份成员。

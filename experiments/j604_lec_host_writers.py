@@ -29,6 +29,8 @@ def project(seq, all_writers, bias):
         return constants.get(x[1:])
 
     def sum_terms(args):
+        if len(args) == 1:
+            return val(args[0])  # load from [x8] with no displacement
         left, right = val(args[0]), val(args[1])
         if len(args) > 2:
             assert len(args) == 3 and args[2] in ("lsl #2", "lsl #12")
@@ -71,7 +73,8 @@ def project(seq, all_writers, bias):
             condition = val(args[1])-1
             constants[dst] = condition
         elif op == "cmp" and seq[i][1] == "b.ne":
-            condition = val(args[0])-val(args[1])
+            assert len(args) == 2 or args[2:] == ["lsl #12"]
+            condition = val(args[0])-(val(args[1]) << (12 if len(args) == 3 else 0))
         elif op == "b.ne":
             assert condition is not None
             back = val(arg)
@@ -97,7 +100,7 @@ def project(seq, all_writers, bias):
     return pairs, children, other
 
 
-def programs(image):
+def programs(image, early=False):
     module, = (p for n, p in host.components(image) if n == "AppleMobileDispH16G-DCP")
     rows = list(host.symbols(image, module))
     addresses = sorted({a for _, a in rows})
@@ -116,7 +119,8 @@ def programs(image):
         assert addr not in writers and name.endswith(SUFFIX)
         size = next_addr[addr]-addr
         seq = [(p, op, arg) for p, _, op, arg in host.A64.disasm_lite(view(addr, size), addr)]
-        assert len(seq)*4 == size and seq[0][1] == "bti" and seq[-1][1] in ("b", "braa", "retab")
+        assert len(seq)*4 == size and seq[-1][1] in ("b", "braa", "retab")
+        assert seq[0][1] == "bti" or (early and seq[0][1] == "pacibsp")
         assert all(op == "ldr" for _, op, arg in seq if arg.startswith(("w2,", "x2,")))
         writers[addr] = (name, seq)
     return writers, {a: n for n, a in rows if n.endswith("tunableE")}, view

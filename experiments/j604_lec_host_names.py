@@ -50,7 +50,11 @@ def fetch(key):
 def expand(data, key):
     if sha256(data).hexdigest() == SPECS[key][-1]:
         return data
-    assert sha256(data).hexdigest() == SPECS[key][-2]
+    return decode_member(data, *SPECS[key][-2:])
+
+
+def decode_member(data, before, after):
+    assert sha256(data).hexdigest() == before
     start, end = data.index(b"bvx2"), data.rindex(b"bvx$")+4
     out = ct.create_string_buffer(128000000)
     decode = ct.CDLL("/usr/lib/libcompression.dylib").compression_decode_buffer
@@ -59,7 +63,7 @@ def expand(data, key):
                        ct.c_void_p, ct.c_int]
     n = decode(out, len(out), data[start:end], end-start, None, 0x801)
     image = memoryview(out).cast("B")[:n]
-    assert sha256(image).hexdigest() == SPECS[key][-1]
+    assert sha256(image).hexdigest() == after
     return image
 
 
