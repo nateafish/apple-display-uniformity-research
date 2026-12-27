@@ -39,16 +39,17 @@ def edges(d, end):
     return targets, other | targets.keys()
 
 
-def computed(d, direct, large, call, source_reg):
+def computed(d, direct, large, call, source_reg, prior):
     def at(p):
         return op(lambda offset, size: d[offset:offset+size], p)
 
     if source_reg == "wzr":
         return (0,)
     if source_reg == "w21":
-        assert at(call-0x50) == ("mov", "w21, #0x119")
-        assert at(call-0x48) == ("mov", "w21, #0x118")
-        return (280, 281)
+        a, b = 280-prior, 281-prior
+        assert at(call-0x50) == ("mov", f"w21, #{b:#x}")
+        assert at(call-0x48) == ("mov", f"w21, #{a:#x}")
+        return (a, b)
     assert source_reg == "w20"
     if large:
         assert at(call-0x88) == ("mov", "w8, #0x46")
@@ -65,13 +66,17 @@ def computed(d, direct, large, call, source_reg):
 
 
 def registrations(raw, name):
-    large = name.startswith("t604x")
+    return direct_ids(raw, INSERT[name], name.startswith("t604x"))
+
+
+def direct_ids(raw, pos, large, prior=0):
+    # 26B123 precedes the extra entry numbered 145 in 26C62.
+    assert prior in (0, 1) and not (large and prior)
     d = raw[4096:]
     direct, incoming = edges(d, next(sections(raw))[2])
-    pos = INSERT[name]
     first, second, third = direct[pos]
     bases = (first-0xE4, second-0xDC, third-0xDC)
-    counts = (89, 33, 50) if large else (105, 35, 55)
+    counts = (89, 33, 50) if large else (105-prior, 35, 55)
     decoder = cs.Cs(cs.CS_ARCH_ARM64, cs.CS_MODE_ARM)
     decoder.detail = True
     by_id, cases = defaultdict(list), Counter()
@@ -92,17 +97,45 @@ def registrations(raw, name):
                     ids = (int(value[1:], 0),)
                 else:
                     cases[value] += 1
-                    ids = computed(d, direct, large, call, value)
+                    ids = computed(d, direct, large, call, value, prior)
                 for i in ids:
                     by_id[i].append((idx, call))
                 break
             else:
                 raise AssertionError("property number not resolved")
     assert cases == {"wzr": 1, "w20": 1, "w21": 1}
-    assert len(by_id) == (162 if large else 193)
-    assert (197 in by_id) == large and 198 in by_id and 202 in by_id and 203 in by_id
-    assert not set(by_id) & {15, 16, 249, 250, 251}
+    assert len(by_id) == (162 if large else 193-prior)
+    assert ((197-prior) in by_id) == large
+    assert all(i-prior in by_id for i in (198, 202, 203))
+    assert not set(by_id) & {15, 16, 249-prior, 250-prior, 251-prior}
     return by_id, bases
+
+
+def defaults(d, reg, bases, large):
+    # These are the arguments on the direct registration paths,
+    # not evidence about the values actually used on a given boot.
+    def at(p):
+        return op(lambda a, n: d[a:a+n], p)
+
+    (kind, pc), = reg[128]
+    assert kind == 0
+    assert at(pc-20) == ("mov", "w2, wzr")
+    assert at(pc-16) == ("mov", "x3, xzr")
+    assert at(pc-4) == ("mov", "w1, #0x80")
+    base = bases[2]
+    assert at(base+0x2c) == ("mov", "w23, w2")
+    assert at(base+0x70) == ("str", "w23, [x0, #0x40]")
+    for index, default, mask in ((140, 9, 0x80), (141, 50000, 0x100)):
+        assert len(reg[index]) == 1+int(large)
+        for kind, pc in reg[index]:
+            assert kind == 2 and at(pc-4) == ("mov", f"w2, #{default if default < 10 else hex(default)}")
+            assert at(pc-8) == ("mov", f"w1, #{index:#x}")
+            assert at(pc-20) == ("mov", "x3, x16")
+            callback = pair(lambda a, n: d[a:a+n], pc-32, "x16")
+            assert at(callback+0x34) == ("blraa", "x8, x16")
+            assert at(callback+0x3c) == ("ldr", "w8, [x19, #0x20]")
+            assert at(callback+0x44) == ("orr", f"w8, w8, #{mask:#x}")
+            assert at(callback+0x48) == ("str", "w8, [x19, #0x20]")
 
 
 def null_slot(d, reg, ctor, r):
@@ -138,14 +171,14 @@ def null_slot(d, reg, ctor, r):
         assert r.m.mem_read(DATA, 0x50) == before
 
 
-def controls(d, shift, reg, r):
+def controls(d, shift, reg, r, prior=0):
     handlers = {}
 
     def read(addr, n):
         return d[addr:addr+n]
 
     for i in (198, 202, 203):
-        (kind, pc), = reg[i]
+        (kind, pc), = reg[i-prior]
         assert kind == (2 if i == 198 else 0)
         start = pc-(28 if i == 198 else 36)
         assert op(read, start+12) == ("mov", "x3, x16")
@@ -207,6 +240,7 @@ def audit(decoded):
         reg, bases = registrations(raw, name)
         registrations_seen[name] = set(reg)
         d = raw[4096:]
+        defaults(d, reg, bases, name.startswith('t604x'))
         r = Sandbox(d)
         if 197 in reg:
             null_slot(d, reg, bases[1], r)

@@ -320,6 +320,24 @@ t8132 的 `0x448028` 两次预设均为 `0x2438`。t604x 另有两次 `0x2840`�
 
 事件值为 0 时，三项回调都没有改变被查的对象区。每份程序只得到八种控制字，目标四位仍为全 0 或全 1。对象的第 4、5 位与 LEC 主控制字的第 4、5 位属于不同字段。
 
+## 26B123 的第 202 项为什么会变成另一个开关
+
+[跨版本对照](../experiments/j604_lec_property_versions.py)在 22 份输入中用相邻的头两个标签定位名称表。九份早期程序只核对前 125 个位置，重复帧信息分布在 78、80、93、105、110、112。余下 13 份读到计数标记。26B123 共 335 项。九份 26C62 和两份 24C69 各有 336 项，逐个标签与 26B123 比较，只有位置 145 新增了 `IOMFBSupportsVerificationOnlyKey`。26D5036l 的 337 项又在位置 314 新增 `DualPipeFrameInfoMode`。各表计数都包含末尾标记，位置从 0 起算。
+
+| 静态标签 | 26B123 | 26C62、24C69、26D5036l |
+| --- | ---: | ---: |
+| `FrameInfoForRepeats` | 128 | 128 |
+| `PCCStabilityThreshold`、`PCCStabilityThresholdAOT` | 140、141 | 140、141 |
+| `IOMFBTestBacklightDimValue`、`BLMVLEDManual` | 196、197 | 197、198 |
+| `enableBLMSloper`、`enableLAC` | 201、202 | 202、203 |
+| `BLMAHOutputLogEnable`、`BLMAHStatsLogEnable` | 244、245 | 245、246 |
+
+在 t8132 的 26B123、26C62 和 26D5036l 中，实际找到的直接登记编号分别有 192、193、193 个。按两处插入位置平移后，第一轮只新增 145，后一轮的登记集合完全相同。加上 26C62 的 t604x，四份程序共运行 2,304 次控制字生成，包含上节已经比对过的 t8132 内容。每次按本版编号找实际回调，Sloper 和 LAC 始终分别控制第 20 和第 6 位。
+
+在这四份和上节四份程序中，第 128 项登记时数值、回调参数均为零。第 140、141 项分别传入 9 和 50,000，构造函数把数值存到属性对象的 `+0x40`。两个回调中的条件分支分别把 `0x80`、`0x100` 并入另一对象的 `+0x20`。这里只定位回调里可见的标志写入，未把它当作硬件位。
+
+[Aurora 发行版的头文件](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/dcp-internal.h#L2653-L2659)在注释中把阈值写成第 128 项。驱动实际用常量 9 [设置重送余数](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/iomfb.c#L1975-L2020)，[完成后递减](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/iomfb.c#L2360-L2378)，并据此[选择提交时机](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/iomfb.c#L2765-L2794)。这里没有用 128 去设置属性。重新核验 251 个源文件并运行[原有请求测试](../experiments/j604_linux_swap_scope.py)，九个合成请求的画面和地址相同，亮度块为空。重送次数不能标记哪次分区出图采用了哪张表。
+
 ## 离线复核
 
 ```sh
@@ -359,3 +377,5 @@ H16G 全表用 `experiments/j604_lec_host_writers.py --staged`，或 `--file "$k
 符号与参数名用 `experiments/j604_lec_property_aliases.py --staged`。完整六份对照用 `--files "$dir"` 同时提供上述两份内核和同版四份程序目录，或 `--apple`。
 
 属性直接登记和回调用 `experiments/j604_lec_property_handlers.py`，输入与整段通知调度相同。
+
+跨版本标签和初值用 `experiments/j604_lec_property_versions.py`，支持前述四种 DCP 输入。发行版请求测试见[主机提交对照](2026-12-27-j604-linux-output-only.md)。
