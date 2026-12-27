@@ -29,6 +29,10 @@ DCP = {
     '[DCP:nifiedPipeline.cpp:2556] set_device_enabled_gated: current state: 1, requested state: 1': 'keep',
     '[DCP:ifiedPipeline.cpp:11984] Already set to timingID: 2 colorID: 1. 3024x1964 link: 1': 'internal',
     '[DCP:UPTSQManager.cpp:162] power_down_M3: disabling M3': 'tsq',
+    '[DCP:UPTSQManager.cpp:148] power_down_M3: request mode change: Auto': 'tsq_auto',
+    '[DCP:UPTSQManager.cpp:104] IOMFB: switch to normal mode succeeded': 'normal_ok',
+    '[DCP:ipeDCP_H16GSC.cpp:13066] set_run_mode_safe: deferring: 4 -> 2': 'to_auto',
+    '[DCP:ipeDCP_H16GSC.cpp:13066] set_run_mode_safe: deferring: 2 -> 4': 'to_normal',
 }
 SOURCES = {(3, 0, 2, 1): 'source2', (3, 1, 3, 1): 'source3', (3, 2, 4, 32): 'source4'}
 
@@ -88,6 +92,7 @@ def label(row, ids):
             if 'to normal m' in msg:
                 return 'apt_normal'
         if msg.startswith('[DCP:') and ('set_device_enabled_gated: current state:' in msg or
+                'set_run_mode_safe:' in msg or
                 any(x in msg.lower() for x in ('blm_en ', 'load blm m3 imem', 'quiescing callback'))):
             return 'other_power'
     if proc == 'IOMFB_FDR_Loader' and sender == loader and (row.get('processImageUUID') or '').lower() == loader:
@@ -123,9 +128,9 @@ def session(events, loader, factor):
         return None
     for name, values in index.items():
         values.sort()
-    expected = Counter('attach hpd flush keep ean_ready apt_auto tsq source2 adcl prc source3 source4 '
+    expected = Counter('attach hpd flush keep ean_ready apt_auto to_auto tsq_auto tsq source2 adcl prc source3 source4 '
                        'size_zero loader_error apt_normal preset read_error'.split())
-    for name in ('mode', 'request', 'on', 'gain_object', 'scale_failure', 'apt'):
+    for name in ('mode', 'request', 'on', 'gain_object', 'scale_failure', 'apt', 'to_normal', 'normal_ok'):
         expected[name] = 2
     if {k: len(v) for k, v in index.items() if k not in ('internal', 'positive')} != expected:
         return None
@@ -179,7 +184,8 @@ def session(events, loader, factor):
                 source4_minus_first_positive_ms=interval('positive', 'source4'),
                 gain_after_first_on_ms=interval('on1', 'gain_object1'),
                 last_error_paired=matched['pairs_following_zero_size_boot'] == 1,
-                apt_order=ordered('apt1 apt_auto tsq source2 adcl prc source4 loader_error apt_normal apt2'))
+                apt_order=ordered('to_normal1 apt1 normal_ok1 apt_auto to_auto tsq_auto tsq source2 adcl '
+                                  'prc source4 loader_error apt_normal to_normal2 apt2 normal_ok2'))
 
 
 def controls(events, ids, scale, expected):
