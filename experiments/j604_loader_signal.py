@@ -154,6 +154,45 @@ class Signal(Lab):
         return True
 
 
+def staged_baseline(d):
+    """Evaluate both exit predicates with staged data, before any host changes."""
+    assert d[0x9FF6DC:0x9FF6E4] == b'grAb\x00\x04\0\0'
+    assert d[0x9FF6E4:0x9FFAE4] == bytes(1024)
+    s = Signal(d)
+    for pc in (0x5000, 0x19000, 0x1A000, 0x2C000, 0x382000, 0x384000):
+        s.cpu.mem_map(pc, 4096, uc.UC_PROT_READ | uc.UC_PROT_EXEC)
+        s.cpu.mem_write(pc, d[pc:pc+4096])
+    s.cpu.mem_map(0xB08000, 4096, uc.UC_PROT_READ | uc.UC_PROT_WRITE)
+    s.cpu.mem_write(0xB08000, bytes([1])*1024)
+    s.cpu.mem_write(0x9FF000, d[0x9FF000:0xA00000])
+    policy, extra = s.get(0x9FFCBF), s.get(0x9FFD94, 'B')
+    assert policy == 2 and extra == 0
+    # Start after service synchronization, which is not emulated.
+    s.go(0x33B430, 0x33B464, sp=SP)
+    assert s.reg(0) == 0
+    s.go(0x2761AC, 0x2761C8)
+    # Independently run the actual empty-field lookup twice, on first use
+    # and after it has been cached. The staged branch above never needs it.
+    assert s.get(0xB33950, 'B') == 0
+    for first in (True, False):
+        s.go(0x2761B0, 0x2761C0, sp=SP)
+        assert (s.reg(0), s.reg(1), s.reg(2)) == (0x83B1BF, SP+28, 4)
+        if first:
+            s.go(0x19FC0, 0x1A3B8)
+            assert s.cpu.mem_read(0xB08000, 1024) == bytes(1024)
+            s.go(0x1A3B8, 0x1A040)
+        else:
+            s.go(0x19FC0, 0x1A040)
+        assert s.get(0xB33950, 'B') == 1 and s.get(0xB33988, 'I') == 0
+        assert s.reg(0) == 0
+        s.go(0x2761C4, 0x2761C8)
+    for state in (2, 3):
+        assert s.exit_request(state, policy, extra, 0, 0)
+        assert s.cleanup(True, 0)
+    return dict(d103_from_staged_states=[2, 3], staged_query_required=False,
+                empty_query_match=False, runtime_fields=None)
+
+
 def audit():
     d = image()
     check_order(d)
@@ -177,7 +216,7 @@ def audit():
         sent = s.exit_request(state, 1, 0, 1, 0, prior=True)
         assert not sent and s.cleanup(True, 0)
         assert not s.cleanup(True, 0)
-    return dict(offline=True, combinations=count, d103_call=issued,
+    return dict(offline=True, default_exit=staged_baseline(d), combinations=count, d103_call=issued,
                 previous_pending_survives_skipped_exit=True,
                 d106_first_pass=removed, d106_later_if_user_object_restored=issued-removed,
                 actual_ap_delivery=None, did_launch=None, actual_block47=None)
