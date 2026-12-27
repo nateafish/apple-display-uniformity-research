@@ -171,12 +171,12 @@ def observed_instances(rows, image):
 
     groups = defaultdict(set)
     for row in rows:
-        if (row.get('processImageUUID', '').lower() != image or
+        if ((row.get('processImageUUID') or '').lower() != image or
                 not row.get('bootUUID') or not row.get('processID')):
             continue
-        sender = row.get('senderImageUUID', '').lower()
+        sender = (row.get('senderImageUUID') or '').lower()
         pc = row.get('senderProgramCounter')
-        msg = row.get('eventMessage', '').strip().lower()
+        msg = (row.get('eventMessage') or '').strip().lower()
         marker = None
         if sender == FB_UUID:
             if pc == 0x364A4 and msg.endswith(': primary'):
@@ -190,6 +190,8 @@ def observed_instances(rows, image):
                     row_id = tuple(int(v, 0) for v in hit.groups())
                     marker = {(3, 0, 2, 1): 'factory', (3, 1, 3, 1): 'system',
                               (3, 2, 4, 32): 'user'}.get(row_id, 'other')
+                elif 'num sources' in msg:
+                    marker = 'other'
                 elif 'usercal: powering down' in msg:
                     marker = 'down'
                 elif 'usercal: powering up' in msg:
@@ -200,27 +202,61 @@ def observed_instances(rows, image):
                 marker = ('bcal_success' if 'set bcal data succeeded' in msg else
                           'bcal_failure' if 'set bcal data failed' in msg else 'bcal_unknown')
         if marker:
-            groups[row['bootUUID'], row['processID']].add((datetime.fromisoformat(row['timestamp']), marker))
+            try:
+                stamp = datetime.fromisoformat(row.get('timestamp') or '')
+            except (TypeError, ValueError):
+                stamp = None
+            groups[row['bootUUID'], row['processID']].add(
+                (row.get('machTimestamp'), stamp, marker))
 
-    reports = []
-    for group in groups.values():
-        times = [t for t, _ in group]
-        order = [key for _, key in sorted(group)]
-        unambiguous = (len(times) == len(set(times)) and order.count('primary') == 1 and
-                       not any(order.count(k) > 1 for k in ('factory', 'system', 'user')) and
-                       'secondary_lookup' not in order and 'other' not in order)
-        confirmed = False
-        if unambiguous:
-            seq = ['primary', 'down', 'factory', 'system', 'user', 'up']
-            if all(order.count(k) == 1 for k in seq):
-                indices = [order.index(k) for k in seq]
-                confirmed = (sorted(indices) == indices and
-                             (order.index('secondary_missing') > indices[-1]
-                              if 'secondary_missing' in order else True) and
-                             [k for k in order if k.startswith('bcal_')] == ['bcal_success'] and
-                             indices[2] < order.index('bcal_success') < indices[3])
-        reports.append({'markers': order, 'user_cycle_with_factory_api_success': confirmed})
-    return reports
+    return [user_sources(group) for group in groups.values()]
+
+
+def user_sources(group):
+    """Resolve per-source results only inside a complete, unambiguous run.
+
+    No source for a missing record, no inference about payload or hardware.
+    Use one clock throughout. Exact duplicates from overlapping exports merge.
+    """
+    use_ticks = all(type(tick) is int for tick, _, _ in group)
+    if not use_ticks and (any(tick is not None or stamp is None for tick, stamp, _ in group)
+                          or len({stamp.tzinfo is None for _, stamp, _ in group}) != 1):
+        return dict(markers=None, user_cycle_with_factory_api_success=False,
+                    user_cycle_results_by_source=None, last_logged_bcal=None)
+    markers = sorted({(tick if use_ticks else stamp, key) for tick, stamp, key in group})
+    times = [t for t, _ in markers]
+    order = [key for _, key in markers]
+    result = dict(markers=order, user_cycle_with_factory_api_success=False,
+                  user_cycle_results_by_source=None, last_logged_bcal=None)
+    if len(times) != len(set(times)):
+        return result
+    anchors = ['primary', 'down', 'factory', 'system', 'user', 'up']
+    if [k for k in order if not k.startswith('bcal_') and k not in
+            ('ean_error', 'secondary_missing')] != anchors:
+        return result
+    if 'secondary_missing' in order and (order[-1] != 'secondary_missing' or
+                                         order.count('secondary_missing') != 1):
+        return result
+    if 'ean_error' in order and (order.count('ean_error') != 1 or not
+            order.index('user') < order.index('ean_error') < order.index('up')):
+        return result
+    sources = {k: [] for k in ('factory', 'system', 'user')}
+    last, current = None, None
+    for k in order:
+        if k in sources:
+            current = k
+        elif k == 'up':
+            current = None
+        elif k.startswith('bcal_'):
+            if current is None or (current == 'user' and 'ean_error' in order):
+                return result
+            value = k.removeprefix('bcal_')
+            sources[current].append(value)
+            last = dict(source=current, result=value)
+    result.update(user_cycle_results_by_source=sources, last_logged_bcal=last,
+                  user_cycle_with_factory_api_success=(
+                      sources == {'factory': ['success'], 'system': [], 'user': []}))
+    return result
 
 
 def test_log_matching():
@@ -250,6 +286,42 @@ def test_log_matching():
         assert not confirmed(rows[:3] + [dict(rows[3], **patch)] + rows[4:])
     assert not confirmed(rows[:3]+rows[4:]) and not confirmed(rows[:6])
     assert not confirmed(rows + [dict(rows[3], timestamp='2000-01-01T00:00:10+00:00')])
+
+    def classify(items):
+        summary, = observed_instances(items, 'test')
+        return summary
+
+    failed = dict(rows[3], eventMessage='set BCAL data failed')
+    late = dict(rows[3], timestamp='2000-01-01T00:00:05.5+00:00')
+    mid = dict(rows[3], timestamp='2000-01-01T00:00:04.5+00:00')
+    run = rows[:3]+[failed]+rows[4:]+[late]
+    expected = {'factory': ['failure'], 'system': [], 'user': ['success']}
+    assert classify(run)['user_cycle_results_by_source'] == expected
+    assert classify(run)['last_logged_bcal'] == dict(source='user', result='success')
+    assert classify(rows+[mid])['last_logged_bcal'] == dict(source='system', result='success')
+    assert classify(rows+[dict(late, eventMessage=failed['eventMessage'])])['last_logged_bcal'] == (
+        dict(source='user', result='failure'))
+    assert classify(rows+[dict(late, eventMessage='<private>')])['last_logged_bcal'] == (
+        dict(source='user', result='unknown'))
+    assert classify(rows[:3]+rows[4:])['last_logged_bcal'] is None
+    assert classify(rows+[dict(late, senderProgramCounter=0xC6C,
+                               eventMessage='EAN read failed')])['user_cycle_with_factory_api_success']
+    for extra in [dict(late, senderProgramCounter=0xC6C, eventMessage='EAN read failed'),
+                  dict(late, timestamp=rows[4]['timestamp']),
+                  dict(late, timestamp='2000-01-01T00:00:06.1+00:00'),
+                  dict(late, senderProgramCounter=0x38B0, eventMessage='Num Sources unknown'),
+                  dict(rows[7], eventMessage='Framebuffer found=1 Name = primary-1')]:
+        assert classify(run+[extra])['user_cycle_results_by_source'] is None
+    for absent in (0, 1, 2, 4, 5, 6):
+        assert classify(rows[:absent]+rows[absent+1:])['user_cycle_results_by_source'] is None
+    timed = [dict(r, machTimestamp=100+i, timestamp=rows[0]['timestamp']) for i, r in enumerate(rows)]
+    assert confirmed(timed)
+    assert confirmed([dict(r, timestamp=None) for r in timed])
+    assert not confirmed(timed[:4]+rows[4:])
+    assert not confirmed(rows+[dict(late, timestamp=None)])
+    assert not confirmed(rows+[dict(late, timestamp='2000-01-01T00:00:05.5')])
+    assert not confirmed(timed[:3]+[dict(timed[3], machTimestamp=104)]+timed[4:])
+    assert classify(run+[late]) == classify(list(reversed(run)))
 
 
 def read_log(paths):
