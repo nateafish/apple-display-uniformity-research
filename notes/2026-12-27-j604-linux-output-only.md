@@ -21,6 +21,16 @@
 
 完整配置中的打包调用和待重装分支都做了对照，另一次重复打包也得到相同结果。两个调用点都是 DCP 内部的操作。模拟目标的行为由实验指定，程序没有改写 DCP 指令，也没有向设备发出请求。这里的“输出”指打包器的写出结果，实际电路何时采用哪些值、零码是否正好消除可见偏差仍未知。
 
+## 打包器已有的补零分支能否代替模拟目标
+
+[在 26B123 中核对了打包循环和调用位置](../experiments/j604_linux_zone_paths.py)。保留原来的三条轴时，偏移轴有四个点，另两条轴的点数相乘得到 S1/S2 的两项。每区输入长度为六个 16 位数，输出时每区先保存两个偏移数据字，再补一个零字。
+
+* `0x2c53a4` 确实有直接转向补零的分支，条件是偏移轴点数为零。同一个数还参与计算每区输入长度、写出轴及点数、选取统计样本。按零点推算，每区输入会缩成两项，整份有效样本从 24,192 字节变成 8,064 字节。原始六项布局和轴无法同时保留。这里仅做算术和控制流对照。
+* 清除 BCAL 有效位会跳过两组样本的打包，无法保证已有偏移被清零。构造主控制字时，第 2～5 位都取决于这个有效位。第 20 位另受 Sloper 条件影响。另一个连续写 8,400 个零字的循环从流内偏移 `0x707000` 起，目标偏移区从 `0x6b8800` 起，两者不重叠。
+* 每写出一个偏移数据字后，程序才检查并调用可选的流观察函数。返回后重新从原对象读取轴点数。没有看到用观察函数返回值替换该数据字的步骤。
+
+同版主代码段中，只有完整配置和待重装两处直接转入打包器，均从函数开头进入。另核过直接取址和按八字节对齐的表项，未穷尽运行时生成的指针。这里的地址均为去掉 4 KiB 头后的镜像位置或流内相对偏移。
+
 ## Linux 能否利用连续换帧单独控制这四项
 
 [Linux 背光接口](https://docs.kernel.org/gpu/backlight.html)提供亮度和电源控制。aurora22 的 [27.2 方法表](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/iomfb_v27.c#L196-L209)把提交画面的请求标为 A458。内屏亮度随[包含画面的提交](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/iomfb.c#L8992-L9015)交给 DCP。[离线检查](../experiments/j604_linux_swap_scope.py)校验了与上一轮相同的 251 份源文件，再编译原版结构和部分构造函数。只看生成的内存内容，未调用发送或调度函数。
@@ -30,6 +40,10 @@
 * 驱动中的 [BLM 稳定过程](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/iomfb.c#L2765-L2794)会在条件满足时重复提交静止画面。按[阈值 9](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/dcp-internal.h#L2653-L2665)生成九个不同编号的[重复提交请求](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/iomfb.c#L2182-L2245)，画面描述、区域和缓冲地址保持相同，亮度块为空。测试只构造请求，实机的调度次数取决于画面、EDR 和缓存等条件。
 
 重复画面可以给动态背光更多更新机会。上述请求都在主机提交画面时形成，没有取得 DCP 刚打包的分区数据，也没有给四个偏移字段提供单独的选择项。前一轮的[块 47 接口](2026-12-27-j604-linux-attachment.md)改动的是打包和统计共用的输入。两边都没有实现本轮的模拟目标。
+
+### 亮度校正和颜色矩阵
+
+[主机的 A473 颜色矩阵](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/iomfb.c#L131-L144)只有九个系数。名字接近目标的 A478 在[矩阵更新后](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/iomfb_template.c#L4609-L4622)传入一个数值，原版使用 1.0。两处都没有提供分区输出表。上面的 EDR 测试只检查请求构造，驱动的[默认内屏 HDR 名单](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/dcp.c#L6127-L6146)中未列出 J604。
 
 ## 离线复核
 
@@ -41,6 +55,8 @@
 ```
 
 `dcp` 是带 4 KiB 头的解压 DCP，`dven` 是 J604 板级 IM4P。测试会校验两者的版本摘要。
+
+单独复核打包循环可运行 `.venv/bin/python -B experiments/j604_linux_zone_paths.py --apple`。已有同版解压 DCP 时，可把最后一项换成 `--file "$dcp"`。
 
 用小端环境和 Clang 复核主机请求，`linux` 指向 [aurora22 固定提交](https://github.com/aurora-silicon/linux/commit/de3d42b76e4f3aaf6b47159955504a79853859b9)的源码根目录。
 

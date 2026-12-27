@@ -68,6 +68,7 @@ class Trial:
         self.port = Destination(m)
         self.r.at(0x1A2A18, capacity)
         req = isolated(d, mini)
+        check(tuple(req[2][off] for off in (0xE2, 0xF0, 0xFC)) == (4, 1, 2), "axes")
         check(self.r.accept(*req) and pending(m), "initial accepted BCAL")
         self.samples = req[3]
         self.source = bytes(m.mem_read(OBJ+0xC4, 0x1D1-0xC4))
