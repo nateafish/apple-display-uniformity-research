@@ -89,7 +89,7 @@ class Events(Lane):
         assert get(m, TASK, "I") == get(m, self.state-4, "I") == (1,)
         assert get(m, SLOT, "I") == (0x102E2F,) and get(m, ACTIVE, "B") == (1,)
 
-    def collect(self, bits):
+    def collect(self, bits, *, first=True):
         m, s = self.cpu, self.state
         assert get(m, ACTIVE, "B") == (0,)
         assert get(m, PORT+0x1BC, "8I") == (0x8000,)*8
@@ -110,7 +110,7 @@ class Events(Lane):
         assert get(m, ACTIVE, "B") == (0,)
         assert get(m, RAM+0x1500, "I") == (2000,)
         assert get(m, s+0x1D, "2B") == (1, 1)
-        assert get(m, s+0x30, "B") == (1,)
+        assert get(m, s+0x30, "B") == (int(first),)
         return tuple((k, a, n, v & ~60 if a == CTRL and k == WRITE else v)
                      for k, a, n, v in self.events)
 

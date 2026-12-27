@@ -126,6 +126,12 @@ class Lane:
     def submit(self, bits, single, split, phase, word, flag, payload, *, pending=None):
         m, w, a = self.cpu, self.put, self.mapper
         entry = a+0x1DC+phase*8
+        # Reset initializes a one-shot flag. Later frames use the split
+        # mode and the event latch in the Mapper object.
+        flags = 0xC0 if phase else 0x40
+        if pending is not None and phase and get(m, self.base+0x672C, "B") == (0,):
+            assert get(m, a+0x48, "I") == (1,)
+            flags = 0x80 | (single << 6)
         # The original fixture starts at state 3. The complete frame fixture
         # has already used a vector to deliver event 1 to the idle state.
         if pending is None:
@@ -156,7 +162,7 @@ class Lane:
         assert get(m, self.base+0x68A8, "I") == get(m, self.base+0x66BC+4*16+12, "I")
         assert get(m, PORT+0x6F4, "II") == (length << 16, offset)
         assert get(m, SPI+0x210, "II") == ((length+1, 0) if word else (1, length))
-        header = bytes((0x3C if word else 0xB4, 0xC0 if phase else 0x40, 0x80 if phase else split))
+        header = bytes((0x3C if word else 0xB4, flags, 0x80 if phase else split))
         assert m.mem_read(target, length) == header+payload
         w(SPI+0x130, flag, flag)
         self.interrupt(90)
