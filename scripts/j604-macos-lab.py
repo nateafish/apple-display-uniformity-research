@@ -173,11 +173,25 @@ MARKERS = {
 }
 
 
-def logs(data):
+BOOT_MARKERS = {
+    **MARKERS,
+    'ap_services': 'start_ios_gated(): created ap services',
+    'pending_hpd': 'start_ios_gated: trigger pending hpd notification',
+    'flushed_rtps': 'start_ios_gated(): flushed rtps',
+    'device_stays_on': 'set_device_enabled_gated: current state: 1, requested state: 1',
+    'hardware_boot_error': 'start_hardware_boot failed',
+    'apt_m3_imem': 'load apt m3 imem',
+    'prc_config': 'prc_set_tab_config: polarities count',
+}
+
+
+def logs(data, boot=None):
     if data is None:
         return {'status': 'unavailable'}
     counts, sequence, skipped, seen = collections.Counter(), [], 0, 0
     relative, origin, timed = [], None, 0
+    handoff = []
+    markers = MARKERS if boot is None else BOOT_MARKERS
     for line in data.splitlines():
         try:
             record = json.loads(line)
@@ -189,12 +203,20 @@ def logs(data):
         source = str(record.get('processImagePath', '')).rsplit('/', 1)[-1]
         if source not in ('kernel', 'IOMFB_FDR_Loader'):
             continue
+        if boot is not None:
+            try:
+                stamp = dt.datetime.strptime(record.get('timestamp'), '%Y-%m-%d %H:%M:%S.%f%z')
+            except (TypeError, ValueError):
+                skipped += 1
+                continue
+            if not boot <= stamp.timestamp() < boot + 60:
+                continue
         seen += 1
         msg = str(record.get('eventMessage', '')).lower()
         tags = set(re.findall(r'\[(dcp(?:ext\d+|0)?):', msg))
         role = ('internal' if tags in ({'dcp'}, {'dcp0'}) else
                 'external' if tags and all(t.startswith('dcpext') for t in tags) else 'unknown')
-        for label, marker in MARKERS.items():
+        for label, marker in markers.items():
             if label in ('display_off', 'display_on') and 'iomfb' not in msg:
                 continue
             if marker in msg:
@@ -202,6 +224,10 @@ def logs(data):
                 counts[key] += 1
                 if not sequence or sequence[-1] != key:
                     sequence.append(key)
+                if boot is not None:
+                    if key.startswith('kernel.internal.') or key == 'loader.loader_verified':
+                        handoff.append((stamp, key))
+                    continue
                 if source == 'kernel' and role == 'internal':
                     try:
                         stamp = dt.datetime.strptime(record.get('timestamp'), '%Y-%m-%d %H:%M:%S.%f%z')
@@ -212,22 +238,34 @@ def logs(data):
                     timed += 1
                     if timed <= 64:
                         relative.append([label, round((stamp - origin).total_seconds() * 1000, 3)])
+    if boot is not None:
+        handoff.sort(key=lambda row: row[0])
+        anchors = [t for t, k in handoff if k == 'kernel.internal.ap_services']
+        return {'status': 'anchored' if anchors else 'no_internal_ap_marker',
+                'ap_markers': len(anchors), 'counts': dict(counts), 'unparsed_rows': skipped,
+                'ms_from_first_internal_ap': [
+                    [k, round((t - anchors[0]).total_seconds() * 1000, 3)]
+                    for t, k in handoff[:128]] if anchors else [],
+                'truncated': len(handoff) > 128}
     return {'status': 'matches' if counts else 'no_visible_markers',
             'source_rows': seen, 'unparsed_rows': skipped, 'counts': dict(counts),
             'internal_ms_from_first_marker': relative, 'timeline_truncated': timed > len(relative),
             'first_48_groups': sequence[:48], 'truncated': len(sequence) > 48}
 
 
-def recent(boot, start):
+def recent(boot, start, *, handoff=False):
     start = max(boot, start)
     fmt = dt.datetime.fromtimestamp(start).strftime('%Y-%m-%d %H:%M:%S')
     keys = ('ADCL', 'BCAL', 'IOMFB', 'AppleDCP', 'LUS LUT', 'blm_en',
             'power off -> on', 'power on -> off', 'enable_backlight_gated',
             'power_down_M3', 'set_device_enabled_gated')
+    if handoff:
+        keys += ('[DCP:', '[DCP0:', 'start_ios_gated')
     filt = ' OR '.join('eventMessage CONTAINS[c] "' + k + '"' for k in keys)
     pred = 'process == "IOMFB_FDR_Loader" OR (process == "kernel" AND (' + filt + '))'
-    return logs(query(['/usr/bin/log', 'show', '--start', fmt, '--style', 'ndjson',
-                       '--info', '--predicate', pred], timeout=35))
+    end = ['--end', dt.datetime.fromtimestamp(boot + 60).strftime('%Y-%m-%d %H:%M:%S')] if handoff else []
+    return logs(query(['/usr/bin/log', 'show', '--start', fmt, *end, '--style', 'ndjson',
+                       '--info', '--predicate', pred], timeout=35), boot if handoff else None)
 
 
 def self_test():
@@ -283,12 +321,28 @@ def self_test():
                                      '[DCP:foo] IOMFB enable_backlight_gated: enable: 1'))]
     assert logs('\n'.join(rows))['internal_ms_from_first_marker'] == [
         ['display_on', 0], ['backlight_on_request', 2]]
+    fixture = '\n'.join(json.dumps({'processImagePath': '/' + src, 'eventMessage': msg + ' PRIVATE',
+                                    'timestamp': '1970-01-01 00:' + t + '.000000+0000'})
+                        for t, src, msg in [
+                            ('00:03', 'kernel', '[DCP:foo] load APT M3 IMem'),
+                            ('00:01', 'kernel', '[DCPEXT0:foo] start_ios_gated(): Created AP Services'),
+                            ('00:02', 'kernel', '[DCP:foo] start_ios_gated(): Created AP Services'),
+                            ('00:04', 'IOMFB_FDR_Loader', 'success ADCL:'),
+                            ('01:00', 'kernel', '[DCP:foo] load BLM M3 IMem')])
+    handoff = logs(fixture, 0)
+    assert handoff['ms_from_first_internal_ap'] == [
+        ['kernel.internal.ap_services', 0], ['kernel.internal.apt_m3_imem', 1000],
+        ['loader.loader_verified', 2000]]
+    assert 'PRIVATE' not in json.dumps(handoff)
+    assert logs(b'', 0)['status'] == 'no_internal_ap_marker'
     print('self-test passed')
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--self-test', action='store_true')
+    ap.add_argument('--boot-handoff', action='store_true',
+                    help='Summarize only the first minute of the current boot from retained logs')
     ap.add_argument('--watch', type=int, default=0, metavar='SECONDS',
                     help='Observe changes for up to 120 s, without requesting screen sleep')
     args = ap.parse_args()
@@ -304,6 +358,17 @@ def main():
         raise SystemExit('J604 not confirmed')
     start = int(time.time())
     build = field(['/usr/bin/sw_vers', '-buildVersion'], r'\d{2}[A-Z]\d{1,6}[a-z]?')
+    if args.boot_handoff:
+        if args.watch:
+            ap.error('--boot-handoff cannot be combined with --watch')
+        raw = query(['/usr/sbin/sysctl', '-n', 'kern.boottime']) or b''
+        match = re.search(rb'\bsec\s*=\s*(\d+)', raw)
+        if not match or not 0 < int(match[1]) <= start:
+            raise SystemExit('Boot time unavailable')
+        boot = int(match[1])
+        print(json.dumps({'build': build, 'elapsed_60s': start >= boot + 60,
+                          'boot_handoff': recent(boot, boot, handoff=True)}))
+        return
     disk = plist(['/usr/sbin/diskutil', 'info', '-plist', '/'], dict) or {}
     free = number(disk.get('APFSContainerFree'))
     print(json.dumps({'build': build, 'same_build_as_v3_reference': build == '26B123'
