@@ -4,6 +4,7 @@ Only local files, published booleans and unified logs. Never launch the
 loader, open display connections or emit messages, identifiers or wall time.
 """
 import collections
+import ctypes
 import datetime as dt
 import hashlib
 import json
@@ -126,7 +127,14 @@ def stamp(record):
     return dt.datetime.strptime(record["timestamp"], "%Y-%m-%d %H:%M:%S.%f%z")
 
 
+def ms_per_tick():
+    t = (ctypes.c_uint32*2)()
+    assert ctypes.CDLL(None).mach_timebase_info(t) == 0 and all(t)
+    return t[0]/t[1]/1e6
+
+
 def summarize(data, image, kernel=b""):
+    scale = ms_per_tick()
     groups = {}
     display_events = collections.defaultdict(list)
     first_adcl = {}
@@ -137,7 +145,7 @@ def summarize(data, image, kernel=b""):
             continue
         for label, marker in MARKERS.items():
             if marker in msg:
-                display_events[a["bootUUID"]].append((stamp(a), label))
+                display_events[a["bootUUID"]].append((a["machTimestamp"], label))
     for line in data.splitlines():
         a = json.loads(line)
         if not a.get("senderImagePath", "").endswith("/IOMFB_FDR_Loader"):
@@ -150,7 +158,7 @@ def summarize(data, image, kernel=b""):
         sources, counts = groups.setdefault(key, ([], collections.Counter()))
         msg = a.get("eventMessage", "")
         if "success adcl:" in msg.lower():
-            first_adcl.setdefault(key, stamp(a))
+            first_adcl[key] = min(a["machTimestamp"], first_adcl.get(key, a["machTimestamp"]))
         pc = a.get("senderProgramCounter")
         if pc in RESULTS:
             counts[RESULTS[pc]] += 1
@@ -173,7 +181,7 @@ def summarize(data, image, kernel=b""):
             "sources": sources,
             "counts": {k: counts[k] for k in (*RESULTS.values(), "BCAL_text", "PSFA_text",
                         "PSFM_text", "user_power", "ADCL", "EAN_error", "PRC_LUT_ok", "PRC_config_ok")},
-            "events_ms_from_first_attach": [[k, round((t-anchors[0]).total_seconds()*1000, 3)]
+            "events_ms_from_first_attach": [[k, round((t-anchors[0])*scale, 3)]
                                             for t, k in events] if anchors else None,
         })
     return {"distinct_boots": len({k[0] for k in groups}), "loader_processes": rows}

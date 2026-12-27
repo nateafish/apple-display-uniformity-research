@@ -7,7 +7,6 @@ aggregate intervals only, never dates, device IDs, raw logs or calibration.
 from collections import Counter, defaultdict
 from itertools import chain
 import argparse
-import ctypes
 import json
 
 from j604_calibrator_toolbox import B, FB, IO, OB, SP, Fragment, Images
@@ -16,7 +15,7 @@ from j604_ean_status import classify
 from j604_loader_launch import FB_UUID, read_log
 from j604_loader_observe import device_event, recent
 from j604_loader_session import RT
-from j604_native_loader import installed
+from j604_native_loader import installed, ms_per_tick
 
 READ = 'UserCalibration_ReadEAN failed: 0xE00002F0'
 PRESET = 'IOMobileFramebufferSetPreset'
@@ -73,12 +72,6 @@ def category(row, loader):
         if sender == loader and pc == 0x38B0 and 'usercal: powering' in msg.lower():
             return 'loader_power'
     return None
-
-
-def ms_per_tick():
-    t = (ctypes.c_uint32*2)()
-    assert ctypes.CDLL(None).mach_timebase_info(t) == 0 and all(t)
-    return t[0]/t[1]/1e6
 
 
 def match(rows, loader, factor):
