@@ -110,6 +110,7 @@ def events(lines, image):
                                ('reloading adcl', 'reload'), ('adcl blob parsing', 'parse'),
                                ('trigger_user_cal_loader', 'user_request'), ('usercal: set user cal state', 'user_state'),
                                ('iomfblaunchfdr', 'launch_property'), ('load blm m3 imem', 'blm_imem'),
+                               ('load blm m3 dmem', 'blm_dmem'), ('clearing m3 reset', 'm3_release'),
                                ('set_device_enabled_gated: current state: 1, requested state: 0', 'off'),
                                ('set_device_enabled_gated: current state: 0, requested state: 1', 'on')]:
                 if key in msg:
@@ -138,14 +139,16 @@ def summary(lines, image):
             pairs.append(dict(previous_full_wake_ms=nearest({'full','wake'}, reversed(group[:i])),
                               previous_loader_adcl_ms=nearest({'loader_adcl'}, reversed(group[:i])),
                               next_gain_ms=nearest({'gain'}, group[i+1:])))
-        result.append(dict(counts=dict(counts), preset_calls=pairs))
+        anchor = group[0][0]
+        timeline = [[round((t-anchor)*1000, 2), k] for t, k in group if k != 'loader_process_log']
+        result.append(dict(counts=dict(counts), preset_calls=pairs, timeline_ms=timeline))
     return result
 
 
 def recent(minutes):
     terms = ['preset', 'set_device_enabled_gated', 'created ap services', 'quiescing callback',
              'usercal:', 'trigger_user_cal_loader', 'iomfblaunchfdr', 'set bcal', 'adcl', 'blm_en',
-             'load blm m3', 'entering sleep state', 'wake from', 'darkwake to fullwake']
+             'load blm m3', 'clearing m3 reset', 'entering sleep state', 'wake from', 'darkwake to fullwake']
     pred = ('process == "IOMFB_FDR_Loader" OR ((process == "kernel" OR process == "powerd" OR '
             'process == "WindowServer") AND (' +
             ' OR '.join(f'eventMessage CONTAINS[c] "{k}"' for k in terms) + '))')

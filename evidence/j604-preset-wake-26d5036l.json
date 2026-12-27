@@ -1,0 +1,179 @@
+{
+  "counts": {
+    "preset_call": 2,
+    "quiesce": 3,
+    "off": 3,
+    "on": 3,
+    "blm_imem": 3,
+    "blm_dmem": 3,
+    "m3_release": 3,
+    "blm_on": 6,
+    "gain": 2,
+    "sleep": 1,
+    "dark": 1,
+    "full": 1
+  },
+  "preset_calls": [
+    {
+      "previous_full_wake_ms": null,
+      "previous_loader_adcl_ms": null,
+      "next_gain_ms": 274.29
+    },
+    {
+      "previous_full_wake_ms": null,
+      "previous_loader_adcl_ms": null,
+      "next_gain_ms": 235.65
+    }
+  ],
+  "timeline_ms": [
+    [
+      0.0,
+      "preset_call"
+    ],
+    [
+      21.55,
+      "quiesce"
+    ],
+    [
+      116.62,
+      "off"
+    ],
+    [
+      119.91,
+      "on"
+    ],
+    [
+      154.01,
+      "blm_imem"
+    ],
+    [
+      154.34,
+      "blm_dmem"
+    ],
+    [
+      156.2,
+      "m3_release"
+    ],
+    [
+      220.35,
+      "blm_on"
+    ],
+    [
+      274.29,
+      "gain"
+    ],
+    [
+      287.11,
+      "blm_on"
+    ],
+    [
+      11895.85,
+      "preset_call"
+    ],
+    [
+      11914.68,
+      "quiesce"
+    ],
+    [
+      12010.12,
+      "off"
+    ],
+    [
+      12013.96,
+      "on"
+    ],
+    [
+      12048.48,
+      "blm_imem"
+    ],
+    [
+      12048.82,
+      "blm_dmem"
+    ],
+    [
+      12050.83,
+      "m3_release"
+    ],
+    [
+      12115.02,
+      "blm_on"
+    ],
+    [
+      12131.13,
+      "blm_on"
+    ],
+    [
+      12131.5,
+      "gain"
+    ],
+    [
+      15585.2,
+      "quiesce"
+    ],
+    [
+      15683.8,
+      "off"
+    ],
+    [
+      45324.64,
+      "sleep"
+    ],
+    [
+      49103.04,
+      "dark"
+    ],
+    [
+      51480.27,
+      "on"
+    ],
+    [
+      51515.48,
+      "full"
+    ],
+    [
+      51677.84,
+      "blm_imem"
+    ],
+    [
+      51678.15,
+      "blm_dmem"
+    ],
+    [
+      51679.94,
+      "m3_release"
+    ],
+    [
+      51698.77,
+      "blm_on"
+    ],
+    [
+      51778.05,
+      "blm_on"
+    ]
+  ],
+  "build": "26D5036l",
+  "host": "J604",
+  "timeline_origin": "first WindowServer preset call",
+  "source": "retained log, one boot",
+  "stream_matching_prefix": 30,
+  "samples": 515,
+  "max_sample_gap_s": 4.754,
+  "sample_fields": [
+    "ADCLLoadAll",
+    "IOMFBLaunchFDR",
+    "IOMFBLaunchFDRUserCal",
+    "isOpen",
+    "session-count",
+    "enqueued-commands",
+    "handled-responses"
+  ],
+  "constant_sample": [
+    false,
+    null,
+    null,
+    0,
+    0,
+    0,
+    0
+  ]
+}
