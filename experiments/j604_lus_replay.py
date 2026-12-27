@@ -180,7 +180,7 @@ class Receiver(Sandbox):
 
 def fixture():
     # Increasing synthetic knots for the three receiver checks; no panel values.
-    fields = struct.pack("<H3s3s2H29H", 1, b"\1", b"\1", 20646, 1, *range(1, 30))
+    fields = struct.pack("<H3s3s2H29H", 20646, b"\1", b"\1", 20646, 1, *range(1, 30))
     return tuple(m[:24]+fields+m[24+len(fields):] for m in synthetic_pair())
 
 
