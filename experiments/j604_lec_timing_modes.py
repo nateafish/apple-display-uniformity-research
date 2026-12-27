@@ -27,7 +27,7 @@ CHILDREN = {
 }
 
 
-def extract(d, start, stop):
+def extract(d, start, stop, *, children=CHILDREN, joins=None):
     seq = code(d, start, stop)
     regs, pairs = {"zr": 0}, []
 
@@ -93,8 +93,8 @@ def extract(d, start, stop):
         elif op in ("blraa", "braa", "bl"):
             if op == "bl":
                 callee = operand(dst)
-                assert start not in CHILDREN
-                pairs.extend(extract(d, callee, CHILDREN[callee]))
+                assert start not in children
+                pairs.extend(extract(d, callee, children[callee], children=children))
             else:
                 assert seq[addr-4] == ("movk", "x16, #0x9804, lsl #48")
                 assert op != "braa" or pc == stop
@@ -102,7 +102,11 @@ def extract(d, start, stop):
             for i in range(19):
                 regs.pop(str(i), None)
         elif op == "b":
-            assert operand(dst) == TAIL[0] and pc == stop
+            if joins is None:
+                assert operand(dst) == TAIL[0] and pc == stop
+            else:
+                assert pc <= operand(dst) < stop and joins[addr] == operand(dst)
+                pc = operand(dst)
         else:
             assert op in ("stp", "pacibsp", "retab", "autda", "autibsp", "add")
     assert cond is None
