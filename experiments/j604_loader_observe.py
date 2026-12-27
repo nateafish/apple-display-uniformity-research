@@ -19,7 +19,8 @@ from j604_preset_restore import FB, Images, info
 KEYS = ('UserCal.cpp', 'trigger_user_cal_loader', 'set_usercalibration_state',
         'UserCal:', 'IOMFBLaunchFDRUserCal', 'set BCAL data', 'BCAL data failed',
         'reloading ADCl', 'ADCL already set', 'ADCL blob parsing', 'CalibrationEnd',
-        'calibration_end', 'calibration_begin', 'CalibrationBegin', 'IOMobileFramebufferSetPreset')
+        'calibration_end', 'calibration_begin', 'CalibrationBegin', 'IOMobileFramebufferSetPreset',
+        'UserCalibration_ReadEAN', 'UserCalibration_WriteEAN', 'UserCalibration_EraseEAN')
 START = re.compile(r'^\[DCP0?:([^:\]]+):(\d+)\]\s*(.*)$', re.I)
 FRAMEWORK_PC = 0x3DBC
 PARSER_MESSAGES = {'Parser i: set BCAL data succeeded': 'framework_bcal_ok',
@@ -27,6 +28,7 @@ PARSER_MESSAGES = {'Parser i: set BCAL data succeeded': 'framework_bcal_ok',
 # Match the filename suffix: the DCP log prefix truncates long C++ file names.
 SITES = {
     11109: ('UPPipeDCP_H16GSC.cpp', 'UserCal: calling get_aft_gain', 'gain_object'),
+    11123: ('UPPipeDCP_H16GSC.cpp', 'UserCal: calling set_aft_gain', 'write_gain'),
     10900: ('UPPipeDCP_H16GSC.cpp', 'UserCal: Exit calibration', 'preset_exit'),
     237: ('UserCal.cpp', 'Trigger reload of calibration data', 'exit_detail'),
     244: ('UserCal.cpp', 'trigger_user_cal_loader', 'exit_before_d103'),
@@ -40,10 +42,17 @@ SITES = {
 
 
 def sites(d):
+    assert d.startswith(b'UserCal: calling set_aft_gain\n\0', 0x84626C)
+    verify(d, {0x32CA54: 'add x3, x3, #0x26c', 0x32CA5C: 'mov w2, #0x2b73',
+               0x32CA60: 'bl #0x30938', 0x32CAA8: 'str s8, [x20, #0x1c]'})
     # The same wording appears in the framework, the loader and the device.
     # Validate the framework result site separately from the loader executable.
     v = Images()
     assert '0x1B6C99000    __TEXT' in info('-segments', FB)
+    for pc, text in ((0x1B6CE0ACE, b'UserCalibration_ReadEAN failed:'),
+                     (0x1B6CE0BA5, b'UserCalibration_WriteEAN EANSize write failed')):
+        assert v.read(pc, len(text)) == text
+    v.check({0x1B6CCCB4C: 'bl #0x1b8119fe0', 0x1B6CCCE94: 'bl #0x1b8119fe0'})
     v.check({0x1B6C9CD68: 'mov w0, #0x2f', 0x1B6C9CD78: 'blraaz x8',
              0x1B6C9CD90: 'cmp w0, #0', 0x1B6C9CD98: 'adrp x8, #0x1b6cd7000',
              0x1B6C9CD9C: 'add x8, x8, #0x896', 0x1B6C9CDA0: 'adrp x9, #0x1b6cd7000',
@@ -129,6 +138,10 @@ def summarize(rows, loader):
         elif proc == 'WindowServer' and sender == FB_UUID:
             if pc == 0x2A45C and 'IOMobileFramebufferSetPreset' in msg:
                 key = 'preset_call'
+            elif pc == 0x33B50 and msg.startswith('UserCalibration_ReadEAN failed:'):
+                key = 'framework_ean_read_failure'
+            elif pc == 0x33E98 and msg.startswith('UserCalibration_WriteEAN EANSize write failed'):
+                key = 'framework_ean_write_failure'
             elif pc == FRAMEWORK_PC:
                 key = PARSER_MESSAGES.get(msg, 'framework_bcal_result_unknown')
         elif proc == 'IOMFB_FDR_Loader':
@@ -183,6 +196,15 @@ def test():
         data = summarize([fw, fw, dict(fw, senderProgramCounter=0xD4C4),
                           dict(fw, senderImageUUID='other')], 'test')
         assert data['totals'] == {label: 1} and not data['boots'][0]['loader_runs']
+    for pc, msg, key in [
+        (0x33B50, 'UserCalibration_ReadEAN failed: 0xE00002F0', 'framework_ean_read_failure'),
+        (0x33E98, 'UserCalibration_WriteEAN EANSize write failed', 'framework_ean_write_failure'),
+    ]:
+        row = dict(r, processImagePath='/System/WindowServer', senderImageUUID=FB_UUID,
+                   senderProgramCounter=pc, eventMessage=msg)
+        report = summarize([row, row, dict(row, senderProgramCounter=pc-4),
+                            dict(row, senderImageUUID='other')], 'test')
+        assert report['totals'] == {key: 1}
 
 
 if __name__ == '__main__':
