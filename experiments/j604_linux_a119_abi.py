@@ -24,6 +24,8 @@ refs = [(p.name, i) for p in files for i, s in enumerate(p.read_text().splitline
 if refs != [('iomfb.c',6362), ('iomfb.c',6377), ('iomfb.c',6436),
             ('iomfb_template.c',6336), ('iomfb_template.c',6361)]:
     sys.exit('unexpected direct method references')
+if any("a491" in p.read_text().lower() for p in files):
+    sys.exit("unexpected A491 name")
 print('v27 A119 direct uses excluding guards, tables and enum:', refs, flush=True)
 prefix = r"""
 #include <assert.h>
