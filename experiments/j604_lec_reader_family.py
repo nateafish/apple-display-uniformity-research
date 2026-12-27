@@ -26,7 +26,7 @@ CODE, CTRL, AUX = 0x100000, 0x20000, 0x21000
 ALL = 0xFFFFFFFF
 
 
-def inputs(root):
+def inputs(root, extract=None):
     folder = Path(__file__).parent
     mac = json.loads((folder / "pza_sources.json").read_text())
     extra = json.loads((folder / "pza_external_sources.json").read_text())
@@ -47,6 +47,8 @@ def inputs(root):
             assert sha256(raw).hexdigest() == spec.get("raw_sha256"), name
             raw = normalized(raw)
         assert sha256(raw).hexdigest() == spec["sha256"], name
+        if extract is not None:
+            return [extract(name, ctrl, raw)]
         programs = [(x, ctrl, b) for _, x, b in blms(raw)]
         assert programs, name
         return programs
