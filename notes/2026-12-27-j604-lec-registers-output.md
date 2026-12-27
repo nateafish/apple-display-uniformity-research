@@ -340,42 +340,25 @@ t8132 的 `0x448028` 两次预设均为 `0x2438`。t604x 另有两次 `0x2840`�
 
 ## 离线复核
 
+[统一入口](../experiments/j604_lec_register_suite.py)只读已有文件，全程不联网。沿用本项目的 Python 环境和 macOS 的 libcompression，保持断言开启。所有输入均核验摘要。没有逐屏文件参数。
+
 ```sh
-.venv/bin/python -B experiments/j604_lec_register_sources.py --staged
+.venv/bin/python -B experiments/j604_lec_register_suite.py --staged
+.venv/bin/python -B experiments/j604_lec_register_suite.py --files "$dir"
+.venv/bin/python -B experiments/j604_lec_register_suite.py --staged --files "$dir" --exhaustive
 ```
 
-`--staged` 只读 26D5036l 的既有暂存文件。也可用 `--file "$dcp"` 指定解压文件。另用 `--files "$dir"` 检查 21 份公开输入，文件名沿用[此前的跨版本目录](2026-12-27-j604-lec-bits-2-5.md#整套离线复核)，这项检查不需要 DVEn。只有显式选用 `--apple` 才从苹果取回公开样本，校验后在内存中使用。
+* `--staged` 只用已有的 26D5036l DCP 和 mac16g 暂存恢复内核，运行 16 项。
+* `--files` 用下表 34 个公开输入，19 个模块共 24 次检查。两种输入合用时先核对相同的 t8132 DCP 和内核内容，按 22 份程序比较标签和登记编号。两版 J604 分别运行逐区测试，合计 26 次检查。
+* `--exhaustive` 为每版 J604 增加 16,128 次逐字节对照。省略此选项仍会做整包、位组合、表和统计系数对照。
 
-嵌入程序装载范围与地址检查用 `experiments/j604_lec_embedded_maps.py`，同样支持这四种输入。
+| 目录中的文件 | 数目 | 来源 |
+| --- | ---: | --- |
+| [已有跨版本目录](2026-12-27-j604-lec-bits-2-5.md#整套离线复核) | 22 | [文件名与摘要](../experiments/j604_lec_reader_family.py)所指的 20 份输入、`26B123.dcp` 和 `26B123.dven` |
+| `BuildManifest.plist`，`Firmware/dcp/` 下的四份原成员 | 5 | [26D5036g 的 t8132 和 t604x 常规及恢复程序](../experiments/j604_lec_m4_pair.py) |
+| `kernelcache.release.mac16g`、`kernelcache.release.mac16j` | 2 | [同包的两个内核原成员](../experiments/j604_lec_host_names.py) |
+| `DeviceTree.<板型>.im4p` | 5 | [同包的五份原成员](../experiments/j604_lec_board_trees.py)，取自 `Firmware/all_flash/`，按文件名置于目录顶层 |
 
-发送和逐行统计用 `experiments/j604_lec_packet_lanes.py`，同样支持这四种输入。
+整套复核用原成员比较清单。五个板型各三条身份记录，常规内核和设备树共 30 条 SHA-384 均吻合。同路径的 10 条恢复内核、15 条恢复设备树摘要与原成员不同。与前述两份恢复 DCP 一样，这些路径只用于辨认归档内容，未视作恢复时实际加载了相同字节。
 
-AH 生产和记录展开用 `experiments/j604_lec_ah_records.py`。同样支持上述输入。
-
-独立改变 SPI 两个状态字用 `experiments/j604_lec_spi_flags.py`。同样支持上述输入。
-
-LED 日志与附加输出用 `experiments/j604_lec_led_log.py`。同样支持上述输入。
-
-主机字段名对照用 `experiments/j604_lec_host_names.py --staged`，只看本机已有的 `mac16g` 恢复内核。`--files "$dir"` 读取目录里的 `kernelcache.release.mac16g` 和 `kernelcache.release.mac16j`，接受上述发行包的原成员或解压内容。`--apple` 仅取两段公开成员，合计约 68 MB。解压原成员用 macOS 的 libcompression。
-
-设备树用 `experiments/j604_lec_board_trees.py --files "$dir"`，文件名为 `DeviceTree.<板型>.im4p`。也可用 `--apple` 取五份公开成员。DCP 配置字典用 `experiments/j604_lec_target_dicts.py`，支持前述四种 DCP 输入。
-
-同版对照用 `experiments/j604_lec_m4_pair.py --files "$dir"`。目录中保留原始 `BuildManifest.plist` 和 `Firmware/dcp/` 下的 t8132、t604x 常规和恢复四份成员。也可显式用 `--apple`，只在内存中读取这五份文件。
-
-逐字节对照用 `experiments/j604_lec_packet_visibility.py --staged --exhaustive` 或 `--file "$dcp" --exhaustive`。26B123 需要同版 DVEn，可用 `--files "$dcp26b" "$dven" --exhaustive`，也可用 `--apple --exhaustive`。省去 `--exhaustive` 会保留整包对照和表、位组合，跳过逐字节遍历。
-
-具名字段对照用 `experiments/j604_lec_named_writers.py --staged`，或 `--files "$kernel" "$dcp"` 指定 mac16g、t8132dcp 两份文件，也可以 `--apple` 仅取这两份公开成员。
-
-H16G 全表用 `experiments/j604_lec_host_writers.py --staged`，或 `--file "$kernel"` 指定 mac16g，也可用 `--apple` 取这一份公开成员。
-
-地址与几何对照用 `experiments/j604_lec_address_spaces.py`，沿用同版四份程序的 `--files "$dir"` 或 `--apple` 输入。
-
-整段通知调度用 `experiments/j604_lec_geometry_packets.py`，支持 `--staged`、`--file "$dcp"`、同版四份程序的 `--files "$dir"` 或 `--apple`。
-
-连续统计和通知条件用 `experiments/j604_lec_bank_events.py`，输入与逐字节对照相同，无需 `--exhaustive`。
-
-符号与参数名用 `experiments/j604_lec_property_aliases.py --staged`。完整六份对照用 `--files "$dir"` 同时提供上述两份内核和同版四份程序目录，或 `--apple`。
-
-属性直接登记和回调用 `experiments/j604_lec_property_handlers.py`，输入与整段通知调度相同。
-
-跨版本标签和初值用 `experiments/j604_lec_property_versions.py`，支持前述四种 DCP 输入。发行版请求测试见[主机提交对照](2026-12-27-j604-linux-output-only.md)。
+也可按正文各节的脚本链接单独运行，具体选项见各脚本的 `--help`。单项脚本中只有显式指定 `--apple` 才取公开样本。发行版请求测试见[主机提交对照](2026-12-27-j604-linux-output-only.md)。
