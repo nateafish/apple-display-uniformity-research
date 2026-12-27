@@ -47,3 +47,29 @@ J604 的[内屏](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b
 | 由固件执行的整机深睡 | [挂起](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/dcp.c#L17564-L17585)与[恢复](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/dcp.c#L15561-L15606)另有入口。从亮屏恢复时，可在[开屏前补传缓存的 PRC](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/dcp.c#L15362-L15390)。睡前已熄屏时，可能[只预启动固件，也可能提前亮屏](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/dcp.c#L16569-L16615)。暗唤醒可以保持熄屏。 | 只在登录、唤醒脚本或下一次 DPMS 开屏时处理，可能错过第一帧。若已提前点亮，[后续开屏直接返回](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/dcp.c#L16490-L16515)。不可把每个唤醒通知都当成发送时机。 |
 
 [上游讨论 #7536](https://github.com/aurora-silicon/linux/pull/7536)报告的是 J616C / T6041 的 PRC。本机 T8132 对应的原版源码已在 `dcp_s2r_display_on` 和 [`dcp_s2r_light_running`](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/dcp.c#L16444-L16457)检查缓存并按需尝试补传。调用也可能失败。日志里的 72 张 PRC 查找表只描述刷新补偿。现有记录没有把这次 V3 成功扩展到第二次唤醒。
+
+## 原样与清零输入产生了相同的 73 个 PRC 请求
+
+[离线对照](../experiments/j604_linux_prc_check.py)核对发行版三个源文件的 SHA-256 后，编译原版 PRC 解析器、请求组包函数和[请求结构](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/dcp-internal.h#L2598-L2617)。内核内存分配、位图等基础函数由本地测试程序代替。测试程序不加载驱动，不访问设备。
+
+两轮分别使用全合成 BCAL 和本机已有的 A、B 小包。每轮先逐字节检查前缀、轴、S1/S2 和尾部填充一致，确认 A 有非零偏移、B 的 8,064 项偏移全零。再给 A、B 配上完全相同的 72 条合成 PRC 和两个占位节，按 A → B → A 依次送入解析器。这样可固定刷新补偿输入，无需重读任何工厂记录。测试容器只供本次解析，不能作校准文件。
+
+| 检查 | 两轮结果 |
+| --- | --- |
+| 逐一比较每个 4,204 字节的请求 | 块 5 一次，块 3 共 72 次，三组的 306,892 字节完全相同。没有 BCAL 请求 |
+| 仅将第 36 张合成 PRC 表的一个样本翻转一位 | 只有第 36 张表对应请求中的一个字节改变 |
+| 分别只给 A 或 B 最小封装 | 均返回 `-ENOENT`，没有生成 PRC 请求 |
+
+复核需要小端 64 位环境、Python 3 和 Clang。已有发行版源码时，将 `drivers/gpu/drm/apple` 目录传给脚本即可。也可只取公开的三个源文件，之后完全离线运行。
+
+```sh
+src=$(mktemp -d)
+base=https://raw.githubusercontent.com/aurora-silicon/linux/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple
+for name in dcp-prc-cal.c dcp-prc-cal.h dcp-internal.h
+do
+  curl -fsSL "$base/$name" -o "$src/$name"
+done
+python3 -B experiments/j604_linux_prc_check.py "$src"
+```
+
+默认只运行合成对照。在本机已有小包的情况下，可追加 `--pair` 和保存 A、B 的那个私有目录，文件名沿用[原有配对工具](../experiments/j604_bcal_pair.py)。测试只输出检查结果。它比较了原版驱动会构造的 PRC 请求，不测 DCP 的接收、缓存、出光或睡眠恢复。
