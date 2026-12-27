@@ -91,13 +91,14 @@ def suite(staged=False, files=None, exhaustive=False):
     assert all(value == host_results[0] for value in host_results)
     run("named_writers", kernels["mac16g"], decoded[T8132])
     run("host_writers", kernels["mac16g"])
+    run("timing_modes", kernels["mac16g"], decoded[T8132], inputs, decoded)
     run("property_aliases", kernels, decoded)
     run("property_handlers", decoded)
     run("geometry_packets", decoded)
     for raw, vendor in visibility:
         run("bank_events", raw, vendor)
         run("packet_visibility", raw, vendor, exhaustive)
-    expected = (16, 16) if files is None else (24+2*int(staged), 19)
+    expected = (17, 17) if files is None else (25+2*int(staged), 20)
     assert (len(completed), len(set(completed))) == expected
     print("Passed", expected[0], "calls across", expected[1], "modules.",
           len(visibility)*16128 if exhaustive else 0, "single-byte trials.")
