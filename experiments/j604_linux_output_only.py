@@ -55,7 +55,7 @@ class Destination:
 
 
 class Trial:
-    def __init__(self, d, vendor, mini):
+    def __init__(self, d, vendor, mini, *, query=capacity):
         self.vendor = vendor
         self.p = Parser(d)
         self.p.entire_vendor(vendor)
@@ -66,7 +66,7 @@ class Trial:
         put(m, STREAM, "Q", OUTPUT)
         m.mem_map(SHARED, 0x12000, uc.UC_PROT_READ | uc.UC_PROT_WRITE)
         self.port = Destination(m)
-        self.r.at(0x1A2A18, capacity)
+        self.r.at(0x1A2A18, query)
         req = isolated(d, mini)
         check(tuple(req[2][off] for off in (0xE2, 0xF0, 0xFC)) == (4, 1, 2), "axes")
         check(self.r.accept(*req) and pending(m), "initial accepted BCAL")
