@@ -60,3 +60,5 @@ python3 -IB scripts/j604-macos-lab.py --boot-handoff
 ```
 
 后续已按本机三次启动复核原厂加载器的块写入日志，并区分 BLM 停机确认与校准有效位，见[原生 macOS 在什么时候重载 BCAL](2026-12-27-j604-native-reload.md)。
+
+对 T8132 的补充见 [Aura 与 M4 原生交接的区别](2026-12-27-j604-aura-guest.md)。Aura 在这颗芯片上通常保留现成显示状态，默认退出会跳过通用 DCP 静止分支。
