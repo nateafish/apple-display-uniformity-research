@@ -34,7 +34,7 @@ class Gain:
 
     def write(self, raw):
         s, p = self.s, self.buf
-        assert len(raw) == 4 and struct.unpack('<f', raw)[0] in (0, 0.75)
+        assert raw in tuple(struct.pack('<f', v) for v in (0, 0.75, 0.92, 0.98, 1, 1.04, 1.08))
         s.cpu.mem_write(p, raw)
         s.go(0x32CA18, 0x32CA60, x0=P, x1=p, sp=DSP)
         assert (s.reg(2), s.reg(3)) == (11123, 0x84626C)
