@@ -113,8 +113,12 @@ def firmware():
 
 
 def gain_case(v, raw, first, size, second=None):
+    return replay_gain(Save(v, raw), first, size, second)
+
+
+def replay_gain(m, first, size, second=None):
+    """Use the same framework replay with an optional recording Save subclass."""
     out = TMP+0x100
-    m = Save(v, raw)
     m.put(OB+0xF60, 1)  # provide a simulated GetBlock callback
     m.run(B+0xCEF4, B+0xD044, x0=GAIN, x1=out)
     assert m.x(0) == 0 and m.get(out) == 4
