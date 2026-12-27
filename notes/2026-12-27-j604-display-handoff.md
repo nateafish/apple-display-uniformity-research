@@ -58,3 +58,5 @@ python3 -IB scripts/j604-macos-lab.py --self-test
 python3 -IB scripts/j604-macos-lab.py --boot-handoff
 .venv/bin/python -B experiments/bcal_handoff_static.py
 ```
+
+后续已按本机三次启动复核原厂加载器的块写入日志，并区分 BLM 停机确认与校准有效位，见[原生 macOS 在什么时候重载 BCAL](2026-12-27-j604-native-reload.md)。
