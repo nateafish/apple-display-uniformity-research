@@ -97,17 +97,20 @@ class Lane:
         assert pc & 1 and CODE+0x400 < pc < END
         self.go(pc-CODE-GAP-1)
 
-    def prepare(self, bits, single, split, word=1):
+    def prepare(self, bits, single, split, word=1, *, geometry=(36, 56), tail=(0,)*6):
+        self.height, self.width = geometry
+        assert self.height in (36, 40) and self.width in (56, 64)
+        assert 0 < split < self.height and len(tail) == 6
         m, w, a, base = self.cpu, self.put, self.mapper, self.base
         m.context_restore(self.ctx)
         for addr, size in self.regions:
             m.mem_write(addr, bytes(size))
         m.mem_write(self.start, self.table)
         self.events.clear()
-        w(0x40298038, 36 << 8 | 56)
+        w(0x40298038, self.height << 8 | self.width)
         w(0x40298040, 0x123 << 12)
         w(CTRL, 0x11000 | (bits << 2), 2 << 24)
-        w(PORT+0x34, (split-1) << 16, 35 << 16 | split)
+        w(PORT+0x34, (split-1) << 16, (self.height-1) << 16 | split, *tail)
         w(RAM+0xC34, (single << 19) | (1 << 9) | (1 << 15))
         w(RAM+0x104C, 2097151, 28, 1311)
         w(base+0x16A8, word)
@@ -118,24 +121,28 @@ class Lane:
         self.go(self.init, self.stop, r0=RAM+0x8404)
         assert get(m, a+0x1D8, "B") == (single,)
         assert get(m, a+0x24, "I") == (2,)
-        assert get(m, self.state+0xFC, "2I") == (0x5000, 0x5000+112*split)
+        assert get(m, self.state+0xFC, "2I") == (0x5000, 0x5000+2*self.width*split)
 
-
-    def submit(self, bits, single, split, phase, word, flag, payload):
+    def submit(self, bits, single, split, phase, word, flag, payload, *, pending=None):
         m, w, a = self.cpu, self.put, self.mapper
         entry = a+0x1DC+phase*8
-        # Start with the matching state and event. The state table, handlers,
-        # stored callbacks and interrupt vectors are taken from this input.
-        w(entry, 3, 3)
+        # The original fixture starts at state 3. The complete frame fixture
+        # has already used a vector to deliver event 1 to the idle state.
+        if pending is None:
+            w(entry, 3, 3)
+        else:
+            assert get(m, entry, "II") == (1, 1)
         self.events.clear()
         self.go(self.phase[phase])
-        assert get(m, entry, "II") == (4, 3)
+        assert get(m, entry, "II") == (4, 3 if pending is None else 1)
+        if pending is not None:
+            pending()
         assert get(m, PORT+0x68, "I") == (1,)
         assert get(m, PORT+0x6C, "I") == (0x11 if single else 1 << (4*(1-phase)),)
-        assert get(m, PORT+0x200, "II") == ((3, 3+112*split) if single else (4099, 3))
+        assert get(m, PORT+0x200, "II") == ((3, 3+2*self.width*split) if single else (4099, 3))
         assert get(m, self.base+0x6890, "I") == get(m, self.base+0x66BC+3*16+12, "I")
         offset = 4096*phase*(1-single)
-        length = 3+112*(36 if single else split if phase else 36-split)
+        length = 3+2*self.width*(self.height if single else split if phase else self.height-split)
         target = PACKETS+offset
         assert len(payload) == length-3
         m.mem_write(target, b"\x9a\xa5\x5a"+payload)
@@ -167,27 +174,39 @@ class Lane:
         return tuple((k, p, n, v & ~60 if p == CTRL and k == WRITE else v)
                      for k, p, n, v in self.events)
 
-    def rows(self, labels):
+    def rows(self, labels, *, tick=None):
         m, s, w = self.cpu, self.state, self.put
-        # Independent completed LTS task. Linear, exactly checkable synthetic
-        # scale for low codes, and independent non-zero 21-bit inputs.
-        w(s-4, 2)
-        w(s+0x34, self.mapper)
-        w(s+0x14, 4)
-        w(s+0x58, 1331 << 16 | 1331)
+        # Use the actual callback state when available. Otherwise the
+        # original fixture provides an independently completed LTS task.
+        if tick is None:
+            w(s-4, 2)
+            w(s+0x34, self.mapper)
+            w(s+0x14, 4)
+            w(s+0x58, 1331 << 16 | 1331)
+        else:
+            assert get(m, s-4, "4I") == (2, self.height, self.width, 0)
+            assert get(m, s+0x34, "I") == (self.mapper,)
+            assert get(m, s+0x14, "I") == (4,)
+            assert get(m, s+0x58, "2H") == (1331, 1331)
+        # Synthetic linear statistics conversion and independent 21-bit inputs.
         w(self.base+0x6334, 32768, 1, 524288, *(i*1500 for i in range(11)),
           *([1 << 22]*11), *([0]*10))
-        levels = tuple(791*i for i in range(N))
+        size = self.height*self.width
+        assert len(labels) == size
+        levels = tuple(791*i for i in range(size))
         w(DATA, *levels)
-        m.mem_write(LTS, pack(f">{N}H", *labels))
+        m.mem_write(LTS, pack(f">{size}H", *labels))
         self.events.clear()
         self.history.clear()
-        for i in range(36):
-            self.go(self.row)
+        for i in range(self.height):
+            if tick is None:
+                self.go(self.row)
+            else:
+                tick(i)
             assert get(m, s+8, "I") == (i+1,)
-        assert len(self.events) == 2*N
-        assert self.events[::2] == [(READ, DATA+4*i, 4, None) for i in range(N)]
-        assert self.events[1::2] == [(READ, LTS+4*(i//2), 4, None) for i in range(N)]
+        assert len(self.events) == 2*size
+        assert self.events[::2] == [(READ, DATA+4*i, 4, None) for i in range(size)]
+        assert self.events[1::2] == [(READ, LTS+4*(i//2), 4, None) for i in range(size)]
         assert get(m, s+0x28, "Q") == (sum(levels),)
         assert get(m, s+0x168, "Q") == (sum(labels),)
         assert get(m, s-4, "I") == (0,)
@@ -195,7 +214,7 @@ class Lane:
             assert not self.history  # 21F84. No writes to this RAM window.
         else:
             assert self.history == [(RAM+0x3778+4*i, 4, 4*v) for i, v in enumerate(labels)]
-            assert get(m, RAM+0x3778, f"{N}I") == tuple(v*4 for v in labels)
+            assert get(m, RAM+0x3778, f"{size}I") == tuple(v*4 for v in labels)
 
 
 def exercise(o, counts):
