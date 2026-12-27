@@ -89,6 +89,29 @@
 
 七份输入都按相同方式检验了边界。只替换第 16 条最后 64 字节，DCP 取出的内容完全相同。只替换前一个字，读取结果仅最后一个字随之变化。这里只确定了软件日志的复制范围，未给未复制的字段指定硬件用途。该循环无法提供 4,032 字节整包的原样副本，不能用它来逐区核对 LEC 出图。
 
+## M4 和 M4 Pro、Max 主机驱动中的字段名
+
+[主机显示驱动对照](../experiments/j604_lec_host_names.py)使用苹果公开的 [26D5036g 恢复包](https://updates.cdn-apple.com/2026WinterSeed/06090ef8-24f2-4eb8-8120-a45843c0d857/UniversalMac_27.4_26D5036g_Restore.ipsw)中两份内核。清单把 J604 配给 `mac16g`，J614c/s、J616c/s 配给 `mac16j`，机型可与 [Asahi 设备对照表](https://asahilinux.org/docs/hw/devices/device-list/)交叉核对。两份成员都核对了清单摘要。`mac16g` 解压后的摘要和本机 26D5036l 暂存恢复内核相同。
+
+每份选取 12 个显示、图形、背光和 DCP 相关模块，分别得到 23,489 和 21,313 个符号条目。前者有 41 个名称带 BLM，后者有 2 个。前者的 `blmConfig` 中可以辨认分组、SPI、写入和 DMA 等六类参数。用 PCC 或 BLM 后面跟 bypass 的形式找到八个条目，全部属于 LTM 的一维或二维向量滤波器。在这些名称中未找到 PZA、独立词 LEC、PWM、current offset 或 current gain 对应的字段名。后一份保留下来的细分名称更少，不能从缺名推断芯片删掉了某个功能。
+
+两份 `IOMobileGraphicsFamily` 的映射函数都按块号小于 191、每项 16 字节寻址。逐项核对，46 个有映射描述的块号、符号名和 51 组版本及偏移完全一致。下表列出与本次判断有关的记录。两个偏移都以字节计。
+
+| 块号 | 描述名 | 版本 | 缓冲区地址字段偏移 | 长度字段偏移 |
+| ---: | --- | ---: | ---: | ---: |
+| 20 | 2D_Uniformity | 2 | 1528 | 1536 |
+| 22 | PCC2D_DATA | 1 | 16 | 24 |
+| 24 | PCC2D_LED_DATA | 1 | 16 | 24 |
+| 47 | BCAL_Data | 1 | 272 | 268 |
+| 49 | BLM_AH_Log | 1 | 16 | 12 |
+| 58 | POWER_LOG_DATA | 1 | 16 | 8 |
+| 59 | LAH_Data | 1 | 12 | 8 |
+| 60 | LAC_Data | 1 | 12 | 8 |
+| 64 | BLM_Zone_Current | 1 | 12 | 8 |
+| 71 | LTS_SUMMED_BACKLIGHT_POWER | 1 | 16 | 8 |
+
+这解释了为什么先前成功读到块 59、60，能作为检查块 64 请求布局的对照。块 64 的名称明确涉及分区电流，名称和描述里都没有计算阶段、区码到实际电流的换算或当时的 LEC 主控制字。块 49、58、71 也各有自己的用途。
+
 ## 离线复核
 
 ```sh
@@ -106,3 +129,5 @@ AH 生产和记录展开用 `experiments/j604_lec_ah_records.py`。同样支持�
 独立改变 SPI 两个状态字用 `experiments/j604_lec_spi_flags.py`。同样支持上述输入。
 
 LED 日志与附加输出用 `experiments/j604_lec_led_log.py`。同样支持上述输入。
+
+主机字段名对照用 `experiments/j604_lec_host_names.py --staged`，只看本机已有的 `mac16g` 恢复内核。`--files "$dir"` 读取目录里的 `kernelcache.release.mac16g` 和 `kernelcache.release.mac16j`，接受上述发行包的原成员或解压内容。`--apple` 仅取两段公开成员，合计约 68 MB。解压原成员用 macOS 的 libcompression。
