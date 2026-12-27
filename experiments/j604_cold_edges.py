@@ -139,6 +139,37 @@ def link(events, extras, ids, factor):
                 service_inactive_before_second_power_log=times['inactive'][0][0] < times['set'][1][0])
 
 
+def controls(events, extras, ids, scale, expected):
+    """Check the joins, including detecting changes to the observed order."""
+    def lookup(k):
+        return min(row for row in extras if row[1] == k)
+
+    def altered(key, new=None, fields=None):
+        data = extras.copy()
+        r = data.pop(key)
+        if new:
+            t, k, pid, tid = new
+            data[new] = r | dict(machTimestamp=t, processID=pid, threadID=tid) | (fields or {})
+        return link(events, data, ids, scale)
+
+    assert link(events, dict(reversed(list(extras.items()))), ids, scale) == expected
+    for kind in ('set', 'enumerating', 'inactive'):
+        assert altered(lookup(kind)) is None
+    for kind in ('set', 'swap', 'enumerating'):
+        t, label, pid, tid = key = lookup(kind)
+        assert altered(key, (t, label, -1, tid)) is None
+    first = lookup('swap')
+    other = 'Display 1 swap brightness: 0,'
+    assert altered(first, first, {'eventMessage': other}) is None
+    if expected['same_order']:
+        # The value still matches but the first swap now precedes the query.
+        old, label, pid, tid = first
+        t = min(e[0] for e in events if e[1] == 'gain_object')
+        assert not altered(first, (t-1, label, pid, tid))['same_order']
+        return 9
+    return 8
+
+
 def audit(paths):
     mappings()
     d = image()
@@ -159,8 +190,13 @@ def audit(paths):
                 yield r
 
         groups = collect(rows(), ids, scale)
-        cases = [link(events, extra[boot], ids, scale) for boot, events in groups.items()]
-        result.update(matched=[row for row in cases if row], other_or_incomplete=cases.count(None))
+        cases, checks = [], 0
+        for boot, events in groups.items():
+            row = link(events, extra[boot], ids, scale)
+            if row:
+                cases.append(row)
+                checks += controls(events, extra[boot], ids, scale, row)
+        result.update(matched=cases, other_or_incomplete=len(groups)-len(cases), replay_checks=checks)
     return result
 
 
