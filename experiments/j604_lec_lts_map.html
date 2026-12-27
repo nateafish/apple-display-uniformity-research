@@ -40,6 +40,22 @@ output{text-align:right;font-weight:600}
 .key .cut{border-color:#af6a22;background:repeating-linear-gradient(125deg,#fff2cb 0px 3px,#c07825 3px 5px)}
 #insight{margin:16px 0 18px;border-top:1px solid var(--sep);display:grid;grid-template-columns:1fr 1fr;gap:24px}
 #insight p{font-size:14px}
+#order{margin:16px 0 20px;padding:18px 0 0;border-top:1px solid var(--sep)}
+#order h2{margin:0 0 6px}
+#order p{font-size:14px;color:var(--soft)}
+.track{display:grid;grid-template-columns:76px minmax(0,1fr) minmax(210px,auto);align-items:center;gap:12px;margin:12px 0;font-size:14px;font-variant-numeric:tabular-nums}
+.strip{display:grid;grid-template-columns:repeat(60,1fr);position:relative;height:37px;cursor:crosshair}
+.strip i{display:block;height:100%;background:#cbdedb;box-shadow:inset -1px 0 #f4f5f0}
+.strip i.hi{background:#0d6b61}
+.strip i.selected{background:#f8b754;outline:2px solid #663d10;outline-offset:-1px;position:relative;z-index:1}
+#timeText{font-weight:600;min-height:1.65em}
+#at{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#at button{padding:4px 10px}
+#at span{margin-right:auto}
+.reading{text-align:right}
+#timeLabel{grid-template-columns:76px minmax(0,1fr) 210px;gap:12px}
+#timeLabel output{text-align:left}
+@media(max-width:700px){.track,#timeLabel{grid-template-columns:1fr 1fr;gap:4px}.strip,#timeLabel input{grid-column:1/-1;grid-row:2}.reading,#timeLabel output{grid-area:1/2;white-space:nowrap;text-align:right}.strip{height:28px}.strip i{box-shadow:inset -.5px 0 #f4f5f0}#at span{flex-basis:100%}#timeLabel output,.reading{font-size:13px}.track{margin:14px 0}}
 footer{font-size:13px;border-top:1px solid var(--sep);padding-top:14px}
 @media(max-width:875px){#panel{grid-template-columns:1fr;gap:10px}aside{padding:12px 0 0;border-left:none;border-top:1px solid var(--sep)}#sliders{margin:10px 0}#detail{min-height:0}#insight{gap:4px;grid-template-columns:1fr}#number{font-size:38px}nav{gap:5px}button{padding:5px 9px}.key{gap:8px}main{padding-top:15px}}@media(max-width:480px){.key{display:grid;grid-template-columns:1fr 1.4fr;gap:2px}header{font-size:12px;letter-spacing:0}h1{font-size:23px}p{font-size:14px}}
 </style>
@@ -89,6 +105,16 @@ footer{font-size:13px;border-top:1px solid var(--sep);padding-top:14px}
 <section><h3>为什么有些变化读不出来</h3><p>同一矩形内部互换数值，矩形总和就能保持原样。将顶行扣除区也在自身范围内互换，两版程序的测试中，2,016 项全变，54 个结果仍然相同。</p></section>
 <section><h3>第 4 项为何特殊</h3><p>它覆盖第 0～1 行、第 24～31 列。程序分别换算整个矩形与斜纹六格，取整后相减。先把六格清零再换算，结果可能相差一个单位。</p></section>
 </div>
+<section id="order" aria-labelledby="timeTitle">
+<h2 id="timeTitle">切换 1 次和 59 次，末轮能分辨吗？</h2>
+<p>这是上图所选位置的两种合成输入顺序。每格代表一轮计算，深色和浅色表示高码和低码。橙色标出当前轮次。点选任意一格，或用下面的滑块查看。</p>
+<div class="track"><b>切换 1 次</b><div id="slow" class="strip" aria-hidden="true"></div><span class="reading" id="readSlow"></span></div>
+<div class="track"><b>切换 59 次</b><div id="fast" class="strip" aria-hidden="true"></div><span class="reading" id="readFast"></span></div>
+<label id="timeLabel">轮次<input id="when" type="range" min="1" max="60" value="30"><output id="round" for="when"></output></label>
+<div id="at"><span id="position"></span><button data-t="1">首轮</button><button data-t="30">第 30 轮</button><button data-t="60">末轮</button></div>
+<div id="timeText" aria-live="polite"></div>
+<p>两种顺序各用高、低码 30 次。两版程序在第 60 轮得到相同的逐区累计和 54 项汇总，中途有 30 轮的输入不同。这里显示合成码和截至本轮的高码次数，不代表实际亮度或经过的秒数。</p>
+</section>
 <footer>行号、列号和项号都从 0 开始。区域取自 26B123 与 26D5036l 的内建参数。亮窗位置用既有实验的最大响应项定位，点选的单格只作示例。此页不联网、不读取设备数据。</footer>
 </main>
 <script>
@@ -156,7 +182,41 @@ function set(c,r){
     const a=keyAt(+b.dataset.x,+b.dataset.y);
     b.setAttribute("aria-pressed",a===4?cut:a===k||a===mirror);
   }
+  drawOrder(+el("when").value);
 }
+function drawOrder(t){
+  const c=+el("col").value,r=+el("row").value;
+  const peak=r===0&&c<2?1279:8191;
+  const start=(c+r)%2;
+  el("position").textContent="行 "+r+"，列 "+c+" 的合成输入";
+  el("when").value=t;
+  el("round").textContent="第 "+t+" / 60 轮";
+  const marks=[];
+  for(const [id,target] of [["slow","readSlow"],["fast","readFast"]]){
+    const strip=el(id);
+    let count=0;
+    for(let j=0;j<60;j++){
+      const high=start!==(id==="slow"?Number(j>=30):j%2);
+      if(high&&j<t)count++;
+      const cell=strip.children[j]||strip.appendChild(document.createElement("i"));
+      cell.className=(high?"hi ":"")+(j===t-1?"selected":"");
+      if(j===t-1){
+        const value=high?peak:1024;
+        marks.push(value);
+      }
+    }
+    el(target).textContent="码 "+marks.at(-1)+"　高码 "+count+" 次";
+  }
+  el("timeText").textContent="第 "+t+" 轮，"+(marks[0]===marks[1]?"两种顺序的当前码相同。":"两种顺序的当前码不同。")+
+    (t===60?"两种顺序的累计也相同。":"");
+  for(const b of document.querySelectorAll("#at button"))b.setAttribute("aria-pressed",+b.dataset.t===t);
+}
+for(const b of document.querySelectorAll("#at button"))b.onclick=()=>drawOrder(+b.dataset.t);
+for(const strip of document.querySelectorAll(".strip"))strip.onclick=e=>{
+  const box=strip.getBoundingClientRect();
+  drawOrder(Math.max(1,Math.min(60,1+Math.floor((e.clientX-box.left)*60/box.width))));
+};
+el("when").oninput=()=>drawOrder(+el("when").value);
 for(const b of buttons)b.onclick=()=>set(+b.dataset.x,+b.dataset.y);
 el("row").oninput=el("col").oninput=()=>set(+el("col").value,+el("row").value);
 svg.onclick=e=>{
