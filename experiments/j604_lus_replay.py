@@ -62,8 +62,9 @@ class Sandbox:
 
 
 class Parser(Sandbox):
-    def __init__(self, d):
+    def __init__(self, d, *, alss=False, acss=False):
         super().__init__(d)
+        self.features = {0x83E126: int(alss), 0x83E134: int(acss)}
         put(self.m, META, "Q", END)
         self.requests = []
         self.receiver = Receiver(d)
@@ -73,8 +74,7 @@ class Parser(Sandbox):
             self.at(pc, self.dispatch)
 
     def feature(self, m, pc, size, _):
-        check(m.reg_read(X) in (0x83E126, 0x83E134), "unexpected feature")
-        m.reg_write(X, 0)  # No ALSS or ACSS input in this fixture.
+        m.reg_write(X, self.features[m.reg_read(X)])
         m.reg_write(PC, pc+4)
 
     def dispatch(self, m, pc, size, _):

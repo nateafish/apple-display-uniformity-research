@@ -5,6 +5,7 @@ RPC or contacts a device. All addresses below are in separate Unicorn instances.
 """
 import argparse
 from hashlib import sha256, sha384
+from itertools import product
 import math
 from pathlib import Path
 
@@ -83,12 +84,55 @@ def downstream(m, samples):
     return bytes(m.mem_read(BANK, LENGTH)), factor
 
 
+def receiver_state(receiver):
+    # Include row storage outside the object. Only retain data in this process.
+    m = receiver.m
+    return (bytes(m.mem_read(OBJ, 0x30000)),
+            {ptr: bytes(m.mem_read(ptr, n)) for ptr, n in receiver.live.items()})
+
+
+def matched_control(d, vendor, pair):
+    # Counterfactual comparison: same board bytes and BCAL on both sides.
+    # The normal parser is a test control, not a proposed transport for board data.
+    for alss, acss in product((False, True), repeat=2):
+        for i, mini in enumerate(pair):
+            pending, clean = (Parser(d, alss=alss, acss=acss) for _ in range(2))
+            for p in (pending, clean):
+                check(p.parse(pair[0]) == 1, "BCAL baseline")
+                p.requests.clear()
+            pending.entire_vendor(vendor)
+            check(clean.parse(vendor[23:]) == 1, "ordinary parser control")
+            check(pending.requests == clean.requests and len(pending.live) == 260
+                  and not clean.live, "different first delivery or unexpected cleanup")
+            sent = list(clean.requests)
+            before = receiver_state(clean.receiver)
+            check(receiver_state(pending.receiver) == before, "unequal initial BLM")
+            for p in (pending, clean):
+                p.requests.clear()
+                check(p.parse(mini) == 1 and get(p.receiver.m, OBJ+0x1D0, "B") == (1,)
+                      and p.receiver.m.mem_read(WORK, SIZE) == mini[255:-1], "mini result")
+            check([r[0] for r in clean.requests] == [47] and not clean.failures,
+                  "extra clean request")
+            check([r[0] for r in pending.requests] == [47, 55, 55]+[54]*260
+                  and len(pending.failures) == 260, "retained result")
+            readback(clean.receiver, vendor, sent, full=True)
+            readback(pending.receiver, vendor, sent, full=False)
+            after = receiver_state(clean.receiver)
+            reference = bytearray(before[0])
+            reference[WORK-OBJ:WORK-OBJ+SIZE] = mini[255:-1]
+            check(after == (reference, before[1]) and (after == before) == (i == 0),
+                  "clean replay changed unrelated state")
+    print("Matched BLM baselines, 4 ALSS/ACSS choices x A/B: "
+          "ordinary cleanup 260/260 vs retained list 0/260, both returned 1")
+
+
 def isolate(d, vendor, pair):
     diff = compare(*pair)
     check(diff["left"]["kind"] == diff["right"]["kind"] == "BCAL-only"
           and diff["identical_prefix_and_pad"] and diff["identical_s1_s2"]
           and not diff["left"]["all_offsets_zero"] and diff["right"]["all_offsets_zero"],
           "expected original/zero mini pair")
+    matched_control(d, vendor, pair)
     # Parse each mini in a DIFFERENT instance from the receiver under test.
     only = []
     for mini in pair:
