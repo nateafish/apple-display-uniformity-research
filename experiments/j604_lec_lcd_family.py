@@ -112,7 +112,7 @@ def replay(name, ctrl, x, b):
         put(address, (bg & ~0x10003C) | (bit << 20) | (nibble << 2))
         events.clear()
         cpu.emu_start((CODE+start) | 1, CODE+stop, count=100)
-        assert cpu.reg_read(reg.UC_ARM_REG_PC) == CODE+stop
+        assert cpu.reg_read(register("pc")) == CODE+stop
         expected = [(uc.UC_MEM_READ, address, 4, None), (uc.UC_MEM_WRITE, CTX+flag, 1, bit)]
         out = {1: 4, 2: 8}.get(idx, idx) if m & 0xFD == 0 else idx
         if bit:
