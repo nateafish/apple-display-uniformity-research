@@ -8,6 +8,7 @@ import json
 import struct
 import sys
 
+import unicorn as uc
 import unicorn.arm64_const as reg
 
 from j604_bcal_gate_outcomes import REJECT
@@ -50,6 +51,47 @@ class Restore(Save):
         self.gain, self.panel = gain, panel
         self.seen = []
         self.put(OB+0xF60, 1)
+        self.reads = []
+        # Synthetic globals and read-only service replies. The original
+        # framework computes the word count, allocation and requested bytes.
+        self.u.mem_map(0x1E01E5000, 4096, uc.UC_PROT_READ)
+        self.put(0x1E01E5F08, TMP+8)
+        self.put(0x1E023DF30, TMP+16)
+        for off in (0xCA18, 0xCA2C, 0xCA54, 0xCA60, 0xCAA8, 0xCAD4, 0xCB10, 0xCB28, 0xCB8C):
+            self.u.hook_add(uc.UC_HOOK_CODE, self.memory, off, begin=B+off, end=B+off)
+
+    def memory(self, u, pc, size, off):
+        result = 0
+        x = self.x(0)
+        if off == 0xCA18:
+            result = 11
+        elif off == 0xCA2C:
+            assert self.x(1) == 11
+            result = 12
+        elif off == 0xCA54:
+            assert x == 12
+            self.put(self.x(3), 13, 'I')
+        elif off == 0xCA60:
+            assert x == 12
+        elif off == 0xCAA8:
+            assert x == 13 and self.get(self.x(2)) == int.from_bytes(b'UCAL', 'big')
+            self.put(self.x(6), len(self.data))
+            self.reads.append('size')
+        elif off == 0xCAD4:
+            assert x == len(self.data) and x > 0
+            result = self.addr = self.alloc(x)
+            self.reads.append('allocated')
+        elif off == 0xCB10:
+            ptr = self.x(2)
+            assert x == 13 and self.get(ptr+8) == self.addr
+            assert self.get(ptr+16) == len(self.data)
+            u.mem_write(self.addr, self.data)
+            self.reads.append('body')
+        else:
+            assert x == 13 and off == (0xCB8C if self.data else 0xCB28)
+            self.reads.append('closed')
+        u.reg_write(reg.UC_ARM64_REG_X0, result)
+        u.reg_write(reg.UC_ARM64_REG_PC, pc+4)
 
     def boundary(self, u, pc, size, data):
         assert pc not in (B+0xC7DC, B+0xC05C, B+0xCBF0, B+0xCCB4, B+0xCD20)
@@ -76,20 +118,20 @@ class Restore(Save):
         self.put(SP+0x20, first, 'f')
         self.run(B+0xC238, B+(0xBF44 if first else 0xC24C), x0=0)
         if first:
-            assert self.get(out, 'f') == first and self.x(19) == 0 and not self.events
+            assert self.get(out, 'f') == first and self.x(19) == 0 and not self.events and not self.reads
             return 'direct'
         assert [self.x(i) for i in range(2)] == [SP+0xF0, SP+0xEC]
+        self.data = (raw or b'')+bytes((-len(raw)) % 4096 if raw and padded else 0)
+        self.run(B+0xC24C, B+0xC250)
         if raw is None:
-            self.run(B+0xC250, B+0xBF44, x0=NO_RECORD)
+            assert self.x(0) == NO_RECORD and self.reads == ['size', 'closed']
+            self.run(B+0xC250, B+0xBF44)
             assert self.x(19) == NO_RECORD and not self.events
             return 'absent'
-        data = raw+bytes((-len(raw)) % 4096 if padded else 0)
-        addr = self.alloc(len(data))
-        self.u.mem_write(addr, data)
-        self.put(SP+0xF0, addr)
-        self.put(SP+0xEC, len(data)//4, 'I')
-        self.run(B+0xC250, B+0xC674, x0=0)
-        assert [self.x(i) for i in range(4)] == [OB, addr, len(raw), 0]
+        assert self.x(0) == 0 and self.reads == ['size', 'allocated', 'body', 'closed']
+        assert self.get(SP+0xF0) == self.addr and self.get(SP+0xEC, 'I') == len(self.data)//4
+        self.run(B+0xC250, B+0xC674)
+        assert [self.x(i) for i in range(4)] == [OB, self.addr, len(raw), 0]
         self.u.emu_start(B+0xC674, B+0xC710, timeout=5_000_000, count=5_000_000)
         assert self.u.reg_read(reg.UC_ARM64_REG_PC) == B+0xC710
         assert self.aggregate == [1] and [self.x(i) for i in range(6)] == args
@@ -190,7 +232,7 @@ def audit():
         assert r.traces[-1][0] == ('B' if t.valid else None)
     return dict(record_cases=calls, per_item_rejections=failures, success_despite_reject=failures,
                 power_calls_during_query=0, after_B=trials, actual_queries_with_v5=None,
-                storage_model='in-memory return only')
+                storage_model='memory service, framework reader executed')
 
 
 if __name__ == '__main__':
