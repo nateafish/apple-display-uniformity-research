@@ -125,6 +125,8 @@ def check_jobs(raw, b):
 
     recording = False
     m.hook_add(uc.UC_HOOK_MEM_READ | uc.UC_HOOK_MEM_WRITE, observe)
+    # Recompile helpers already executed before the hooks were installed.
+    m.ctl_flush_tb()
     count = 0
     for name in JOBS:
         # Two independent reads at init: bit 20 at a0c, entire word at a5e.
@@ -171,6 +173,7 @@ def mode_one(raw, b):
     reads = []
     m.hook_add(uc.UC_HOOK_MEM_READ, lambda _, op, a, n, v, ctx: reads.append((a, n)),
                begin=0x406E8640, end=0x406E8667)
+    m.ctl_flush_tb()
     put(0x406E8640, *(i << 8 for i in range(10)))
     for bit, nibble in product(range(2), range(16)):
         reads.clear()
