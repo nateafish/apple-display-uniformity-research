@@ -21,6 +21,8 @@ MODE = 'Display 1 current mode (3024 x 1964) [2 1], preferred mode (3024 x 1964)
 REQUEST = 'IOMFBDisplay::set_display_state display_id=1 current_state=off target_state=on'
 ON = 'IOMFBDisplay::complete_display_state_transition display_id=1, current_state=on'
 FAIL = 'Calibration failed to query calibrated backlight scaling factor from IOMFB'
+ALLOC = 'Calibration toolbox command 0x1010005 allocated outbuffer of size 4'
+ERROR = 'Calibration toolbox command 0x1010005 failed reason 0xe00002f0'
 BRIGHT = re.compile(r'\[DCP:PipeDCP_H16GSC.cpp:2807\] brightness_changed: brightness value: (\d+)')
 DCP = {
     '[DCP:nifiedPipeline.cpp:3270] virtual bool UnifiedPipeline::start_ios_gated(): Created AP Services': 'attach',
@@ -44,7 +46,15 @@ def images():
     v.label(CA, 0x18E3B996C, 'set_display_state_locked')
     v.label(SKY, 0x182AC9838, 'apply_preset_update')
     assert v.read(0x182D419C1, len(FAIL)+1) == FAIL.encode()+b'\0'
+    for pc, fmt in [(0x18E450A6F, b'Calibration toolbox command 0x%x allocated outbuffer of size %zu\n\0'),
+                    (0x18E450AB1, b'Calibration toolbox command 0x%x failed reason 0x%x\n\0')]:
+        assert v.read(pc, len(fmt)) == fmt
     v.check({
+        0x18E3B8E30: 'str w19, [sp, #4]', 0x18E3B8E3C: 'stur x1, [sp, #0xa]',
+        0x18E3B8E4C: 'add x3, x3, #0xa6f', 0x18E3B8E60: 'bl #0x1900f1b80',
+        0x18E3B8E84: 'cbz w0, #0x18e3b8efc', 0x18E3B8E88: 'mov x20, x0',
+        0x18E3B8EC0: 'str w19, [sp, #4]', 0x18E3B8ECC: 'stur w20, [sp, #0xa]',
+        0x18E3B8EDC: 'add x3, x3, #0xab1', 0x18E3B8EF0: 'bl #0x1900f1b60',
         **{0x18DFCA000+p-4: 'bl #0x1900f1b80' for p in (0x3DF8BC, 0x3BC414, 0x3EFA68)},
         0x182ACAA54: 'mov w1, #5', 0x182ACAA58: 'movk w1, #0x101, lsl #16',
         0x182ACAA60: 'bl #0x182ad71bc', 0x182ACAA64: 'mov x21, x0',
@@ -71,6 +81,10 @@ def label(row, ids):
     sender = (row.get('senderImageUUID') or '').lower()
     pc, msg = row.get('senderProgramCounter'), (row.get('eventMessage') or '').strip()
     if proc == 'WindowServer' and sender == ca:
+        if (pc, msg) == (0x3EEE64, ALLOC):
+            return 'alloc'
+        if (pc, msg) == (0x3EEEF4, ERROR):
+            return 'command_error'
         return {(0x3DF8BC, MODE): 'mode', (0x3EFA68, REQUEST): 'request', (0x3BC414, ON): 'on'}.get((pc, msg))
     if proc == 'WindowServer' and sender == sky and pc == 0x419D44 and msg == FAIL:
         return 'scale_failure'
@@ -130,7 +144,8 @@ def session(events, loader, factor):
         values.sort()
     expected = Counter('attach hpd flush keep ean_ready apt_auto to_auto tsq_auto tsq source2 adcl prc source3 source4 '
                        'size_zero loader_error apt_normal preset read_error'.split())
-    for name in ('mode', 'request', 'on', 'gain_object', 'scale_failure', 'apt', 'to_normal', 'normal_ok'):
+    for name in ('mode', 'request', 'on', 'alloc', 'gain_object', 'command_error',
+                 'scale_failure', 'apt', 'to_normal', 'normal_ok'):
         expected[name] = 2
     if {k: len(v) for k, v in index.items() if k not in ('internal', 'positive')} != expected:
         return None
@@ -157,14 +172,14 @@ def session(events, loader, factor):
 
     if not (ordered('attach hpd flush keep') and ordered('source2 adcl source3 source4 size_zero loader_error')
             and together('source2 adcl source3 source4 size_zero loader_error')
-            and together('mode1 request1 on1 scale_failure1')
-            and together('mode2 request2 on2 preset read_error scale_failure2')
+            and together('mode1 request1 on1 alloc1 command_error1 scale_failure1')
+            and together('mode2 request2 on2 preset alloc2 read_error command_error2 scale_failure2')
             and flat['on1'][1] != flat['on2'][1]
-            and ordered('mode1 request1 on1 gain_object1 scale_failure1 mode2 request2 on2 '
-                        'preset gain_object2 read_error scale_failure2')):
+            and ordered('mode1 request1 on1 alloc1 gain_object1 command_error1 scale_failure1 '
+                        'mode2 request2 on2 preset alloc2 gain_object2 read_error command_error2 scale_failure2')):
         return None
     for n in ('1', '2'):
-        if (times['scale_failure'+n]-times['gain_object'+n])*factor > 10:
+        if (times['scale_failure'+n]-times['alloc'+n])*factor > 10:
             return None
     matched = match(events.values(), loader, factor)
     if matched['loader']['zero_size_runs'] != 1 or matched['loader']['user_source_groups_unresolved']:
@@ -183,6 +198,7 @@ def session(events, loader, factor):
                 second_on_minus_source4_ms=interval('source4', 'on2'),
                 source4_minus_first_positive_ms=interval('positive', 'source4'),
                 gain_after_first_on_ms=interval('on1', 'gain_object1'),
+                first_gain_to_positive_ms=interval('gain_object1', 'positive'),
                 last_error_paired=matched['pairs_following_zero_size_boot'] == 1,
                 apt_order=ordered('to_normal1 apt1 normal_ok1 apt_auto to_auto tsq_auto tsq source2 adcl '
                                   'prc source4 loader_error apt_normal to_normal2 apt2 normal_ok2'))
