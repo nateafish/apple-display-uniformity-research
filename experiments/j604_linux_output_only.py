@@ -31,12 +31,12 @@ PAD = {OFFSET + 12*i + 8 for i in range(N)}
 class Destination:
     """Fictional output port backed solely by a private bytearray."""
 
-    def __init__(self, m):
+    def __init__(self, m, *, bank=BANK):
         self.buffer = bytearray([0xA5])*LENGTH
         self.trace = []
         self.reads = []
         self.zero = False
-        m.mmio_map(BANK, LENGTH, self.read, None, self.write, None)
+        m.mmio_map(bank, LENGTH, self.read, None, self.write, None)
 
     def read(self, cpu, offset, size, _):
         self.reads.append((offset, size))
@@ -66,7 +66,8 @@ class Trial:
         put(m, STREAM, "Q", OUTPUT)
         m.mem_map(SHARED, 0x12000, uc.UC_PROT_READ | uc.UC_PROT_WRITE)
         self.port = Destination(m)
-        self.r.at(0x1A2A18, query)
+        if query is not None:
+            self.r.at(0x1A2A18, query)
         req = isolated(d, mini)
         check(tuple(req[2][off] for off in (0xE2, 0xF0, 0xFC)) == (4, 1, 2), "axes")
         check(self.r.accept(*req) and pending(m), "initial accepted BCAL")

@@ -13,7 +13,7 @@ import unicorn as uc
 from bcal_isolation import BANK, LENGTH, N, OBJ, OUTPUT, SIZE, STACK, STREAM, WORK, X, get, put, run
 from j604_adcl_audit import read_blob
 from j604_linux_lus_check import REFERENCE, VENDOR, apple, check, verify
-from j604_linux_output_only import DATA, PAD, OFFSET, Trial
+from j604_linux_output_only import DATA, PAD, OFFSET, Destination, Trial
 from j604_linux_statistics import SHARED, STATS, pending
 from j604_lus_isolation import readback, receiver_state
 from j604_lus_replay import PC, fixture
@@ -23,15 +23,16 @@ LUS = OUTPUT + 0x6E8000
 
 
 def query(m, pc, *_):
-    # Match the array writer's use of the READ bias at +8. Supply only the
-    # simulated prologue and capacity. Scalars use the WRITE bias at +12.
-    check(m.reg_read(X) == STREAM, "stream")
+    # Stop at the capacity provider after the original prologue has
+    # computed the array offset from stream +8. No external service.
+    check(m.reg_read(X+21) == STREAM, "stream")
     read, write = get(m, STREAM+8, "II")
     check(read in (0, SHIFT) and write == SHIFT, "bias")
     n = m.reg_read(X+3)
     start = m.reg_read(X+1) + read
-    for i, v in enumerate((start+4*n, n, STREAM, start, m.reg_read(X+2)), 19):
-        m.reg_write(X+i, v)
+    check((m.reg_read(X+22), m.reg_read(X+20), m.reg_read(X+23)) ==
+          (start, n, m.reg_read(X+2)), "array offset or arguments")
+    m.reg_write(X+19, start+4*n)
     m.reg_write(X, SHIFT+0x7B6000)
     m.reg_write(PC, 0x1A2A50)
 
@@ -61,14 +62,18 @@ def lus_reference(requests, group):
 
 
 class Reload(Trial):
-    def __init__(self, d, vendor, mini, group, sloper):
-        super().__init__(d, vendor, mini, query=query)
+    def __init__(self, d, vendor, mini, group, sloper, *, separate=False):
+        super().__init__(d, vendor, mini, query=None)
         self.group = group
         self.sloper = sloper
         self.pages = lus_reference(self.p.requests, group)
         m = self.m
-        # The two private stream windows alias here. This is a test choice.
-        m.mmio_map(BANK+SHIFT, LENGTH, self.port.read, None, self.port.write, None)
+        self.r.at(0x1A2A34, query)
+        self.low = self.port
+        if separate:
+            self.port = Destination(m, bank=BANK+SHIFT)
+        else:
+            m.mmio_map(BANK+SHIFT, LENGTH, self.port.read, None, self.port.write, None)
         m.mem_map(SHARED+SHIFT, 0x12000)
         m.mem_map(LUS+SHIFT, 0x80000)
         put(m, STREAM+8, "II", SHIFT, SHIFT)
@@ -206,6 +211,52 @@ def replay_control(d, vendor, mini, group):
     print(f"Retained list control, group {group}: 35/35 but 0/260 LUS, bit 20 off, 0/200 new stores.")
 
 
+def split_control(d, vendor, mini):
+    # 1 -> 2: read and write biases differ. Test BOTH hypothetical relations
+    # between the two control-word locations, without assuming a real alias.
+    # Supply the same prior valid control word with Sloper off. Request on.
+    results = []
+    for separate in (False, True):
+        seen = []
+        for zero in (False, True):
+            t = Reload(d, vendor, mini, 0, 1, separate=separate)
+            m = t.m
+            t.low.buffer[16:20] = (0x1103C).to_bytes(4, "little")
+            put(m, STREAM+8, "II", 0, SHIFT)
+            t.port.zero = zero
+            t.r.call(0x2C3D40, OBJ, STREAM)
+            gates = [v for a, v in t.outputs if a == BANK+SHIFT+16]
+            check(t.low.reads == [(16, 4)] and gates == [0x11103C, 0x1103C if separate else 0x11103C],
+                  "split control word")
+            low = sorted(a for a, _ in t.outputs if a < OUTPUT+SHIFT)
+            check(low == list(range(BANK+0x16B8, BANK+0x1740, 4)), "low array writes")
+            zone = [a-BANK-SHIFT for a, _ in t.outputs if
+                    BANK+SHIFT+OFFSET <= a < BANK+SHIFT+OFFSET+SIZE]
+            check(sorted(zone) == sorted(DATA | PAD), "split offset writes")
+            before = len(t.outputs)
+            t.stat_reads.clear()
+            run(m, 0x2C86AC, 0x2C8C84, x20=OBJ, x24=OBJ+0x2BE70, x0=STREAM, sp=STACK)
+            stats = dict(t.outputs[before:])
+            slots = [STATS+4*k+(SHIFT if k < 3 else 0) for k in range(35)]
+            check(len(t.outputs)-before == 35 and set(stats) == set(slots), "split statistics")
+            check(not t.source_writes and m.mem_read(WORK, SIZE) == t.samples, "split BCAL")
+            readback(t.r, vendor, t.p.requests, full=True)
+            seen.append((bytes(t.port.buffer), t.outputs, receiver_state(t.r), [stats[s] for s in slots]))
+        original, filtered = seen
+        check(original[1:] == filtered[1:] and any(original[0][OFFSET:OFFSET+SIZE])
+              and filtered[0] == original[0][:OFFSET]+bytes(SIZE)+original[0][OFFSET+SIZE:],
+              "split output difference")
+        results.append(original)
+    # Compare the ordered writes. In the distinct-window model the 34
+    # array words written low are not mirrored into the upper window.
+    trace_a, trace_b = (row[1] for row in results)
+    check(results[0][2:] == results[1][2:] and len(trace_a) == len(trace_b)
+          and [(x, y) for x, y in zip(trace_a, trace_b) if x != y] ==
+          [((BANK+SHIFT+16, 0x11103C), (BANK+SHIFT+16, 0x1103C))],
+          "alias choice affected additional writes")
+    print("Split biases: all offsets use the write side. Bit 20 follows readback in both models.")
+
+
 def audit(raw, vendor, saved=None):
     check(sha256(raw).hexdigest() == REFERENCE and sha384(vendor).hexdigest() == VENDOR,
           "expected public 26B123")
@@ -222,6 +273,7 @@ def audit(raw, vendor, saved=None):
             for enabled in (0, 1):
                 series(d, vendor, mini, group, enabled)
             replay_control(d, vendor, mini, group)
+        split_control(d, vendor, mini)
     print("Only the simulated streams, cached source rows and recomputation were checked.")
 
 
