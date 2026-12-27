@@ -93,7 +93,7 @@ def error(v, name):
 def sizes(v):
     """Test lengths alone, stopping before power or parser calls."""
     cases = {}
-    for n in (SIZE, MIXED, 139264, (1 << 19)-4, 1 << 19):
+    for n in (SIZE, 114688, MIXED, 139264, (1 << 19)-4, 1 << 19):
         t = Fragment(v, B+0xC000)
         if n == 1 << 19:
             t.run(B+0xCBBC, B+0xCD4C, x2=n)

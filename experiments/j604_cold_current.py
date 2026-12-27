@@ -14,11 +14,12 @@ import sys
 
 from j604_cold_edges import additional, link, mappings
 from j604_cold_observe import images, label, ms_per_tick, read_log, session
+from j604_cold_window import pair
 from j604_loader_launch import FB_UUID
 from j604_loader_observe import KEYS, PARSER_MESSAGES, FRAMEWORK_PC
 
 KERNEL = ('[DCP:', '[DCP0:', 'EAN StartDevice Done', 'pmu fault log:')
-WS = ('Display 1 ', 'IOMFBDisplay::', 'Calibration toolbox command',
+WS = ('Display 1 ', 'IOMFBDisplay::', 'Server::set_display_state', 'Calibration toolbox command',
       'Calibration failed to query calibrated backlight', 'Parser ', *KEYS)
 
 
@@ -75,7 +76,9 @@ def inspect(rows, ids, scale, boot):
         if proc == 'IOMFB_FDR_Loader' and loader != ids[0]:
             mismatched.add((t, pid, tid))
         k, extra = label(row, ids), additional(row, ids)
-        if k or loader == ids[0]:
+        if k or loader == ids[0] or (proc == 'WindowServer' and msg.startswith(
+                ('Display 1 set power state ', 'Server::set_display_state display_id=1 ',
+                 'IOMFBDisplay::set_display_state display_id=1 '))):
             events[t, k, pid, tid, pc] = row
         if extra:
             extras[t, extra, pid, tid] = row
@@ -85,6 +88,7 @@ def inspect(rows, ids, scale, boot):
             observed[t, pid, tid, pc] = k or extra
     base = session(events, ids[0], scale) if events else None
     edges = link(events, extras, ids, scale) if base else None
+    transition = pair(events, ids, scale) if base else None
     counts = Counter(observed.values())
     times = {}
     for (t, *_), k in sorted(observed.items()):
@@ -99,7 +103,8 @@ def inspect(rows, ids, scale, boot):
                 ('ean_ready', 'gain_object', 'positive', 'enumerating', 'source2', 'source4',
                  'loader_power', 'loader_block47', 'framework_bcal_ok', 'dcp_bcal_ok')},
                 labels=dict(sorted(counts.items())), other_loader_rows=len(mismatched),
-                pmu_rows=len(pmu), observed_full_pattern=bool(base and edges and not mismatched),
+                pmu_rows=len(pmu), window_transitions=transition,
+                observed_full_pattern=bool(base and edges and transition and not mismatched),
                 actual_activity_bit=None, physical_cold_start=None,
                 order_matches_reference=edges['same_order'] if edges else None,
                 second_power_after_exit=edges['service_inactive_before_second_power_log'] if edges else None)
