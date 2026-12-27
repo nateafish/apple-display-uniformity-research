@@ -10,7 +10,7 @@ import numpy as np
 import unicorn as uc
 
 from bcal_isolation import (
-    BANK, GROUPS, LENGTH, OBJ, OUTPUT, SIZE, STACK, STREAM, X, N,
+    BANK, GROUPS, LENGTH, OBJ, OUTPUT, SIZE, STACK, STREAM, WORK, X, N,
     expected, get, run,
 )
 from j604_adcl_audit import compare, read_blob
@@ -135,6 +135,82 @@ def isolated(d, mini):
     return source.requests[0]
 
 
+def projected_output(original, zero):
+    # A target for future comparisons. Only transform a Python list after
+    # both calls have returned. Never put the projection back in the emulator.
+    check(len(original) == len(zero) == 26409, "output store count")
+    addresses = [a for a, _ in original]
+    check(addresses == [a for a, _ in zero] and len(set(addresses)) == len(addresses),
+          "different order or repeated store")
+    check(GROUPS[1] == (0x4800, 3, 2, 6, 13), "zone layout")
+    base = BANK + GROUPS[1][0]
+    active = {base + 12*i + off for i in range(N) for off in (0, 4)}
+    padding = {base + 12*i + 8 for i in range(N)}
+    gains = {BANK+GROUPS[0][0]+4*i for i in range(N*GROUPS[0][1])}
+    stats = {STATS + 4*i for i in range(35)}
+    expected_addresses = active | padding | gains | stats | {BANK+0x2C4}
+    check(expected_addresses <= set(addresses), "incomplete coverage")
+    before = dict(original)
+    check(before[BANK+0x2C4] == 20646 and all(before[a] == 0 for a in padding)
+          and all(not before[a] & ~0x1FFF1FFF for a in active)
+          and any(before[a] for a in active), "offset packing")
+    target = [(a, 0 if a in active else v) for a, v in original]
+    difference = [a for (a, x), (_, y) in zip(target, zero) if x != y]
+    check(difference == [STATS, STATS+4], "actual B vs offset-only target")
+
+
+def mapped_trace(r, req, reference, unchanged):
+    from j604_linux_attachment import CAPACITY, STORAGE, mapped_control, select, setter
+    from j604_lus_isolation import receiver_state
+
+    m = r.m
+    _, _, descriptor, samples = req
+    # The dispatch is simulated in sections, with the same assumed map as
+    # the positive control. Overwrite the entire buffer BEFORE downstream use.
+    select(r, descriptor, 0)
+    mapped_control(r, samples, 0xA5)
+    check(setter(r, (STORAGE, CAPACITY)) == (0, 0), "mapped setter")
+    m.mem_write(STORAGE, bytes([0x5A])*CAPACITY)
+    check(m.mem_read(WORK, SIZE) == samples and pending(m), "attachment lifetime")
+    stores = []
+
+    def record(_m, _kind, addr, width, value, _):
+        check(width == 4 and not addr % 4, "unaligned or non-word output")
+        stores.append((addr, value & 0xFFFFFFFF))
+
+    hook = m.hook_add(uc.UC_HOOK_MEM_WRITE, record, begin=OUTPUT, end=SHARED+0x11FFF)
+    try:
+        bank = pack(m, samples)
+        first = stores.copy()
+        check(len(first) == 26374, "pending pack")
+        stores.clear()
+        # Run only the packer call within the full configuration path.
+        # Leave the object and its pending bit untouched between calls.
+        run(m, 0x2C3D5C, 0x2C3D68, x20=OBJ, x19=STREAM, sp=STACK)
+        check(stores == first and m.mem_read(BANK, LENGTH) == bank, "reload")
+        words = statistics(m)
+    finally:
+        m.hook_del(hook)
+    check((bank, words) == reference and not pending(m), "direct vs mapped")
+    unchanged()
+    return stores, receiver_state(r)
+
+
+def mapped_series(r, a, b, original, zero, unchanged):
+    results = [mapped_trace(r, req, ref, unchanged)
+               for req, ref in ((a, original), (a, original), (b, zero), (a, original))]
+    initial, repeat, changed, restored = results
+    check(initial == repeat == restored, "mapped A/A/B/A")
+    projected_output(initial[0], changed[0])
+    obj, rows = initial[1]
+    start = WORK-OBJ
+    check(changed[1] == (obj[:start] + b[3] + obj[start+SIZE:], rows),
+          "unrelated changes in backlight object or rows")
+    print("Assumed map, attachment erased before packing: A/A/B/A matched the direct control.")
+    print("26409 output stores. Both packer calls agree. B differs from the target at stats 0, 1.")
+    print("The target is an offline comparison only. No Linux or optical test.")
+
+
 def test(d, vendor, pair):
     diff = compare(*pair)
     check(diff["left"]["kind"] == diff["right"]["kind"] == "BCAL-only"
@@ -181,6 +257,7 @@ def test(d, vendor, pair):
     print("A/A/B/A: S1-S2 and 20646 retained. B changed 2 of 35 statistics words. A restored all.")
 
     alternatives(d, a, b, original[1], zero[1])
+    mapped_series(r, a, b, original, zero, unchanged)
 
     # Schedule two distinct observations. No evidence of a live scheduling window.
     receive(b)
