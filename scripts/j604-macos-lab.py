@@ -47,7 +47,7 @@ def number(v):
     return None
 
 
-def topology(data):
+def topology(data, driver=False):
     """Use the IOService ancestor chain. Keep names and entry IDs in memory only."""
     if not data:
         return None
@@ -59,16 +59,17 @@ def topology(data):
         while stack and stack[-1][0] >= level:
             stack.pop()
         name = row[level + 4:].split('<class ', 1)[0].strip().split('@')[0].lower()
-        if name == 'dcpexpert-service':
+        if name == ('appledcpexpert' if driver else 'dcpexpert-service'):
             names = {value for _, value in stack}
-            internal = bool(names & {'dcp', 'dcp0', 'disp0', 'display-subsystem'})
+            internal = bool(names & {'dcp', 'dcp0', 'disp0', 'display-subsystem', 'dcp0-expert'})
+            external_expert = any(re.fullmatch(r'dcpext[0-9]+-expert', n) for n in names)
             external = any(re.fullmatch(r'dcp-?ext-?[0-9]*|ext-display-subsystem-?[0-9]*', n)
-                           for n in names)
+                           for n in names) or external_expert
             role = ('internal_candidate' if internal else 'external_candidate') \
                 if internal != external else 'unknown'
             hit = re.search(r'\bid (0x[0-9a-fA-F]+)\b', row)
             found.append((role, number(hit.group(1)) if hit else None,
-                          '<class AFKEPInterfaceKextV2,' in row))
+                          ('<class AppleDCPExpert,' if driver else '<class AFKEPInterfaceKextV2,') in row))
         stack.append((level, name))
     return found if stack else None
 
@@ -86,23 +87,42 @@ def inventory(tree, experts, endpoints):
         return out
     matched = [p for p in experts if isinstance(p, dict)
                and number(p.get('dcpexpert-epi')) == candidates[0]]
-    if len(matched) != 1:
+    same = [p for p in endpoints or [] if isinstance(p, dict)
+            and number(p.get('IORegistryEntryID')) == candidates[0]]
+    # Separate trees. Never substitute a role match for the published endpoint ID.
+    if len(matched) == 1:
+        out['internal_binding'] = 'single_candidate_matched'
+    elif not matched and not any('dcpexpert-epi' in p for p in experts if isinstance(p, dict)):
+        driver_ids = [i for r, i, ok in topology(tree, driver=True)
+                      if r == 'internal_candidate' and ok]
+        matched = [p for p in experts if isinstance(p, dict) and p.get('role') == 'DCP']
+        if (len(driver_ids) != 1 or driver_ids[0] is None or len(matched) != 1
+                or number(matched[0].get('IORegistryEntryID')) != driver_ids[0]
+                or len(same) != 1 or same[0].get('role') != 'DCP'
+                or sum(p.get('role') == 'DCP' for p in endpoints if isinstance(p, dict)) != 1):
+            return out
+        out['internal_binding'] = 'role_and_ancestry_only'
+    else:
         return out
-    out['internal_binding'] = 'single_candidate_matched'
     state = number(matched[0].get('DCPExpertPowerState'))
     out['expert_power_code'] = state if state is not None and 0 <= state <= 255 else None
     retained = matched[0].get('DCPPowerRetained')
     out['retained'] = retained if type(retained) is bool else None
     # A class declaration alone conveys no permission to use a service.
-    same = [p for p in endpoints or [] if isinstance(p, dict)
-            and number(p.get('IORegistryEntryID')) == candidates[0]]
+    power = number(matched[0].get('DCPPowerState'))
+    out['dcp_power_code'] = power if power is not None and 0 <= power <= 255 else None
     if len(same) == 1:
         out['client_class_key_present'] = 'IOUserClientClass' in same[0]
+        debug = same[0].get('DebugState')
+        if isinstance(debug, dict):
+            out['endpoint'] = {k: debug[k] for k in ('isOpen', 'session-count', 'state',
+                               'enqueued-commands', 'handled-responses')
+                               if type(debug.get(k)) is int and 0 <= debug[k] <= 0xffffffff}
     return out
 
 
 def screen():
-    """Observe only a single online built-in display, without setting its power state."""
+    """Observe the unique built-in display even when other screens are online."""
     try:
         cg = ctypes.CDLL('/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics')
         u = ctypes.c_uint32
@@ -112,9 +132,10 @@ def screen():
             return 'unknown'
         for fn in (cg.CGDisplayIsBuiltin, cg.CGDisplayIsAsleep):
             fn.argtypes, fn.restype = [u], u
-        if count.value != 1 or not cg.CGDisplayIsBuiltin(ids[0]):
+        builtins = [i for i in ids[:count.value] if cg.CGDisplayIsBuiltin(i)]
+        if count.value >= len(ids) or len(builtins) != 1:
             return 'topology_uncertain'
-        return 'asleep' if cg.CGDisplayIsAsleep(ids[0]) else 'awake'
+        return 'asleep' if cg.CGDisplayIsAsleep(builtins[0]) else 'awake'
     except (AttributeError, OSError, ctypes.ArgumentError):
         return 'unknown'
 
@@ -139,9 +160,14 @@ MARKERS = {
     'lus_error': 'failed to set lus lut',
     'display_off': 'power on -> off',
     'display_on': 'power off -> on',
-    'backlight_off_request': 'enable_backlight_gated: enable: 0',
-    'backlight_on_request': 'enable_backlight_gated: enable: 1',
+    'backlight_off_request': 'iomfb enable_backlight_gated: enable: 0',
+    'backlight_on_request': 'iomfb enable_backlight_gated: enable: 1',
     'backlight_enabling': 'enable_backlight_gated: enabling backlight',
+    'm3_disabling': 'power_down_m3: disabling m3',
+    'device_off_request': 'set_device_enabled_gated: current state: 1, requested state: 0',
+    'device_on_request': 'set_device_enabled_gated: current state: 0, requested state: 1',
+    'blm_m3_imem': 'load blm m3 imem',
+    'blm_m3_dmem': 'load blm m3 dmem',
     'blm_enabled': 'blm_en 1',
     'loader_verified': 'success adcl:',
 }
@@ -151,6 +177,7 @@ def logs(data):
     if data is None:
         return {'status': 'unavailable'}
     counts, sequence, skipped, seen = collections.Counter(), [], 0, 0
+    relative, origin, timed = [], None, 0
     for line in data.splitlines():
         try:
             record = json.loads(line)
@@ -164,16 +191,30 @@ def logs(data):
             continue
         seen += 1
         msg = str(record.get('eventMessage', '')).lower()
+        tags = set(re.findall(r'\[(dcp(?:ext\d+|0)?):', msg))
+        role = ('internal' if tags in ({'dcp'}, {'dcp0'}) else
+                'external' if tags and all(t.startswith('dcpext') for t in tags) else 'unknown')
         for label, marker in MARKERS.items():
             if label in ('display_off', 'display_on') and 'iomfb' not in msg:
                 continue
             if marker in msg:
-                key = ('kernel.' if source == 'kernel' else 'loader.') + label
+                key = ('kernel.' + role + '.' if source == 'kernel' else 'loader.') + label
                 counts[key] += 1
                 if not sequence or sequence[-1] != key:
                     sequence.append(key)
+                if source == 'kernel' and role == 'internal':
+                    try:
+                        stamp = dt.datetime.strptime(record.get('timestamp'), '%Y-%m-%d %H:%M:%S.%f%z')
+                    except (TypeError, ValueError):
+                        continue
+                    if origin is None:
+                        origin = stamp
+                    timed += 1
+                    if timed <= 64:
+                        relative.append([label, round((stamp - origin).total_seconds() * 1000, 3)])
     return {'status': 'matches' if counts else 'no_visible_markers',
             'source_rows': seen, 'unparsed_rows': skipped, 'counts': dict(counts),
+            'internal_ms_from_first_marker': relative, 'timeline_truncated': timed > len(relative),
             'first_48_groups': sequence[:48], 'truncated': len(sequence) > 48}
 
 
@@ -181,7 +222,8 @@ def recent(boot, start):
     start = max(boot, start)
     fmt = dt.datetime.fromtimestamp(start).strftime('%Y-%m-%d %H:%M:%S')
     keys = ('ADCL', 'BCAL', 'IOMFB', 'AppleDCP', 'LUS LUT', 'blm_en',
-            'power off -> on', 'power on -> off', 'enable_backlight_gated')
+            'power off -> on', 'power on -> off', 'enable_backlight_gated',
+            'power_down_M3', 'set_device_enabled_gated')
     filt = ' OR '.join('eventMessage CONTAINS[c] "' + k + '"' for k in keys)
     pred = 'process == "IOMFB_FDR_Loader" OR (process == "kernel" AND (' + filt + '))'
     return logs(query(['/usr/bin/log', 'show', '--start', fmt, '--style', 'ndjson',
@@ -207,17 +249,40 @@ def self_test():
     assert inventory(None, None, None)['registry'] == 'unavailable'
     assert inventory(tree.replace(b'dcp@', b'xyz@'), p, ep)['internal_binding'] == 'unknown'
     assert inventory(tree, None, [])['internal_binding'] == 'unknown'
+    role_tree = tree + b"""  +-o dcp0-expert@1  <class example, id 0xf121>
+    +-o AppleDCPExpert  <class AppleDCPExpert, id 0xf122>
+"""
+    e = [{'role': 'DCP', 'IORegistryEntryID': 0xf122}]
+    a = [{'role': 'DCP', 'IORegistryEntryID': 0xf123, 'DebugState': {'isOpen': 0, 'other': 'PRIVATE'}}]
+    sample_role = inventory(role_tree, e, a)
+    assert sample_role['internal_binding'] == 'role_and_ancestry_only'
+    assert sample_role['endpoint'] == {'isOpen': 0}
+    assert inventory(role_tree, e * 2, a)['internal_binding'] == 'unknown'
+    assert inventory(role_tree, e, a * 2)['internal_binding'] == 'unknown'
+    assert inventory(role_tree, [dict(e[0], **{'dcpexpert-epi': 7})], a)['internal_binding'] == 'unknown'
+    assert inventory(role_tree, e, [dict(a[0], role='DCPEXT0')])['internal_binding'] == 'unknown'
     assert logs(None)['status'] == 'unavailable'
     assert logs(b'')['status'] == 'no_visible_markers'
     events = [('kernel', 'unrelated power off -> on'), ('other', 'set BCAL data succeeded'), ('kernel', 'reloading ADCl FDR data'),
               ('kernel', 'set BCAL data succeeded'), ('kernel', 'IOMFB: power off -> on'),
-              ('IOMFB_FDR_Loader', 'set BCAL data failed')]
+              ('IOMFB_FDR_Loader', 'set BCAL data failed'),
+              ('kernel', '[DCPEXT0:foo] IOMFB: power on -> off'),
+              ('kernel', '[DCP:foo] IOMFB: power off -> on')]
     raw = '\n'.join(json.dumps({'processImagePath': '/' + src,
                                 'eventMessage': msg + ' PRIVATE'}) for src, msg in events)
     log = logs(raw)
-    assert log['first_48_groups'] == ['kernel.reload', 'kernel.bcal_ok',
-                                      'kernel.display_on', 'loader.bcal_error']
+    assert log['first_48_groups'] == ['kernel.unknown.reload', 'kernel.unknown.bcal_ok',
+                                      'kernel.unknown.display_on', 'loader.bcal_error',
+                                      'kernel.external.display_off', 'kernel.internal.display_on']
     assert not re.search('PRIVATE|f123|61731', json.dumps([result, log]))
+    rows = [json.dumps({'processImagePath': '/kernel', 'eventMessage': msg,
+                        'timestamp': f'2026-12-27 11:01:02.{i:03}000+0800'})
+            for i, msg in enumerate(('[DCPEXT1:foo] IOMFB: power off -> on',
+                                     '[DCP:foo] IOMFB: power off -> on',
+                                     '[DCP:foo] enable_backlight_gated: enable: 1, skip backlight',
+                                     '[DCP:foo] IOMFB enable_backlight_gated: enable: 1'))]
+    assert logs('\n'.join(rows))['internal_ms_from_first_marker'] == [
+        ['display_on', 0], ['backlight_on_request', 2]]
     print('self-test passed')
 
 
