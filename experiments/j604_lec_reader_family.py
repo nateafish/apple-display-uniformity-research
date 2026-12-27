@@ -163,6 +163,100 @@ def program(x, ctrl, b):
     return reads, Counter(stores.values())
 
 
+def saved_program(x, ctrl, b):
+    """Trace the mode-2 submission from before the cache base is formed."""
+    ins = list(TH.disasm_lite(b[x:], x))
+    setters = [i for i, (_, _, op, a) in enumerate(ins) if i >= 2 and
+               (op, a) == ("str", "r1, [r4, #0x3c]") and ins[i-2][2:] == ("ldr", "r1, [r5]")]
+    if not setters:
+        return None
+    setter, = setters
+    init = next(i for i in range(setter, -1, -1) if ins[i][2] == "movw" and ins[i][3].startswith("r4, "))
+    low = int(ins[init][3].split("#")[1], 0)
+    sites = [i for i, (_, _, op, a) in enumerate(ins)
+             if op == "movw" and low <= int(a.split("#")[1], 0) < low + 64]
+    assert len(sites) == 14 and sites[0] == init
+    assert all(ins[i][3].endswith(hex(low)) for i in sites)
+    middle = sites[1]
+    start, = [pc for pc, _, op, a in ins[middle-5:middle]
+              if op == "ldr.w" and a.endswith("#0xc34]")]
+    last, = [pc + n for pc, n, op, a in ins[middle:sites[2]]
+             if op == "str.w" and a in ("r1, [r8, #0x58]", "r1, [r8, #0x68]")]
+    copies = [pc for pc, _, op, a in ins[middle:sites[2]] if (op, a) == ("ldr", "r1, [r1, #0x3c]")]
+    assert len(copies) in (0, 2)
+    if copies:
+        override, = [int(a.split("#")[1], 0) for _, _, op, a in ins[middle:sites[2]]
+                     if op == "movw" and a.startswith("r0, #0x63")]
+
+    ram = 0x10000000
+    cache = ram + low
+    m = uc.Uc(uc.UC_ARCH_ARM, uc.UC_MODE_THUMB | uc.UC_MODE_MCLASS)
+    m.mem_map(CODE, 0x10000, uc.UC_PROT_EXEC | uc.UC_PROT_READ)
+    m.mem_write(CODE, b)
+    m.mem_map(CTRL, 0x2000, uc.UC_PROT_READ | uc.UC_PROT_WRITE)
+    m.mem_map(ram, 0x12000, uc.UC_PROT_READ | uc.UC_PROT_WRITE)
+    events, seen = [], set()
+
+    def access(cpu, kind, addr, n, v, _):
+        pc = cpu.reg_read(reg.UC_ARM_REG_PC) - CODE
+        if cache <= addr < cache+64:
+            if addr >= cache+60:
+                assert (kind, addr, n) == (uc.UC_MEM_READ, cache+60, 4)
+                seen.add(pc)
+            else:
+                assert addr+n <= cache+60
+        if addr == CTRL and kind == uc.UC_MEM_WRITE and pc in final:
+            assert (v >> 22) & 1 == expected
+            v &= ~(1 << 22)
+        events.append((pc, kind, addr, n, v if kind == uc.UC_MEM_WRITE else None))
+
+    final = {pc for pc, op, a, _ in decode(b, "thumb", 0, x, len(b), region=(ctrl, ctrl+4))
+             if a == ctrl and op == "str" and start < pc < last
+             and control_bit(ins, next(i for i, t in enumerate(ins) if t[0] == pc)) == 22}
+    assert len(final) == len(copies)
+    m.hook_add(uc.UC_HOOK_MEM_READ | uc.UC_HOOK_MEM_WRITE, access)
+
+    def put(addr, v):
+        m.mem_write(addr, pack("<I", v))
+
+    ctx = m.context_save()
+    cases = 0
+    settings = range(2) if copies else [0]
+    for flag, request, clear, bg in product(range(2), settings, settings, (0, ALL)):
+        baseline = None
+        for bit in [None, *range(32)]:
+            m.context_restore(ctx)
+            for r, v in dict(r0=ram, r2=ram, r4=2, r7=ram + 0x11000, r8=CTRL, r9=AUX, ip=request).items():
+                m.reg_write(register(r), v)
+            m.mem_write(CTRL, bytes(8192))
+            m.mem_write(cache, bytes(64))
+            put(ram+0x1100C, 2)  # early M4 fetches the mode from a stack argument
+            put(CTRL, 0x11028)
+            put(cache+0x34, 17)
+            put(cache+0x38, 29)
+            put(ram+0xC34, flag << 14)
+            if copies:
+                put(ram+override, clear << 3)
+            stored = bg ^ (0 if bit is None else 1 << bit)
+            put(cache+0x3C, stored)
+            expected = ((stored >> 22) & 1) if copies and not (request and clear) else 0
+            events.clear()
+            m.emu_start((CODE+start) | 1, CODE+last, count=180)
+            assert m.reg_read(reg.UC_ARM_REG_PC) == CODE+last
+            assert events[-1][0] == last-4 and events[-1][-1] == 1
+            assert [a-cache for _, k, a, _, _ in events
+                    if k == uc.UC_MEM_READ and cache <= a < cache+64] == (
+                        ([0x34, 0x38] if flag else []) + ([0x3C] if copies else []))
+            assert int.from_bytes(m.mem_read(CTRL, 4), "little") == (
+                0x11028 | (request << 21 if copies else 0) | (expected << 22))
+            if baseline is None:
+                baseline = events.copy()
+            assert baseline == events
+            cases += 1
+    assert seen == set(copies)
+    return len(copies), cases
+
+
 def audit(programs):
     assert len(programs) == 26
     unique = {}
@@ -170,9 +264,13 @@ def audit(programs):
         digest = sha256(b).hexdigest()
         assert unique.setdefault(digest, (x, ctrl, b)) == (x, ctrl, b)
     assert len(unique) == 21 and J604 in unique
-    reads, writes = Counter(), Counter()
+    reads, writes, saved = Counter(), Counter(), Counter()
     for digest, (x, ctrl, b) in unique.items():
         r, w = program(x, ctrl, b)
+        snap = saved_program(x, ctrl, b)
+        if snap:
+            assert r["copy 32"] == 1
+            saved[snap] += 1
         reads.update(r)
         writes.update(w)
         print(digest[:12], "J604 match" if digest == J604 else "-", dict(r))
@@ -182,8 +280,10 @@ def audit(programs):
         "update 21": 12, "update 22": 12,
     })
     assert writes == Counter({7: 21, 10: 21, 12: 61, 16: 21, 21: 18, 22: 12})
+    assert saved == Counter({(2, 528): 6, (0, 132): 1})
     print("20 images, 26 BLM programs, 21 unique. 201 direct loads, 154 stores.")
     print("25,728 local windows. Seven whole copies. No isolated bit 2..5 test in these windows.")
+    print("3,300 mode-2 submissions: six programs use only cached bit 22 and one skips the copy.")
 
 
 if __name__ == "__main__":
