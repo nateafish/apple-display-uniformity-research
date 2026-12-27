@@ -65,7 +65,7 @@ def writers(raw, d):
     print("20B29: three main control stores. Both BLM programs: five direct stores each.")
 
 
-def descriptor(shape, samples):
+def descriptor(shape, samples, step=1):
     # Native request layout, constructed entirely from synthetic values.
     a, b, c = shape
     check(1 <= a <= 6 and 1 <= b <= 5 and 1 <= c <= 5, "positive axis sizes")
@@ -76,12 +76,12 @@ def descriptor(shape, samples):
     # Both accept the same positive synthetic values below.
     pack_into("<H2xII2H29H", header, 8, 20646, 65536, 32768, 20646, 1, *range(1, 30))
     for size, off in zip(shape, (0xE2, 0xF0, 0xFC), strict=True):
-        pack_into(f"<Bx{size}H", header, off, size, *range(1, size+1))
+        pack_into(f"<Bx{size}H", header, off, size, *(step*i for i in range(1, size+1)))
     pack_into("<IQI", header, 0x10C, 32768, ALLOC, N)
     return bytes(header)
 
 
-def receiver(d, path, shape, samples):
+def receiver(d, path, shape, samples, step=1):
     entry, geom, start, _, query = path
     r = Sandbox(d)
     m = r.m
@@ -92,7 +92,7 @@ def receiver(d, path, shape, samples):
     put(m, STREAM, "Q", OUTPUT)
     for off, n in ((BASE, 0x50000), (0x7A4000, 0x9000)):
         m.mem_map(OUTPUT+off, n, uc.UC_PROT_READ | uc.UC_PROT_WRITE)
-    m.mem_write(DATA, descriptor(shape, samples))
+    m.mem_write(DATA, descriptor(shape, samples, step))
     m.mem_write(ALLOC, samples)
     assume(r, query, 1)  # BLM available, no external provider.
     check(r.call(entry, OBJ, DATA, 0, 0, ALLOC, 32768) == 0, "synthetic BCAL")
