@@ -1,0 +1,269 @@
+#!/usr/bin/env python3
+"""Read-only J604 display service inventory. No service open, power requests or raw logs."""
+import argparse
+import collections
+import ctypes
+import datetime as dt
+import json
+import plistlib
+import re
+import subprocess
+import sys
+import time
+
+
+def query(cmd, timeout=6):
+    try:
+        p = subprocess.run(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                           stderr=subprocess.DEVNULL, timeout=timeout, check=False)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return p.stdout if p.returncode == 0 else None
+
+
+def field(cmd, pattern):
+    value = (query(cmd) or b'').decode('ascii', 'replace').strip()
+    return value if re.fullmatch(pattern, value) else 'unknown'
+
+
+def plist(cmd, kind):
+    data = query(cmd)
+    if not data:
+        return None
+    try:
+        obj = plistlib.loads(data)
+    except Exception:
+        return None
+    return obj if isinstance(obj, kind) else None
+
+
+def number(v):
+    if isinstance(v, bytes) and len(v) in (4, 8):
+        return int.from_bytes(v, 'little')
+    if type(v) is int:
+        return v
+    if isinstance(v, str) and re.fullmatch(r'0x[0-9a-fA-F]+|[0-9]+', v):
+        return int(v, 16 if v.startswith('0x') else 10)
+    return None
+
+
+def topology(data):
+    """Use the IOService ancestor chain. Keep names and entry IDs in memory only."""
+    if not data:
+        return None
+    stack, found = [], []
+    for row in data.decode('utf-8', 'replace').splitlines():
+        level = row.find('+-o ')
+        if level < 0:
+            continue
+        while stack and stack[-1][0] >= level:
+            stack.pop()
+        name = row[level + 4:].split('<class ', 1)[0].strip().split('@')[0].lower()
+        if name == 'dcpexpert-service':
+            names = {value for _, value in stack}
+            internal = bool(names & {'dcp', 'dcp0', 'disp0', 'display-subsystem'})
+            external = any(re.fullmatch(r'dcp-?ext-?[0-9]*|ext-display-subsystem-?[0-9]*', n)
+                           for n in names)
+            role = ('internal_candidate' if internal else 'external_candidate') \
+                if internal != external else 'unknown'
+            hit = re.search(r'\bid (0x[0-9a-fA-F]+)\b', row)
+            found.append((role, number(hit.group(1)) if hit else None,
+                          '<class AFKEPInterfaceKextV2,' in row))
+        stack.append((level, name))
+    return found if stack else None
+
+
+def inventory(tree, experts, endpoints):
+    nodes = topology(tree)
+    if nodes is None:
+        return {'registry': 'unavailable'}
+    out = {'endpoints': len(nodes), 'v2': sum(v for _, _, v in nodes),
+           'ancestry': dict(collections.Counter(r for r, _, _ in nodes)),
+           'expert_nodes': len(experts) if experts is not None else None,
+           'internal_binding': 'unknown'}
+    candidates = [i for r, i, v in nodes if r == 'internal_candidate' and v]
+    if len(candidates) != 1 or candidates[0] is None or not experts:
+        return out
+    matched = [p for p in experts if isinstance(p, dict)
+               and number(p.get('dcpexpert-epi')) == candidates[0]]
+    if len(matched) != 1:
+        return out
+    out['internal_binding'] = 'single_candidate_matched'
+    state = number(matched[0].get('DCPExpertPowerState'))
+    out['expert_power_code'] = state if state is not None and 0 <= state <= 255 else None
+    retained = matched[0].get('DCPPowerRetained')
+    out['retained'] = retained if type(retained) is bool else None
+    # A class declaration alone conveys no permission to use a service.
+    same = [p for p in endpoints or [] if isinstance(p, dict)
+            and number(p.get('IORegistryEntryID')) == candidates[0]]
+    if len(same) == 1:
+        out['client_class_key_present'] = 'IOUserClientClass' in same[0]
+    return out
+
+
+def screen():
+    """Observe only a single online built-in display, without setting its power state."""
+    try:
+        cg = ctypes.CDLL('/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics')
+        u = ctypes.c_uint32
+        ids, count = (u * 16)(), u()
+        cg.CGGetOnlineDisplayList.argtypes = [u, ctypes.POINTER(u), ctypes.POINTER(u)]
+        if cg.CGGetOnlineDisplayList(16, ids, ctypes.byref(count)) != 0:
+            return 'unknown'
+        for fn in (cg.CGDisplayIsBuiltin, cg.CGDisplayIsAsleep):
+            fn.argtypes, fn.restype = [u], u
+        if count.value != 1 or not cg.CGDisplayIsBuiltin(ids[0]):
+            return 'topology_uncertain'
+        return 'asleep' if cg.CGDisplayIsAsleep(ids[0]) else 'awake'
+    except (AttributeError, OSError, ctypes.ArgumentError):
+        return 'unknown'
+
+
+def sample():
+    cmd = ['/usr/sbin/ioreg', '-p', 'IOService']
+    before = screen()
+    tree = query(cmd + ['-w', '0'])
+    experts = plist(cmd + ['-r', '-a', '-l', '-d', '1', '-c', 'AppleDCPExpert'], list)
+    endpoints = plist(cmd + ['-r', '-a', '-l', '-d', '1', '-n', 'dcpexpert-service'], list)
+    s = inventory(tree, experts, endpoints)
+    s['screen'] = before if screen() == before else 'transition'
+    return s
+
+
+MARKERS = {
+    'reload': 'reloading adcl fdr data',
+    'bcal_ok': 'set bcal data succeeded',
+    'bcal_error': 'set bcal data failed',
+    'parse': 'adcl blob parsing',
+    'already_set': 'adcl already set',
+    'lus_error': 'failed to set lus lut',
+    'display_off': 'power on -> off',
+    'display_on': 'power off -> on',
+    'backlight_off_request': 'enable_backlight_gated: enable: 0',
+    'backlight_on_request': 'enable_backlight_gated: enable: 1',
+    'backlight_enabling': 'enable_backlight_gated: enabling backlight',
+    'blm_enabled': 'blm_en 1',
+    'loader_verified': 'success adcl:',
+}
+
+
+def logs(data):
+    if data is None:
+        return {'status': 'unavailable'}
+    counts, sequence, skipped, seen = collections.Counter(), [], 0, 0
+    for line in data.splitlines():
+        try:
+            record = json.loads(line)
+        except (ValueError, TypeError):
+            skipped += 1
+            continue
+        if not isinstance(record, dict):
+            continue
+        source = str(record.get('processImagePath', '')).rsplit('/', 1)[-1]
+        if source not in ('kernel', 'IOMFB_FDR_Loader'):
+            continue
+        seen += 1
+        msg = str(record.get('eventMessage', '')).lower()
+        for label, marker in MARKERS.items():
+            if label in ('display_off', 'display_on') and 'iomfb' not in msg:
+                continue
+            if marker in msg:
+                key = ('kernel.' if source == 'kernel' else 'loader.') + label
+                counts[key] += 1
+                if not sequence or sequence[-1] != key:
+                    sequence.append(key)
+    return {'status': 'matches' if counts else 'no_visible_markers',
+            'source_rows': seen, 'unparsed_rows': skipped, 'counts': dict(counts),
+            'first_48_groups': sequence[:48], 'truncated': len(sequence) > 48}
+
+
+def recent(boot, start):
+    start = max(boot, start)
+    fmt = dt.datetime.fromtimestamp(start).strftime('%Y-%m-%d %H:%M:%S')
+    keys = ('ADCL', 'BCAL', 'IOMFB', 'AppleDCP', 'LUS LUT', 'blm_en',
+            'power off -> on', 'power on -> off', 'enable_backlight_gated')
+    filt = ' OR '.join('eventMessage CONTAINS[c] "' + k + '"' for k in keys)
+    pred = 'process == "IOMFB_FDR_Loader" OR (process == "kernel" AND (' + filt + '))'
+    return logs(query(['/usr/bin/log', 'show', '--start', fmt, '--style', 'ndjson',
+                       '--info', '--predicate', pred], timeout=35))
+
+
+def self_test():
+    tree = b"""+-o Root
+  +-o dcp@1  <class example, id 0x1>
+  | +-o dcpexpert-service  <class AFKEPInterfaceKextV2, id 0xf123>
+  +-o dcpext0@2  <class example, id 0x2>
+  | +-o dcpexpert-service  <class AFKEPInterfaceKextV2, id 0xf124>
+  +-o dcpext1  <class example, id 0x3>
+    +-o dcpexpert-service  <class AFKEPInterfaceKextV2, id 0xf125>
+"""
+    p = [{'dcpexpert-epi': 0xf123, 'DCPExpertPowerState': 2, 'extra': 'PRIVATE'}]
+    ep = [{'IORegistryEntryID': 0xf123, 'IOUserClientClass': 'PRIVATE'}]
+    result = inventory(tree, p, ep)
+    assert result['ancestry'] == {'internal_candidate': 1, 'external_candidate': 2}
+    assert result['expert_power_code'] == 2 and result['client_class_key_present']
+    assert inventory(tree + tree, p, ep)['internal_binding'] == 'unknown'
+    assert inventory(tree, p + p, ep)['internal_binding'] == 'unknown'
+    assert inventory(None, None, None)['registry'] == 'unavailable'
+    assert inventory(tree.replace(b'dcp@', b'xyz@'), p, ep)['internal_binding'] == 'unknown'
+    assert inventory(tree, None, [])['internal_binding'] == 'unknown'
+    assert logs(None)['status'] == 'unavailable'
+    assert logs(b'')['status'] == 'no_visible_markers'
+    events = [('kernel', 'unrelated power off -> on'), ('other', 'set BCAL data succeeded'), ('kernel', 'reloading ADCl FDR data'),
+              ('kernel', 'set BCAL data succeeded'), ('kernel', 'IOMFB: power off -> on'),
+              ('IOMFB_FDR_Loader', 'set BCAL data failed')]
+    raw = '\n'.join(json.dumps({'processImagePath': '/' + src,
+                                'eventMessage': msg + ' PRIVATE'}) for src, msg in events)
+    log = logs(raw)
+    assert log['first_48_groups'] == ['kernel.reload', 'kernel.bcal_ok',
+                                      'kernel.display_on', 'loader.bcal_error']
+    assert not re.search('PRIVATE|f123|61731', json.dumps([result, log]))
+    print('self-test passed')
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('--self-test', action='store_true')
+    ap.add_argument('--watch', type=int, default=0, metavar='SECONDS',
+                    help='Observe changes for up to 120 s, without requesting screen sleep')
+    args = ap.parse_args()
+    if args.self_test:
+        if not __debug__:
+            ap.error('self-test needs assertions')
+        return self_test()
+    if not 0 <= args.watch <= 120:
+        ap.error('watch must be 0..120')
+    if sys.platform != 'darwin':
+        raise SystemExit('macOS required. For fixture tests use --self-test.')
+    if field(['/usr/sbin/sysctl', '-n', 'hw.model'], 'Mac16,1') != 'Mac16,1':
+        raise SystemExit('J604 not confirmed')
+    start = int(time.time())
+    build = field(['/usr/bin/sw_vers', '-buildVersion'], r'\d{2}[A-Z]\d{1,6}[a-z]?')
+    disk = plist(['/usr/sbin/diskutil', 'info', '-plist', '/'], dict) or {}
+    free = number(disk.get('APFSContainerFree'))
+    print(json.dumps({'build': build, 'same_build_as_v3_reference': build == '26B123'
+                      if build != 'unknown' else None,
+                      'shared_container_free_GiB': free // (1 << 30) if free is not None else None}))
+    t0, last = time.monotonic(), None
+    while True:
+        snap = sample()
+        t = time.monotonic() - t0
+        if snap != last:
+            print(json.dumps({'elapsed_s': round(t, 2), 'snapshot': snap}), flush=True)
+            last = snap
+        if t >= args.watch:
+            break
+        time.sleep(min(1, args.watch - t))
+    raw = query(['/usr/sbin/sysctl', '-n', 'kern.boottime']) or b''
+    match = re.search(rb'\bsec\s*=\s*(\d+)', raw)
+    if not match or not 0 < int(match[1]) <= start:
+        print('{"log":"boot_time_unavailable"}')
+        return
+    boot = int(match[1])
+    window = start - (5 if args.watch else 1800)
+    print(json.dumps({'window': 'since_boot' if boot >= window else 'recent',
+                      'log': recent(boot, window)}))
+
+
+if __name__ == '__main__':
+    main()
