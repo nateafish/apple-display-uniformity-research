@@ -82,20 +82,21 @@ class Panel(Trial):
     def bank(self):
         return bytes(self.cpu.mem_read(BANK, BANK_SIZE))
 
-    def send(self, key):
-        """'A' uses the loader's descriptor, 'P' the DCP parser's original."""
+    def send(self, key, *, framed=None):
+        """Use a supplied loader capture, or the original A/P/B test convention."""
         before, pending = self.bank(), self.pending()
         table = 'A' if key == 'P' else key
         self.prepare(table)
         header = self.get(CLOSURE+0x28)
-        if key == 'A':
-            loader, attachment = self.captured
+        if key == 'A' or framed is not None:
+            loader, attachment = self.captured if framed is None else framed
+            assert len(loader) == 288 and len(attachment) == 32768
             parsed = self.cpu.mem_read(header, 288)
             # Ignore only an emulator-specific pointer, high bytes beyond
             # the 16-bit load at +8 and the masked byte at +12.
             diff = {i for i, (x, y) in enumerate(zip(loader, parsed)) if x != y}
             assert diff <= {10, 11, 15, *range(0x110, 0x118)}
-            assert attachment[:SIZE] == self.source['A'][255:-1]
+            assert attachment[:SIZE] == self.source[table][255:-1]
             assert self.cpu.mem_read(ALLOC, SIZE) == attachment[:SIZE]
             # The receiver reads the separate attachment passed by the
             # simulated closure; it cannot dereference the loader's pointer.
@@ -103,7 +104,8 @@ class Panel(Trial):
             self.cpu.mem_write(ALLOC, attachment)
         active = self.active()
         self.submit(T2)
-        assert self.reg(0) == (REJECT if active else 0)
+        status = self.reg(0)
+        assert status == (REJECT if active else 0)
         self.valid = not active
         if self.valid:
             self.current = table
@@ -114,6 +116,7 @@ class Panel(Trial):
         self.cpu.mem_write(DATA, bytes(24436))
         assert self.bank() == before
         self.trace.append(key + (' rejected' if active else ' accepted'))
+        return status
 
     def refresh(self):
         """Run the base check and incremental bit-1 branch, retaining old output."""

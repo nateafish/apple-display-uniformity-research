@@ -183,6 +183,20 @@ def check(d, arch):
         0x4618: "str x25, [x8, #0x88]", 0x461C: f"cbz x25, {addr(0x6224)}",
         0x3D0C: f"cbz w0, {addr(0x40E4)}", 0x40EC: f"bl {addr(0x8ADC, 0x150)}",
         0x40F0: "mov x25, x0", 0x411C: "ADCL version", 0x4200: f"cbz x25, {addr(0x4214)}",
+        # The user record has an integrity check before the common ADCL
+        # reader. Neither of the lab's single-block files is a user record.
+        0x40F4: f"cbz x0, {addr(0x41F4)}", 0x40F8: "ldr q0, [x19]",
+        0x40FC: "str q0, [sp, #0x80]", 0x4100: "ldr q0, [x19, #0x10]",
+        0x4104: "str q0, [sp, #0x90]", 0x4108: "ldr w8, [x19, #0x20]",
+        0x410C: "str w8, [sp, #0xa0]", 0x4124: "ldr w8, [sp, #0x88]",
+        0x4128: "lsl x8, x8, #2", 0x412C: "sub x21, x8, #0x24",
+        0x4160: "add x1, x19, #0x24", 0x4164: "mov x2, x21", 0x4168: "_memcpy",
+        0x4184: "_CC_MD5_Init", 0x4190: "mov x2, x21", 0x4194: "_CC_MD5_Update",
+        0x41A0: "_CC_MD5_Final", 0x41B8: "add x9, x9, #0x14", 0x41C8: "cmp w11, w12",
+        0x41CC: f"b.ne {addr(0x64D8)}", 0x41D4: "cmp x8, #0x4",
+        0x41D8: f"b.ne {addr(0x41C0)}", 0x41E0: "MD5 checksum passed",
+        0x64E0: "ean_open", 0x64EC: "MD5 mismatch", 0x64F4: f"b {addr(0x68BC)}",
+        0x68BC: "brk",
         0x4204: f"cbnz w20, {addr(0x4214)}", 0x420C: "str x25, [x8, #0x88]",
         0x4210: f"b {addr(0x4620)}",
     })
