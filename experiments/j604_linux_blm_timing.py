@@ -8,19 +8,69 @@ from hashlib import sha256
 from pathlib import Path
 from struct import unpack_from
 
-from bcal_boot_order_static import cfg, mandatory, reachable
+from bcal_boot_order_static import calls, cfg, mandatory, reachable
 from j604_linux_lus_check import REFERENCE, apple, check
 from pza_lec_completion import thumb_sites
 from pza_m3 import image
 from pza_timing_override import verify, word
 
 
+def mode_order(d, outer):
+    """Resolve the two branches that would allow a pre-enable mode request."""
+    assert unpack_from("<II", d, 0x87AFB0+0x4A8) == (0x259ED0, 0x801128AF)
+    assert unpack_from("<II", d, 0x879C30+0x7C0) == (0x30719C, 0x80111397)
+    assert unpack_from("<II", d, 0x89CC20+0xA30) == (0x27BD64, 0x8011B415)
+    slots = {i: word(d, i) for i in range(0x388210, len(d)-7, 8)
+             if word(d, i+4) == 0x801128AF}
+    assert slots == dict.fromkeys((0x872A48, 0x87B458, 0x897E18), 0x259ED0)
+    verify(d, {
+        0x259ED0: "mov w0, wzr", 0x259ED4: "ret",
+        0x28CAEC: "ldr x0, [x19, #0x5ee8]", 0x28CAF0: "ldr x16, [x0, #0x10]!",
+        0x28CB00: "mov x17, #0x4a8", 0x28CB0C: "movk x16, #0x28af, lsl #48",
+        0x28CB10: "blraa x8, x16", 0x28CB14: "tbnz w0, #0, #0x28cb4c",
+        0x28CCBC: "ldr x0, [x19, #0x5ee8]", 0x28CCC0: "ldr x16, [x0, #0x10]!",
+        0x28CCD0: "mov x17, #0x4a8", 0x28CCDC: "movk x16, #0x28af, lsl #48",
+        0x28CCE0: "blraa x8, x16", 0x28CCE4: "cbz w0, #0x28d53c",
+        0x28D544: "mov w1, wzr", 0x28D554: "mov x17, #0xa30",
+        0x28D564: "blraa x8, x16", 0x28D568: "b #0x28d7ac",
+        0x27BE70: "mov w1, #1", 0x27BE74: "bl #0x27c198",
+        0x28D750: "ldr x1, [x19, #0x5f38]", 0x28D778: "cbz w0, #0x28de4c",
+        0x3071AC: "ldr w2, [x0, #0x3cec]", 0x3071EC: "ldr w2, [x19, #0x3cec]",
+        0x307204: "b #0x30723c",
+    })
+    branches, tags = calls(d, [(0, 0x38820C)], [0x27C198], [0x1397])
+    assert branches[0x27C198] == [0x27BE74, 0x28CB20, 0x28D360, 0x28DE7C]
+    sites = [0x27C5EC, 0x27C75C, 0x28D774, 0x2FF46C, 0x3316E4]
+    assert [pc+4 for pc in tags[0x1397]] == sites
+    for pc in sites:
+        verify(d, {pc-16: "mov x17, #0x7c0", pc-4: "movk x16, #0x1397, lsl #48",
+                   pc: "blraa x8, x16"})
+    # Only restrict successors in our local Python control-flow graph.
+    resolved = dict(outer)
+    resolved[0x28CB14] = {0x28CB18}
+    resolved[0x28CCE4] = {0x28D53C}
+    for pc in (0x28D774, 0x28DE7C):
+        mandatory(outer, 0x28B9E8, pc, 0x28CCE0, 0x28CCE4, 0x28CCE8)
+        assert not reachable(resolved, 0x28B9E8, pc)
+    for pc in (0x28CB20, 0x28D564):
+        assert reachable(resolved, 0x28CAC4, pc)
+    assert reachable(cfg(d, 0x27BD64, 0x27C004), 0x27BD64, 0x27BE74)
+    enable = cfg(d, 0x27C198, 0x27C7D4)
+    for pc in sites[:2]:
+        mandatory(enable, 0x27C198, pc, 0x27C3A8)
+    print("26B123: the apparent pre-enable mode branch requires a nonzero "
+          "result from a constant-zero method.")
+
+
 def outer_paths(d):
-    # +30 returns before this enable request. Another request need not pass it.
+    # The pipeline +0x30 call precedes the conditional enable at 0x28cb20.
     outer = cfg(d, 0x28B9E8, 0x28E2C0)
     mandatory(outer, 0x28B9E8, 0x28CB20, 0x28CAC4, 0x28CAE8, 0x28CB14)
     mandatory(outer, 0x28B9E8, 0x28D360, 0x28CE28)
+    # This is the unconstrained graph only. The +0x4a8 return value
+    # rules out this apparent alternative in the matched tables below.
     assert reachable(outer, 0x28B9E8, 0x28DE7C, omit=0x28CAC4)
+    mode_order(d, outer)
     # Non-null modules get +30, then stream mode 0. BLM disable is conditional.
     off = cfg(d, 0x31A2E8, 0x31A7D8)
     mandatory(off, 0x31A2E8, 0x31A794, 0x31A374, 0x31A470, 0x31A4D8, 0x31A650, 0x31A748)
@@ -168,6 +218,7 @@ def notifications(d, b):
 
 def audit(raw):
     check(__debug__ and sha256(raw).hexdigest() == REFERENCE, "need unoptimized Python and J604 26B123 DCP")
+    assert unpack_from("<QQI", raw, 136) == (0, 0x38820C, 4096)
     d = raw[4096:]
     for base, slots in (
         (0x89CC20, {0x818: 0x28B9E8}),
