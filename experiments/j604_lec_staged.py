@@ -65,7 +65,7 @@ def embedded(m):
     run(m, 0x2CCC80, 0x2CD114, x20=OBJ, x23=STREAM, sp=STACK)
 
 
-def trial(d, mini):
+def receiver(d, mini):
     r = Sandbox(d)
     m = r.m
     for addr, n in ((BANK, LENGTH), (SHARED, 0x12000), (LUS, 0x80000)):
@@ -89,6 +89,13 @@ def trial(d, mini):
 
     m.hook_add(uc.UC_HOOK_MEM_WRITE, record, begin=OUTPUT, end=SHARED+0x11FFF)
     r.at(0x2CCE80, lambda cpu, pc, *_: selections.append(pc))
+    return r, trace, selections
+
+
+def trial(d, mini):
+    r, trace, selections = receiver(d, mini)
+    m = r.m
+    sample = mini[SAMPLES:SAMPLES+SIZE]
     r.call(0x2C81D0, OBJ, STREAM)
     check(len(trace) == 34904 and [v for a, v in trace if a == BANK+16] == [0x1103C]*2,
           "staged control")
