@@ -15,9 +15,10 @@ from bcal_isolation import (
 )
 from j604_adcl_audit import compare, read_blob
 from j604_linux_bcal_consumers import audit as verify_paths
-from j604_linux_lus_check import apple, check
+from j604_linux_lus_check import apple, check, verify
+from j604_linux_stats_paths import audit as verify_update
 from j604_lus_isolation import control, prepare, readback
-from j604_lus_replay import PC, Parser, fixture
+from j604_lus_replay import PC, Parser, Receiver, fixture
 
 SHARED = OUTPUT+0x7A4000
 STATS = SHARED+0x6334
@@ -36,7 +37,58 @@ def capacity(m, pc, *_):
     m.reg_write(PC, 0x1A2A50)
 
 
-def statistics(m):
+def alternatives(d, a, b, board_a, board_b):
+    # Independent fixture with no BLTS. Do not clear a loaded board record.
+    r = Receiver(d)
+    m = r.m
+    prepare(m)
+    r.at(0x1A2A18, capacity)
+    check([get(m, 0x8760D0+8*i, "I")[0] for i in range(4)] ==
+          [0x2D4850, 0x2D47C0, 0x2D472C, 0x2D4688], "default providers")
+    names = [get(m, 0x879B40+8*i, "I")[0] for i in range(12)]
+    check([i+1 for i, addr in enumerate(names) if d.startswith(b"DispTarget604\0", addr)]
+          == [5], "J604 target")
+    results = []
+    for req in (a, b, a):
+        r.accept(*req)
+        results.append(statistics(m, embedded=True))
+    first, second, last = results
+    check(first == last and [i for i in range(35) if first[i] != second[i]] == [0, 1],
+          "embedded A/B/A")
+    for x, y in ((first, board_a), (second, board_b)):
+        check(x[2] != y[2] and x[3:] != y[3:], "source distinction")
+    print("Embedded J604 control: first two coefficients also changed; source baselines differ.")
+
+
+def default_values(m):
+    # Run the four table providers after their target/capacity queries.
+    # The scalar provider receives the J604 target number (index + 1).
+    run(m, 0x2C86AC, 0x2C8738, x20=OBJ, x24=OBJ+0x2BE70, x0=STREAM, sp=STACK)
+    run(m, 0x2D4860, 0x2D4878, x1=STACK+0x1E0)
+    run(m, 0x2D480C, 0x2D482C, x19=STACK+0xC8, sp=STACK)
+    run(m, 0x2D4778, 0x2D4798, x19=STACK+0x80, sp=STACK)
+    run(m, 0x2D46D0, 0x2D471C, x0=5, x21=STACK+0x3C, x20=STACK+0x38, x19=STACK+0x34, sp=STACK)
+    run(m, 0x2C87F0, 0x2C8C84, x20=OBJ, x23=STREAM, sp=STACK)
+
+
+def zero_codes(d):
+    # Independent check of what zero in each 13-bit output field means to
+    # the statistics decoder. Test both endpoints and direct selection.
+    verify(d, {0x2C53D8: "bfxil w22, w10, #0, #0xd", 0x2C53F4: "bfi w22, w9, #0x10, #0xd"})
+    m = Receiver(d).m
+    codes = [x for x in range(65536) if not x & 0x1FFF]
+    check(len(codes) == 8, "zero encodings")
+    for start, stop, reg in ((0x2C89FC, 0x2C8A0C, 5), (0x2C8A48, 0x2C8A58, 7),
+                             (0x2C8A74, 0x2C8A84, 5)):
+        for x in codes + [1, 4095, 4096, 8191]:
+            m.reg_write(X+reg, x if x < 32768 else x | 0xFFFF0000)
+            run(m, start, stop)
+            ref = (x & 4095) - 16384*((x >> 12) & 1)
+            check(m.reg_read(X+reg) == (ref & 0xFFFFFFFF), "statistics decoding")
+    print("All eight halfwords packing to zero also decode to zero on all three statistics paths.")
+
+
+def statistics(m, *, embedded=False):
     writes = []
 
     def trace(_m, _kind, address, size, _value, _):
@@ -48,8 +100,11 @@ def statistics(m):
     try:
         # Start after selecting the 2D case and the output stream. The board
         # provided BLTS via its own actual parser and receiver, never edited.
-        check(get(m, OBJ+0x2C4D0, "B") == (1,), "BLTS not loaded")
-        run(m, 0x2C86AC, 0x2C8C84, x20=OBJ, x24=OBJ+0x2BE70, x0=STREAM, sp=STACK)
+        check(get(m, OBJ+0x2C4D0, "B") == (int(not embedded),), "wrong BLTS source")
+        if embedded:
+            default_values(m)
+        else:
+            run(m, 0x2C86AC, 0x2C8C84, x20=OBJ, x24=OBJ+0x2BE70, x0=STREAM, sp=STACK)
     finally:
         m.hook_del(h)
     check(sorted(writes) == list(range(0, 140, 4)), "35 statistics stores")
@@ -125,6 +180,8 @@ def test(d, vendor, pair):
     check(changed == [0, 1], "expected exactly the first two coefficients to change")
     print("A/A/B/A: S1-S2 and 20646 retained. B changed 2 of 35 statistics words. A restored all.")
 
+    alternatives(d, a, b, original[1], zero[1])
+
     # Schedule two distinct observations. No evidence of a live scheduling window.
     receive(b)
     check(pack(m, b[3]) == zero[0] and get(m, STATS, "35I") == original[1],
@@ -147,6 +204,8 @@ def test(d, vendor, pair):
 
 def audit(raw, vendor, saved=None):
     verify_paths(raw, vendor)
+    verify_update(raw)
+    zero_codes(raw[4096:])
     print("Synthetic pair")
     test(raw[4096:], vendor, fixture())
     if saved:
