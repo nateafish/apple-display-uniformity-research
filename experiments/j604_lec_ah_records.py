@@ -63,7 +63,7 @@ def formats(name, b, data):
     return flag, data[p:loop+end]
 
 
-def consumer(text, flag, snapshot, output, recent):
+def consumer(text, flag, snapshot, output, recent, *, page=0):
     m = uc.Uc(uc.UC_ARCH_ARM64, uc.UC_MODE_ARM)
     for p, n in ((CODE, 4096), (BUFFER, 0x4000), (DEST, 0x30000), (PTR, 0x4000)):
         m.mem_map(p, n, uc.UC_PROT_READ | (uc.UC_PROT_EXEC if p == CODE else uc.UC_PROT_WRITE))
@@ -77,9 +77,10 @@ def consumer(text, flag, snapshot, output, recent):
                begin=BUFFER, end=BUFFER+0x3FFF)
     m.emu_start(CODE, CODE+len(text), count=20000)
     assert m.reg_read(arm.UC_ARM64_REG_PC) == CODE+len(text)
-    assert reads == [(BUFFER+flag+4+4*i, 4) for i in range(RECORDS*3)]
+    assert reads == [(BUFFER+flag+4+4096*page+4*i, 4) for i in range(RECORDS*3)]
     assert get(m, PTR+(0 if recent else 0x2588), "I") == (RECORDS,)
     assert m.mem_read(DEST+(0x259F8 if recent else 0x259B0), 20*RECORDS) == output
+    return m.reg_read(arm.UC_ARM64_REG_W2)
 
 
 def fill(o, b, flag, bits, variant, shift=0):
