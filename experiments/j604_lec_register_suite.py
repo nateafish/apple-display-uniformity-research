@@ -92,6 +92,7 @@ def suite(staged=False, files=None, exhaustive=False):
     assert all(value == host_results[0] for value in host_results)
     for key, image in kernels.items():
         run("host_terms", image, key)
+    run("offset_lists", inputs, decoded if files is not None else None, kernels)
     run("named_writers", kernels["mac16g"], decoded[T8132])
     run("host_writers", kernels["mac16g"])
     run("timing_modes", kernels["mac16g"], decoded[T8132], inputs, decoded)
@@ -111,10 +112,13 @@ def suite(staged=False, files=None, exhaustive=False):
         run("subframes", kernels["mac16g"], raw)
         run("lts_grid", raw)
         run("joint_queue", raw, vendor)
+        run("current_reports", raw, vendor)
+        run("six_fields", raw, vendor)
+        run("time_order", raw, vendor)
         run("bank_events", raw, vendor)
         run("packet_visibility", raw, vendor, exhaustive)
         run("matched_words", raw, vendor)
-    expected = (26, 26) if files is None else (39+6*int(staged), 33)
+    expected = (30, 30) if files is None else (43+9*int(staged), 37)
     assert (len(completed), len(set(completed))) == expected
     print("Passed", expected[0], "calls across", expected[1], "modules.",
           len(visibility)*16128 if exhaustive else 0, "single-byte trials.")
