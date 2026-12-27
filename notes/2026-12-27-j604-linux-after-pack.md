@@ -34,6 +34,21 @@
 
 属性名也容易引起误解。26B123 的三个登记器共有 194 处直接调用，其中未发现编号 99 的 `registerTraceEnable`。编号 100 的 `frameInfoTraceEnable` 确实登记了。回调先判流存在，再使用另一处帧信息缓冲，每条记录 160 字节。核对显示对象 `+0x5f38` 的 59 处直接读取时，只追到首个分支、返回或直接使用。这个范围内没有找到给原流安装观察者的操作。未覆盖任意别名和全部间接注册。
 
+## Linux 收到的哪种通知能确认分区表生效
+
+在 [aurora22 固定提交](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/iomfb_v27.c#L1057-L1154)中，27.2 的 D594 才是换帧完成，D590 绑定空处理函数。[主机离线对照](../experiments/j604_linux_after_callbacks.py)核对 251 个源文件的摘要，用驱动中的结构、方法表和回调片段处理合成消息。需要外部服务的动作只记录参数或次数。
+
+| Linux 收到或发出的消息 | 可复核的处理结果 | 对本问题的作用 |
+| --- | --- | --- |
+| [A534 与 D572](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/dcp.c#L15373-L15400) | 电源请求与答复为 16、8 字节。D572 把开关交给[显示地址转换的数据流管理](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/dcp.c#L13481-L13516) | 两处各有自己的完成状态。等待顺序不能确定回执到达次序，均未交付分区表 |
+| [D598 背光通知](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/iomfb_template.c#L2043-L2076) | 相同初态下遍历 256 种低字节，恢复亮度的处理结果相同。另查了 32 种重发状态和时间间隔 | 可触发亮度重发和恢复 EDR 变化，所查代码未读取参数来选择偏移表 |
+| [D579～D581](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/iomfb_v27.c#L1010-L1055) | D579 通过 64 种空闲缓存条件对照，D580 减少等待计数，D581 释放画面 | 这里的等待计数服务于画面缓存 |
+| [D594](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/iomfb_template.c#L1346-L1390) 与取消消息 D597 | 正常、拒绝、错号、重复和取消用例能区分。另构造 64 组完成记录，32 组表示已显示，其中 1 组满足[换算扫描时间](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/iomfb_template.c#L1220-L1255)的全部条件 | 换算使用事后收到的画面时间戳。另一个名为 [flip_latch](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/iomfb_template.c#L1285-L1295) 的提前估算只作用于固定刷新率外接屏 |
+
+这些组合是刻意构造的正反例，不能用 1/64 估计实机成功率。对于已经匹配到普通事务并且预留了背光更新的情况，即使 `shown` 为假，驱动也能[将事务记作完成并确认预留亮度](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/iomfb.c#L9124-L9166)。[重送计数](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/iomfb.c#L2347-L2378)在提交应答成功时就增加。[换帧失败](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/dcp.c#L1356-L1369)也可能产生解除等待的 DRM 事件，同时在输出栅栏上报告错误。把这些计数或回执当成分区表生效信号，无法区分上面两种清零时序。
+
+另核对了 [A033 的三种客户端登记方式](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/iomfb_template.c#L6179-L6228)，共 9、9、14 个状态。D006 在两种输入下都返回固定的三个单位值，D589 回传输入中的画面信息，D596 记录换帧号和宽高。所查原版处理代码没有给 Linux 一个让 DCP 在分区打包后停下来、交出本批数据并等待确认的操作。没有给未解释的消息字段指定含义。
+
 ## 离线复核
 
 ```sh
@@ -47,4 +62,10 @@
 ```sh
 .venv/bin/python -B experiments/j604_linux_after_registration.py "$dcp"
 .venv/bin/python -B experiments/j604_linux_after_observer.py --apple
+```
+
+Linux 回调对照需要小端运行环境与 Clang。`linux` 指向 [aurora22 固定提交](https://github.com/aurora-silicon/linux/commit/de3d42b76e4f3aaf6b47159955504a79853859b9) 的源码根目录。
+
+```sh
+.venv/bin/python -B experiments/j604_linux_after_callbacks.py "$linux/drivers/gpu/drm/apple"
 ```
