@@ -96,9 +96,48 @@ def compare(d, vendor, mini, group):
           "later all 6 match. LUS 260/260; statistics 35/35.")
 
 
+def snapshot_control(d, vendor):
+    """A hypothetical whole-table sample at every data-word boundary.
+
+    The synthetic source has no already-zero data words. Start from an
+    already zero destination and compare a reload with and without a
+    separate private staging copy. Counts say nothing about elapsed time.
+    """
+    t = Timeline(d, vendor, fixture()[0], 0, 1)
+    t.step("full", "late")
+    t.step("pending", "late")
+    before = t.points[ENTER][1]
+    after = t.points[END][1]
+    writes = [(pos-OFFSET, val) for pos, val in t.port.trace if pos in DATA]
+    check(before == bytes(SIZE) and [pos+OFFSET for pos, _ in writes] == sorted(DATA)
+          and all(val and not val & ~MASK for _, val in writes), "synthetic source")
+    shared = bytearray(before)
+    filtered = bytearray(before)
+    published = before
+    for restoring in (True, False):
+        mixed, split = 0, 0
+        start, end = (before, after) if restoring else (after, before)
+        check(shared == start, "wrong starting image")
+        for n, (pos, val) in enumerate(writes, 1):
+            pack_into("<I", shared, pos, val if restoring else val & ~MASK)
+            pack_into("<I", filtered, pos, val & ~MASK)
+            # The previous all-zero result stays published until both
+            # passes finish in the hypothetical private-copy model.
+            check(filtered == published == before, "unexpected visibility")
+            mixed += shared != start and shared != end
+            pair = unpack_from("<II", shared, 12*((n-1)//2))
+            split += bool(pair[0]) != bool(pair[1])
+        check(shared == end and (mixed, split) == (2*N-1, N), "intermediate snapshots")
+    published = bytes(shared)
+    check(published == filtered == before, "final publication")
+    print("Synthetic only: each pass has 4031 mixed boundaries, including 2016 "
+          "split zones. Zero stays visible in both protected models.")
+
+
 def audit(raw, vendor, saved=None):
     check(sha256(raw).hexdigest() == REFERENCE and sha384(vendor).hexdigest() == VENDOR,
           "expected public 26B123")
+    snapshot_control(raw[4096:], vendor)
     inputs = [fixture()[0]]
     if saved:
         inputs.append(read_blob(saved/"A-original.adcl"))
