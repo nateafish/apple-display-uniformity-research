@@ -100,16 +100,21 @@ def suite(staged=False, files=None, exhaustive=False):
         run("t604x_presets", decoded | {C62: comparison})
         run("timing_selectors", inputs, decoded, exhaustive)
         run("zone_format", inputs, decoded)
-    for module in ("las_history", "las_queue"):
+        public, board = visibility[0]
+        run("lus_selection", public, board, decoded[T8132] if staged else None, exhaustive)
+    for module in ("las_history", "las_queue", "las_cadence"):
         run(module, inputs, decoded if files is not None else None)
     run("property_aliases", kernels, decoded)
     run("property_handlers", decoded)
     run("geometry_packets", decoded)
     for raw, vendor in visibility:
+        run("subframes", kernels["mac16g"], raw)
+        run("lts_grid", raw)
+        run("joint_queue", raw, vendor)
         run("bank_events", raw, vendor)
         run("packet_visibility", raw, vendor, exhaustive)
         run("matched_words", raw, vendor)
-    expected = (22, 22) if files is None else (34+3*int(staged), 28)
+    expected = (26, 26) if files is None else (39+6*int(staged), 33)
     assert (len(completed), len(set(completed))) == expected
     print("Passed", expected[0], "calls across", expected[1], "modules.",
           len(visibility)*16128 if exhaustive else 0, "single-byte trials.")
@@ -121,7 +126,7 @@ def main():
     parser.add_argument("--staged", action="store_true")
     parser.add_argument("--files", type=Path, help="offline public inputs, including original archive members")
     parser.add_argument("--exhaustive", action="store_true",
-                        help="change every payload byte separately and exhaust the timing integer parts with --files")
+                        help="change every payload byte separately and exhaust timing inputs and LUS sums with --files")
     args = parser.parse_args()
     if not (args.staged or args.files):
         parser.error("provide --staged, --files, or both")
