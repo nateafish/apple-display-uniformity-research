@@ -165,6 +165,25 @@
 
 因此，即使取得全部这些软件记录，也无法单靠它们判断正常发送的逐区码是否没变。需要能独立核对同一帧待发内容与实际输出的证据。
 
+## 主机符号能为相邻的 15 个字命名
+
+[具名写入函数](../experiments/j604_lec_named_writers.py)给出更具体的对应关系。26D5036g 的 `mac16g` 内核中，`AppleMobileDispH16G-DCP` 保留了 `DispTarget604` 和两种 SFM 时序的参数符号。由符号地址核对取值指令，再分别追踪偏移、参数和八项循环。下表的地址都相对于调用方传入的基址。表中的名字省略所属模块及共同的 `_tunable` 后缀。它们表示随程序提供的预设字段。
+
+| 相对偏移 | 主机字段 | 基础值 |
+| --- | --- | --- |
+| `0x6b4014` | `blm_array_config` | `0x02000000` |
+| `0x6b4034～0x6b4050` | `staggering_grp_config` | 八个行组字。前两项 `0x130000`、`0x230014`，其余六项 `0x450000` |
+| `0x6b4940` | `wr_dma_ltr_config` | `0x180384` |
+| `0x6b4958` | `wr_af_cfg` | `2` |
+| `0x6b495c` | `wdma_bwr` | `0x10101` |
+| `0x6b54e0` | `spi_fto_dsb_cfg` | `0x02204010` |
+| `0x6b7f04` | `num_reset_cycles` | `10` |
+| `0x6b7f08` | `wait_for_idle` | `1` |
+
+从 J604 DCP 的[六条时序写入路径](../experiments/pza_timing_override.py)独立取得目标地址和参数。两条基础路径各 15 项，两条 SFM2、两条 SFM3 各 9 项，共 66 对地址和值，全部和主机的对应预设相同。两种 SFM 的差异仅限前两个行组字，SFM3 改成 `0x170000` 和 `0x230018`，分别对应第 0～23 行与第 24～35 行。
+
+`0x6b4014` 与目标 `0x6b4010` 相邻，前者第 24～27 位给出分组数 2。[背光初始化](../evidence/local/2026-12-26-bcal/lec-axis-consumer.md)确实从这里取组数。另一个易混之处是写到 `0x6b54e0` 的数值低半字为 `0x4010`。这次由主机名字确认它属于 SPI 配置。上述 15 个位置中没有主控制字、两组分区数据或四位的定义。这里能核对预置内容，无法确认实机上由哪一侧写入，或是否又被动态配置覆盖。
+
 ## 离线复核
 
 ```sh
@@ -190,3 +209,5 @@ LED 日志与附加输出用 `experiments/j604_lec_led_log.py`。同样支持上
 同版对照用 `experiments/j604_lec_m4_pair.py --files "$dir"`。目录中保留原始 `BuildManifest.plist` 和 `Firmware/dcp/` 下的 t8132、t604x 常规和恢复四份成员。也可显式用 `--apple`，只在内存中读取这五份文件。
 
 逐字节对照用 `experiments/j604_lec_packet_visibility.py --staged --exhaustive` 或 `--file "$dcp" --exhaustive`。26B123 需要同版 DVEn，可用 `--files "$dcp26b" "$dven" --exhaustive`，也可用 `--apple --exhaustive`。省去 `--exhaustive` 会保留整包对照和表、位组合，跳过逐字节遍历。
+
+具名字段对照用 `experiments/j604_lec_named_writers.py --staged`，或 `--files "$kernel" "$dcp"` 指定 mac16g、t8132dcp 两份文件，也可以 `--apple` 仅取这两份公开成员。
