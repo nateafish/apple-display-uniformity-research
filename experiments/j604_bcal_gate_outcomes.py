@@ -6,6 +6,7 @@ memory. Does not submit anything to a device, modify profiles or emit samples.
 import json
 
 import unicorn as uc
+import unicorn.arm64_const as arm
 
 from bcal_hibernate_static import boot_image
 from bcal_isolation import N, SIZE, run, put
@@ -68,7 +69,49 @@ class Trial(StreamLab):
         assert self.get(BLM+0x1d0,'B') == valid
         assert bytes(self.cpu.mem_read(WORK,SIZE)) == self.source[key][255:-1]
 
-    def submit(self,thread,blocked=False):
+    def reverse(self,active,paused):
+        # Keep T2 in the receiver. Probe a fresh A535, or resumption of
+        # T1's timed wait. Every attempt stops before scheduling.
+        points=[]
+        def contest(pc,key,valid):
+            assert self.cpu.reg_read(arm.UC_ARM64_REG_PC)==pc
+            current=self.cpu.context_save()
+            assert self.state()==(T2,1)
+            if paused is None:
+                self.enter(POWER,T1,blocked=True)
+            else:
+                self.cpu.context_restore(paused)
+                self.put(THREAD,T1)
+                self.go(0x32d60,0x2cb38)
+            assert self.reg(0)==L+8 and self.state()==(T2,1)
+            assert self.get(BLM+0xc0,'B')==active
+            self.verify_samples(key,valid)
+            self.cpu.context_restore(current)
+            self.put(THREAD,T2)
+            points.append(hex(pc))
+        contest(0x2d7c5c,'B',True)
+        self.go(0x2d7c5c,0x2d7c60)
+        assert self.reg(9)==active
+        contest(0x2d7c60,'B',True)
+        self.go(0x2d7c60,0x2d7c6c)
+        contest(0x2d7c6c,'B',False)
+        if active:
+            self.go(0x2d7c6c,0x2d7f28)
+            key='B'
+        else:
+            run(self.cpu,0x2d7c6c,0x2d8104)
+            assert (self.reg(0),self.reg(1))==(WORK,ALLOC)
+            contest(0x2d8104,'B',False)
+            run(self.cpu,0x2d8104,0x2d8120)
+            contest(0x2d8120,'A',False)
+            self.go(0x2d8120,0x2d7f28)
+            key='A'
+        contest(0x2d7f28,key,not active)
+        self.go(0x2d7f28,0x2d790c)
+        contest(0x2d790c,key,not active)
+        return points
+
+    def submit(self,thread,blocked=False,probe=False,paused=None):
         self.put(THREAD,thread)
         before = self.state()
         state_before = self.cpu.mem_read(BLM,0x30000)
@@ -87,11 +130,24 @@ class Trial(StreamLab):
         self.go(0x2d7908,0x2d7c5c)
         assert (self.reg(0),self.reg(4),self.reg(5)) == (BLM,ALLOC,32768)
         assert self.state() == (thread,before[1]+1)
-        self.go(0x2d7c5c,0x2d7c60)
-        active = self.reg(9)
-        assert active == self.get(BLM+0xc0,'B')
+        active = self.get(BLM+0xc0,'B')
+        if probe:
+            # Check intervening ownership, including the full copy loop.
+            # Failed attempts can report a store of the unchanged owner.
+            stores = []
+            def note(cpu,access,addr,size,value,data):
+                stores.append((addr,value))
+            hook=self.cpu.hook_add(uc.UC_HOOK_MEM_WRITE,note,begin=L+8,end=L+0x13)
+            try:
+                self.points=self.reverse(active,paused)
+            finally:
+                self.cpu.hook_del(hook)
+            assert all(pair==(L+8,T2) for pair in stores)
+        else:
+            self.go(0x2d7c5c,0x2d7c60)
+            assert self.reg(9)==active
+            run(self.cpu,0x2d7c60,0x2d790c)
         self.events.append('read_active' if active else 'read_inactive')
-        run(self.cpu,0x2d7c60,0x2d790c)
         assert self.state() == (thread,before[1]+1)
         self.go(0x2d790c,0x2d7894)
         assert self.state() == before
@@ -133,7 +189,7 @@ class Trial(StreamLab):
         assert self.state() == (0,0)
         self.events.append('drop')
         paused = self.cpu.context_save()
-        self.submit(T2)
+        self.submit(T2,probe=True,paused=paused)
         assert self.owner(loop(0)) == (T1,2) and self.owner(loop(1)) == (T2,2)
         self.cpu.context_restore(paused)
         self.put(THREAD,T1)
@@ -152,7 +208,7 @@ class Trial(StreamLab):
             second = self.dispatch(1)
             self.label(1,BLOCK)
         if case == 'block_first':
-            self.submit(T2)
+            self.submit(T2,probe=True)
         power = self.enter(POWER,T1)
         self.events.append('power_lock')
         if case in ('swap_wait','mode_wait'):
@@ -172,7 +228,7 @@ class Trial(StreamLab):
             if case == 'reactivated':
                 self.go(0x2cb324,0x2cb32c,x19=1,x20=BLM)
                 self.events.append('active_again')
-            self.submit(T2)
+            self.submit(T2,probe=case=='held')
         if separate:
             self.finish(1,second)
         self.finish(0,first)
@@ -215,11 +271,14 @@ class Trial(StreamLab):
 def results(d,h):
     a,b = make_pair()
     changed,pairs = compare(a,b)
-    out,streams = {},{}
+    out,streams,contests = {},{},{}
     for case in ('block_first','swap_wait','mode_wait','reentry','held','skip',
                  'reactivated','no_reload'):
         m = Trial(d,h,dict(A=a,B=b))
         m.schedule(case)
+        if case in ('block_first','swap_wait','mode_wait','held'):
+            assert len(m.points)==(7 if case=='held' else 5)
+            contests[case]=m.points
         key = 'A' if case == 'held' else 'B'
         valid = case in ('held','no_reload')
         m.verify_samples(key,valid)
@@ -244,7 +303,7 @@ def results(d,h):
     assert diffs == {0x4800+12*i+j for i in range(N) for j in (0,4)}
     assert all(y == 0 for p,y in streams['B'] if p in diffs)
     return {'zones':N,'changed_offsets':changed,'sample_bytes_checked_per_case':SIZE,
-            'different_packed_words':len(diffs),'cases':out}
+            'different_packed_words':len(diffs),'blocked_power_attempts':contests,'cases':out}
 
 
 if __name__ == '__main__':
