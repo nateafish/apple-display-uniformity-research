@@ -53,3 +53,37 @@ UBCl 的末尾是小写 l。它的编码器有两处来自 wprecalK11p 的直接
 本次检查最近三天留存的统一日志，没有找到归属 Pro Display Calibrator 或其同包 XPC 程序的事件，不能用这些历史日志判断一次真实校准是否触发了额外重载。即使以后看到 47 的回执，也要区分原厂载荷和偏移清零的载荷。
 
 在同一版本运行 `python3 -B experiments/j604_calibration_blocks.py`。[框架检查](../experiments/j604_calibration_blocks.py)仅分析本机系统镜像的反汇编文本。已用改错目标块号的内存文本验证检查会失败，没有改程序。和[较早系统的分析](../evidence/local/2026-12-20-bcal/pza-led-route.md)分开记录。
+
+## 结束校准后，原厂加载器会送哪份块 47
+
+在 J604 的 26D5036l 上，**如果加载器读到了用户校准请求，且来源 2 成功取得这台内屏的原厂 ADCL，它会准备向块 47 提交原厂分区样本**。本机离线复验在回调前停下。若内屏接受这次重载，原有的 S3～S6 清零效果就会被原表覆盖。是否每次点“完成”都会触发、显示器能否接受，需要分别确认。
+
+### 结束校准时有两处可能恢复预设
+
+* Pro Display Calibrator 的 arm64e 方法 `-[Calibrator calibrationEnd]` 先经 0x100036e64 调用结束例程，0x10006e688 调到 SLSDisplayCalibrationEnd。应用随后检查 enablePresetSwitch 和保存的索引。开关允许且索引不为 −1 时，0x100036edc 还有一次 SLSDisplaySetActivePresetIndex 调用。
+* SkyLight 处理结束请求时，CAWSManager 的 mig_display_calibration_end 在 0x182b0d848 调用 SLCADisplay::calibration_end。开始校准时，保存区 +0xe20 的 16 字节包含位于 +0xe28 的索引。结束时若前面的恢复步骤允许且保存状态仍在，0x182ad6f2c 取回索引，0x182ad6f34 调用 ProDisplayController::set_active_preset。前一步失败可以跳过这次设置。这里的系统框架地址取自本次 dyld_info 输出。
+
+[DCP 的常规预设处理](../evidence/local/2026-12-26-bcal/bcal-preset-led.md)在 0x32fee8 检查校准状态。状态至少为 2 时，0x32ff18 发请求 3。这个判断早于 0x32ff58 对预设变化标志的检查。所以即使恢复同一个预设，只要请求确实到达这段代码，仍可能触发退出。请求 2 可以将状态设成 3，随后的请求 3 正常退出会将状态降回 1。两处主机调用不能累计成两次重载。
+
+中间缺的是本次内屏预设调用是否下达到 DCP 的常规分支。即使到达，[请求 3 还有跳过刷新的分支](../evidence/local/2026-12-26-bcal/bcal-user-exit.md)。正常刷新通过 D103 请求主机发布 IOMFBLaunchFDRUserCal。D106 可能在上电时移除这个属性。
+
+### 加载器何时决定重送原表
+
+加载器在 0x1b78 读取用户校准属性。读到真时，0x1b90 把标志保存在进程内，随后才在 0x1be8 请求关屏。0x1bec 没有先检查电源请求的返回值。0x1db4 另外读取 ADCLLoadAll，来源 2 的全量判断可直接使用之前保存的用户校准标志。正常收尾在 0x34e4 请求上电，0x34f4 才清掉这个标志。属性在读取前消失和读取后消失的后果不同。仅在事后查不到属性，无法判断这一轮是否走了全量解析。
+
+[离线复验](../experiments/j604_usercal_replay.py)用匹配本机面板的原厂 BCAL，分别执行已核对版本的 arm64e 加载器中保存标志、选择全量解析、解析 BCAL 和复制样本的指令。属性读取结果是模拟输入。来源固定为 J604 首项 2，分配器由模拟内存代替。没有执行系统调用、回调或其他来源的加载流程。
+
+| 读到 UserCal | ADCLLoadAll | 停止位置 |
+| --- | --- | --- |
+| 假 | 假 | 0xd4d0，略过块 47 |
+| 假 | 真 | 0xd480，块 47 回调前 |
+| 真 | 假 | 0xd480，块 47 回调前 |
+| 真 | 真 | 0xd480，块 47 回调前 |
+
+三个选中分支的描述符都是 288 字节、2016 区。另一个缓冲区分配 32,768 字节，实际样本为 24,192 字节，和原厂输入逐字节一致。S3～S6 共 8,064 项，8,038 项非零。这个流程会带回原偏移，未发现它能生成 Linux V3 的清零样本。[接收端仍会检查背光状态](../evidence/local/2026-12-26-bcal/bcal-receipt-conditions.md)。
+
+### 本机是否曾实际执行
+
+2026 年 12 月 27 日查询最近 30 天留存的统一日志，匹配当前镜像的仍只有 3 个启动会话、3 个加载器进程。ADCL、PRC 配置与查找表各成功 3 次。加载器的用户校准电源消息、BCAL 结果调用位置和 BCAL 文本命中均为 0。内核 6 条 UserCal 消息全部为 calling get_aft_gain。未找到校准器及其 XPC 服务日志。查询跨度不代表完整留存。当前内屏 ADCLLoadAll 为假，两个加载请求属性均未出现。
+
+在同一构建运行 `.venv/bin/python -B experiments/j604_usercal_replay.py --history`。省略 --history 可只做路径和原表对照。DCP 分支另由 bcal_preset_led_static.py 和 bcal_user_exit_static.py 核对。后续判断一次真实覆盖，要把同次用户校准结束、加载器 UserCal 电源消息、来源 2 的 BCAL 成功结果和内屏接收证据对应起来。仅有 ADCL 成功或恢复预设都不能定位块 47。
