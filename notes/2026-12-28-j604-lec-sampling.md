@@ -134,6 +134,14 @@ LAS 缓冲分配成功在背光对象 `+0x2be70` 留下 1。写表成功在 `+0x
 
 这些早期版本能核对组装方式和其他位的独立变化。J604 的实际分区输出仍需同代的寄存器字段定义或带有对应关系的分区数据。
 
+## TCON 报告中的第 2 位选择哪种背光来源
+
+当前 macOS 的 `AppleDisplayTCONControl` 中有 `TCON_LOAD_LUT_BL_CAL` 和 `TCON_LOAD_BLSLOPER`。按库里的字符串对象、键数组和取值数组重建了 344 项字典。在报告生成函数中，`84_tcon_boot_logs` 的数据交给 `decodeTCONBootLog`。这个解码函数使用该字典，键 `1032` 对应 Sloper 装载，`1054` 对应背光校准表装载，`1055` 对应亮度表装载。这些名字只说明怎样显示启动记录，没有给出表的内容或选择开关。
+
+另一个报告字段 `92_Sloper` 恰好也取第 2 位。用私有内存运行截取低 16 位和条件分支的两条指令。高位固定为合成标记，低位遍历 65,536 种取值，两路都把低 16 位原样交给 Sloper 数字格式。第 2 位为 0 的一路标注来自 TCON CMDIF，随后取 `90_USB_Backlight_Level`。为 1 的一路标注来自 SDP 包，随后取 `91_SDP_Backlight_Level`。**这个第 2 位选的是报告里的来源描述，无法拿来解释 `0x6b4010` 的第 2 位。**
+
+只检查本机库文件，按代码段和字符串段摘要固定版本。没有调用诊断方法、读取实际日志或改变背光来源。系统中有这份解码器，也不能由此认定 J604 内屏提供其中全部字段。
+
 ## 离线复核
 
 从仓库根目录运行。暂存版读取已存在的系统文件。公开版可用本地目录中的 `26B123.dcp`，也可将 `--files 路径` 换成 `--apple` 只在内存中读取固定的 Apple 发行包成员。早期对照可将三个原始成员分别放在目录的 `18E199/` 和 `21A559/` 下，使用 `j604_lec_2021.py --files 路径`。完整配置对照另需同版公开板级数据，可传 `--files 26B123.dcp J604_DVEN.im4p` 或使用下列公开来源选项。
@@ -151,4 +159,5 @@ LAS 缓冲分配成功在背光对象 `+0x2be70` 留下 1。写表成功在 `+0x
 .venv/bin/python -B experiments/j604_lec_log_tail.py --staged
 .venv/bin/python -B experiments/j604_lec_log_tail.py --files 路径
 .venv/bin/python -B experiments/j604_lec_2021.py --apple
+.venv/bin/python -B experiments/j604_lec_tcon_labels.py
 ```
