@@ -36,10 +36,13 @@ class PipeGain(Gain):
         assert m.get(P+0x1C8) == USER and m.get(USER+8) == P and m.get(USER+0x18) == 1
 
 
-def normal(m):
+def normal(m, on_pending=None):
     assert target(m) and m.get(P+0x3F61, 'B') == 1
     m.go(0x30BA04, 0x30BA28)
     caller = m.cpu.context_save()
+    if on_pending:
+        on_pending()
+        m.cpu.context_restore(caller)
     # Deferred request handled while the caller waits. Model successful
     # APT and other callbacks. Follow both intermediate mode stores.
     m.go(0x30F4AC, 0x30F52C, x0=P, x1=BUS, sp=S-0x200)
