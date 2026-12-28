@@ -228,11 +228,11 @@ def step(row, state, out, count, extra):
     save(state, dst, value, count)
 
 
-def trace(data, a, b, count, linear=False, extra=()):
+def trace(data, a, b, count, linear=False, extra=(), *, entries=None, branch=None):
     """Follow both conditional arms. Allow one back edge, not an arbitrary loop."""
     code = list(instructions(data, a, b))
     assert len(code) == (b-a)//4
-    out, queued = set(), {}
+    out, queued = set(), dict(entries or {})
     for iteration in range(1 if linear else 2):
         state, back = None, {}
         for row in code:
@@ -240,7 +240,7 @@ def trace(data, a, b, count, linear=False, extra=()):
             if pc in queued:
                 state = merge(state, queued.pop(pc), count)
             if state is None:
-                if iteration:
+                if iteration or entries is not None:
                     continue
                 # Unknown inputs after a gap. This includes indirect case labels.
                 state = {}
@@ -255,8 +255,11 @@ def trace(data, a, b, count, linear=False, extra=()):
                     elif not iteration:
                         back[target] = merge(back.get(target), state, count)
                         count["back"] += 1
-                elif not iteration:
-                    count["outside"] += 1
+                else:
+                    if not iteration:
+                        count["outside"] += 1
+                    if branch is not None:
+                        branch(pc, op, target, state)
             if (not linear and op in ENDS) or op.startswith("ret"):
                 state = None
         if not back:
