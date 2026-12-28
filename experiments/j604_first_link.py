@@ -201,4 +201,6 @@ def audit():
 
 
 if __name__ == '__main__':
+    if not __debug__:
+        raise SystemExit('Assertions required')
     print(json.dumps(audit(), indent=2))
