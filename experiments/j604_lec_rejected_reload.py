@@ -73,9 +73,9 @@ def send(t, req, active):
     put(m, ACTIVE, "B", 0)
 
 
-def packed(t, *, good, complete):
+def packed(t, *, good, complete, attached=False):
     assert get(t.m, VALID, "B") == (int(good),)
-    assert get(t.m, EXT+0x6e0, "B") == (0,)  # default row-crosstalk path
+    assert get(t.m, EXT+0x6e0, "B") == (int(attached),)
     t.port.zero = False
     for buf in (t.outputs, t.source_writes, t.calls, t.port.reads, t.stat_reads):
         buf.clear()
