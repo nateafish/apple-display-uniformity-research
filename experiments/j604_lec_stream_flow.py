@@ -129,7 +129,7 @@ def merge(left, right, count):
     return out
 
 
-def mark(out, pc, op, value, kind, count):
+def mark(out, pc, op, value, kind, count, extra):
     for v, flags in value:
         if flags & WIDE:
             count["wide_"+kind] += 1
@@ -137,19 +137,19 @@ def mark(out, pc, op, value, kind, count):
         if flags & PC:
             continue
         base = v & ~BIAS
-        if base == CTRL or base == AXIS or AH <= base < AH+32 or (
+        if base in extra or base == CTRL or base == AXIS or AH <= base < AH+32 or (
                 OFFSET[0] <= base < OFFSET[1] or GAIN[0] <= base < GAIN[1]):
             out.add((pc, op, v, flags, kind))
 
 
-def step(row, state, out, count):
+def step(row, state, out, count, extra):
     p, op, f, text = row
     dst = f[0]
     if op in CALLS:
         for j in range(8):
             reg = "r"+str(j)
             if reg in state:
-                mark(out, p, op, state[reg], reg, count)
+                mark(out, p, op, state[reg], reg, count, extra)
         for j in range(19):
             state.pop("r"+str(j), None)
         return
@@ -157,11 +157,11 @@ def step(row, state, out, count):
         return
     if op.startswith(("ld", "st")) and "[" in text:
         mem, rel = address(state, f)
-        mark(out, p, op, rel, "memory", count)
+        mark(out, p, op, rel, "memory", count, extra)
         pair = op.startswith(("ldp", "stp"))
         width = 8 if text.startswith("x") else 4
         if pair:
-            mark(out, p, op, add(rel, {(width, 0)}), "pair", count)
+            mark(out, p, op, add(rel, {(width, 0)}), "pair", count, extra)
         is_stack = mem[0] == "sp" and (len(mem) == 1 or mem[1].startswith("#"))
         adjust = text.endswith("!") or "]," in text
         offset = 0 if len(mem) == 1 or not mem[1].startswith("#") else num(mem[1])
@@ -228,7 +228,7 @@ def step(row, state, out, count):
     save(state, dst, value, count)
 
 
-def trace(data, a, b, count, linear=False):
+def trace(data, a, b, count, linear=False, extra=()):
     """Follow both conditional arms. Allow one back edge, not an arbitrary loop."""
     code = list(instructions(data, a, b))
     assert len(code) == (b-a)//4
@@ -244,7 +244,7 @@ def trace(data, a, b, count, linear=False):
                     continue
                 # Unknown inputs after a gap. This includes indirect case labels.
                 state = {}
-            step(row, state, out, count)
+            step(row, state, out, count, extra)
             if not linear and (op == "b" or op in COND or op.startswith("b.")):
                 target = num(fields[-1])
                 if a <= target < b:
@@ -265,14 +265,14 @@ def trace(data, a, b, count, linear=False):
     return out
 
 
-def scan(data, linear=False, full=False):
+def scan(data, linear=False, full=False, extra=()):
     offset, code = span(data)
     count, hits = Counter(), set()
     for a, b, seeds in segments(code, full):
         count["segments"] += 1
         count["instructions"] += (b-a)//4
         count["terms"] += seeds
-        for p, op, v, f, k in trace(code, a, b, count, linear):
+        for p, op, v, f, k in trace(code, a, b, count, linear, extra):
             hits.add((p+offset, op, v, f, k))
     return sorted(hits), count
 
@@ -366,7 +366,10 @@ def verify(raw, hits):
     return family.verify(data, CTRL, sites, calls)
 
 
-def audit(modern, full=True):
+def audit(modern, full=True, *, additional=None):
+    extra_scans = {}
+    if additional is not None:
+        assert full and set(additional) == set(modern)
     assert set(modern) == set(EARLY) | set(LATE)
     stats, counts, totals = Counter(), Counter(), Counter()
     wanted = Counter({("ldr", "ctrl"): 2, ("str", "ctrl"): 3,
@@ -379,8 +382,11 @@ def audit(modern, full=True):
         selected = locations(hits)
         assert Counter((op, role) for p, op, role in selected) == wanted
         if full:
-            all_hits, entire = scan(raw, full=True)
-            assert all_hits == hits
+            extra = additional[name] if additional is not None else ()
+            all_hits, entire = scan(raw, full=True, extra=extra)
+            assert [hit for hit in all_hits if hit[2] & ~BIAS not in extra] == hits
+            if extra:
+                extra_scans[name] = all_hits, entire
             assert not any(key.startswith("wide_") for key in entire)
             totals.update(entire)
         ordered, _ = scan(raw, linear=True)
@@ -402,6 +408,7 @@ def audit(modern, full=True):
         print("All ranges:", dict(totals))
     print("Control replays:", dict(stats))
     print("No additional separate selector at the constant terms tracked here.")
+    return extra_scans
 
 
 if __name__ == "__main__":
