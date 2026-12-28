@@ -1,0 +1,331 @@
+{
+  "build": "26D5036l",
+  "recorded_bytes_persisted": 0,
+  "actual_ean_overwrite_behavior": null,
+  "actual_display_output": null,
+  "imposed_stopped_before_factory": true,
+  "retained_complete_tail_bytes": 24436,
+  "save_and_exit": [
+    {
+      "save_bytes": 137720,
+      "saved_47": 1,
+      "reloaded_47_sources": [
+        2,
+        4
+      ],
+      "repacks": [
+        "B",
+        "B"
+      ]
+    },
+    {
+      "save_bytes": 113284,
+      "saved_47": 0,
+      "reloaded_47_sources": [
+        2
+      ],
+      "repacks": [
+        "B",
+        "A"
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "case": "ordinary",
+      "returned": 113284,
+      "normal": {
+        "verified": true,
+        "consumed": 113284,
+        "unused": 0,
+        "calls": 75,
+        "source4_47": 0,
+        "sources47": []
+      },
+      "usercal": {
+        "verified": true,
+        "consumed": 113284,
+        "unused": 0,
+        "calls": 75,
+        "source4_47": 0,
+        "sources47": [
+          2
+        ]
+      },
+      "gain": {
+        "route": "replayed",
+        "parser_bytes": 113284,
+        "calls": 75,
+        "calls47": 0,
+        "statuses47": []
+      }
+    },
+    {
+      "case": "ordinary",
+      "returned": 114688,
+      "normal": {
+        "verified": true,
+        "consumed": 113284,
+        "unused": 1404,
+        "calls": 75,
+        "source4_47": 0,
+        "sources47": []
+      },
+      "usercal": {
+        "verified": true,
+        "consumed": 113284,
+        "unused": 1404,
+        "calls": 75,
+        "source4_47": 0,
+        "sources47": [
+          2
+        ]
+      },
+      "gain": {
+        "route": "replayed",
+        "parser_bytes": 113284,
+        "calls": 75,
+        "calls47": 0,
+        "statuses47": []
+      }
+    },
+    {
+      "case": "ordinary",
+      "returned": 137720,
+      "normal": {
+        "verified": true,
+        "consumed": 113284,
+        "unused": 24436,
+        "calls": 75,
+        "source4_47": 0,
+        "sources47": []
+      },
+      "usercal": {
+        "verified": true,
+        "consumed": 113284,
+        "unused": 24436,
+        "calls": 75,
+        "source4_47": 0,
+        "sources47": [
+          2
+        ]
+      },
+      "gain": {
+        "route": "replayed",
+        "parser_bytes": 113284,
+        "calls": 75,
+        "calls47": 0,
+        "statuses47": []
+      }
+    },
+    {
+      "case": "ordinary",
+      "returned": 139264,
+      "normal": {
+        "verified": true,
+        "consumed": 113284,
+        "unused": 25980,
+        "calls": 75,
+        "source4_47": 0,
+        "sources47": []
+      },
+      "usercal": {
+        "verified": true,
+        "consumed": 113284,
+        "unused": 25980,
+        "calls": 75,
+        "source4_47": 0,
+        "sources47": [
+          2
+        ]
+      },
+      "gain": {
+        "route": "replayed",
+        "parser_bytes": 113284,
+        "calls": 75,
+        "calls47": 0,
+        "statuses47": []
+      }
+    },
+    {
+      "case": "mixed_B",
+      "returned": 137720,
+      "normal": {
+        "verified": true,
+        "consumed": 137720,
+        "unused": 0,
+        "calls": 75,
+        "source4_47": 0,
+        "sources47": []
+      },
+      "usercal": {
+        "verified": true,
+        "consumed": 137720,
+        "unused": 0,
+        "calls": 76,
+        "source4_47": 1,
+        "sources47": [
+          2,
+          4
+        ]
+      },
+      "gain": {
+        "route": "replayed",
+        "parser_bytes": 137720,
+        "calls": 76,
+        "calls47": 1,
+        "statuses47": [
+          0
+        ]
+      }
+    },
+    {
+      "case": "mixed_B",
+      "returned": 139264,
+      "normal": {
+        "verified": true,
+        "consumed": 137720,
+        "unused": 1544,
+        "calls": 75,
+        "source4_47": 0,
+        "sources47": []
+      },
+      "usercal": {
+        "verified": true,
+        "consumed": 137720,
+        "unused": 1544,
+        "calls": 76,
+        "source4_47": 1,
+        "sources47": [
+          2,
+          4
+        ]
+      },
+      "gain": {
+        "route": "replayed",
+        "parser_bytes": 137720,
+        "calls": 76,
+        "calls47": 1,
+        "statuses47": [
+          0
+        ]
+      }
+    },
+    {
+      "case": "short_over_B",
+      "returned": 113284,
+      "normal": {
+        "verified": true,
+        "consumed": 113284,
+        "unused": 0,
+        "calls": 75,
+        "source4_47": 0,
+        "sources47": []
+      },
+      "usercal": {
+        "verified": true,
+        "consumed": 113284,
+        "unused": 0,
+        "calls": 75,
+        "source4_47": 0,
+        "sources47": [
+          2
+        ]
+      },
+      "gain": {
+        "route": "replayed",
+        "parser_bytes": 113284,
+        "calls": 75,
+        "calls47": 0,
+        "statuses47": []
+      }
+    },
+    {
+      "case": "short_over_B",
+      "returned": 114688,
+      "normal": {
+        "verified": true,
+        "consumed": 113284,
+        "unused": 1404,
+        "calls": 75,
+        "source4_47": 0,
+        "sources47": []
+      },
+      "usercal": {
+        "verified": true,
+        "consumed": 113284,
+        "unused": 1404,
+        "calls": 75,
+        "source4_47": 0,
+        "sources47": [
+          2
+        ]
+      },
+      "gain": {
+        "route": "replayed",
+        "parser_bytes": 113284,
+        "calls": 75,
+        "calls47": 0,
+        "statuses47": []
+      }
+    },
+    {
+      "case": "short_over_B",
+      "returned": 137720,
+      "normal": {
+        "verified": true,
+        "consumed": 113284,
+        "unused": 24436,
+        "calls": 75,
+        "source4_47": 0,
+        "sources47": []
+      },
+      "usercal": {
+        "verified": true,
+        "consumed": 113284,
+        "unused": 24436,
+        "calls": 75,
+        "source4_47": 0,
+        "sources47": [
+          2
+        ]
+      },
+      "gain": {
+        "route": "replayed",
+        "parser_bytes": 113284,
+        "calls": 75,
+        "calls47": 0,
+        "statuses47": []
+      }
+    },
+    {
+      "case": "short_over_B",
+      "returned": 139264,
+      "normal": {
+        "verified": true,
+        "consumed": 113284,
+        "unused": 25980,
+        "calls": 75,
+        "source4_47": 0,
+        "sources47": []
+      },
+      "usercal": {
+        "verified": true,
+        "consumed": 113284,
+        "unused": 25980,
+        "calls": 75,
+        "source4_47": 0,
+        "sources47": [
+          2
+        ]
+      },
+      "gain": {
+        "route": "replayed",
+        "parser_bytes": 113284,
+        "calls": 75,
+        "calls47": 0,
+        "statuses47": []
+      }
+    }
+  ]
+}

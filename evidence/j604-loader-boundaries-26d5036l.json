@@ -1,0 +1,125 @@
+{
+  "version": "26D5036l",
+  "total": 183,
+  "groups": [
+    {
+      "record": "B",
+      "replies": [
+        "success",
+        "success"
+      ],
+      "repacked": "B",
+      "count": 1
+    },
+    {
+      "record": "B",
+      "replies": [
+        "failure",
+        "success"
+      ],
+      "repacked": "B",
+      "count": 99
+    },
+    {
+      "record": "B",
+      "replies": [
+        "failure",
+        "failure"
+      ],
+      "repacked": null,
+      "count": 74
+    },
+    {
+      "record": "A",
+      "replies": [
+        "success",
+        "success"
+      ],
+      "repacked": "A",
+      "count": 1
+    },
+    {
+      "record": "A",
+      "replies": [
+        "failure",
+        "success"
+      ],
+      "repacked": "A",
+      "count": 2
+    },
+    {
+      "record": "A",
+      "replies": [
+        "failure",
+        "failure"
+      ],
+      "repacked": null,
+      "count": 2
+    },
+    {
+      "record": "ordinary",
+      "replies": [
+        "success"
+      ],
+      "repacked": "A",
+      "count": 1
+    },
+    {
+      "record": "ordinary",
+      "replies": [
+        "failure"
+      ],
+      "repacked": null,
+      "count": 3
+    }
+  ],
+  "follow_up": [
+    {
+      "after": 0,
+      "action": "keep",
+      "next_pack": "B",
+      "stats_changed": 0
+    },
+    {
+      "after": 1,
+      "action": "restore_A",
+      "next_pack": "A",
+      "stats_changed": 2
+    },
+    {
+      "after": 99,
+      "action": "late_A",
+      "next_pack": "A",
+      "stats_changed": 2
+    }
+  ],
+  "actual_schedule": null,
+  "panel_readback": null,
+  "optical_measurement": null,
+  "baseline": "60c19b69154d8f5581f9bdc79da05aee1f5634fd",
+  "source": "Offline, emulated power worker. Ordinal cuts, not elapsed times or frequencies.",
+  "log_contrasts": {
+    "synthetic_only": true,
+    "distinct_marker_sequences": 5,
+    "when_user_success_missing": [
+      {
+        "factory_reply": "success",
+        "ordinary_output": "A",
+        "mixed_B_output": "B",
+        "last_visible_if_user_reply_missing": {
+          "source": "factory",
+          "result": "success"
+        }
+      },
+      {
+        "factory_reply": "failure",
+        "ordinary_output": null,
+        "mixed_B_output": "B",
+        "last_visible_if_user_reply_missing": {
+          "source": "factory",
+          "result": "failure"
+        }
+      }
+    ]
+  }
+}

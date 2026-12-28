@@ -1,0 +1,152 @@
+{
+  "host": {
+    "pairs": [
+      {
+        "phase": "normal_launch",
+        "blocks": 169,
+        "block47_positions": [],
+        "validity_writes": [],
+        "changed_stats": null
+      },
+      {
+        "phase": "before_A",
+        "blocks": 173,
+        "block47_positions": [
+          1,
+          100
+        ],
+        "validity_writes": [
+          0,
+          1,
+          0,
+          1
+        ],
+        "changed_stats": [
+          0,
+          1
+        ]
+      },
+      {
+        "phase": "after_100",
+        "blocks": 173,
+        "block47_positions": [
+          1,
+          100
+        ],
+        "validity_writes": [
+          0,
+          0,
+          1
+        ],
+        "changed_stats": [
+          0,
+          1
+        ]
+      },
+      {
+        "phase": "after_user_47",
+        "blocks": 173,
+        "block47_positions": [
+          1,
+          100
+        ],
+        "validity_writes": [
+          0,
+          0
+        ],
+        "changed_stats": null
+      }
+    ],
+    "identical_headers_and_scalars": true,
+    "identical_prc": true,
+    "host_blocks_54_55": 0,
+    "changed_samples": 8038
+  },
+  "receiver": [
+    {
+      "table": "A",
+      "active": false,
+      "synthetic_group_complete": 0,
+      "status": "0x0",
+      "control": "0x1107c",
+      "limit": 20646,
+      "zone_writes": 26208
+    },
+    {
+      "table": "A",
+      "active": false,
+      "synthetic_group_complete": 1,
+      "status": "0x0",
+      "control": "0x11107c",
+      "limit": 20646,
+      "zone_writes": 26208
+    },
+    {
+      "table": "A",
+      "active": true,
+      "synthetic_group_complete": 0,
+      "status": "0x8000000b",
+      "control": "0x11040",
+      "limit": 13860,
+      "zone_writes": 0
+    },
+    {
+      "table": "A",
+      "active": true,
+      "synthetic_group_complete": 1,
+      "status": "0x8000000b",
+      "control": "0x111040",
+      "limit": 13860,
+      "zone_writes": 0
+    },
+    {
+      "table": "B",
+      "active": false,
+      "synthetic_group_complete": 0,
+      "status": "0x0",
+      "control": "0x1107c",
+      "limit": 20646,
+      "zone_writes": 26208
+    },
+    {
+      "table": "B",
+      "active": false,
+      "synthetic_group_complete": 1,
+      "status": "0x0",
+      "control": "0x11107c",
+      "limit": 20646,
+      "zone_writes": 26208
+    },
+    {
+      "table": "B",
+      "active": true,
+      "synthetic_group_complete": 0,
+      "status": "0x8000000b",
+      "control": "0x11040",
+      "limit": 13860,
+      "zone_writes": 0
+    },
+    {
+      "table": "B",
+      "active": true,
+      "synthetic_group_complete": 1,
+      "status": "0x8000000b",
+      "control": "0x111040",
+      "limit": 13860,
+      "zone_writes": 0
+    }
+  ],
+  "lcd": {
+    "version": "26D5036l",
+    "steps": 2080,
+    "selected": 1040,
+    "skipped": 1040,
+    "gate": 1,
+    "block": 0,
+    "late_bit20_flip_in_half": true
+  },
+  "hardware_latch": null,
+  "real_lus_rows": null,
+  "photometry": null,
+  "dynamic_dimming": null
+}
