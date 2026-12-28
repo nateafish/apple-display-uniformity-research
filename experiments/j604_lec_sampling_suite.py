@@ -17,7 +17,7 @@ from time import monotonic
 
 import j604_lec_ah_windows as windows
 from j604_lec_staged import STAGED
-from j604_linux_lus_check import REFERENCE, VENDOR, apple
+from j604_linux_lus_check import REFERENCE, TOOLS, VENDOR, apple
 
 SECOND = "t8132dcp.im4p"
 PER_IMAGE = ("writeback_rows", "pending_las", "las_luts", "lac_feedback", "log_tail")
@@ -34,7 +34,7 @@ def audit(primary, vendor, second=None, *, family=None, labels=False):
     assert sha256(primary).hexdigest() == REFERENCE
     assert sha384(vendor).hexdigest() == VENDOR
     if family is not None:
-        modern, earlier = family
+        modern, earlier, newer = family
         assert modern["26B123"] == primary
         if second is not None:
             assert second == modern[SECOND]
@@ -79,8 +79,10 @@ def audit(primary, vendor, second=None, *, family=None, labels=False):
         for name in ("thumb_paths", "lus_poll", "decode_family", "segment_branches", "trace_slots"):
             run(name, modern)
         run("dimension_calls", modern, vendor)
+        run("blts_sources", primary, vendor, second, newer)
+        run("blts_history", primary, vendor, second)
     expected = (1+int(second is not None))*(len(PER_IMAGE)+len(WITH_VENDOR))
-    expected += len(PRIMARY)+len(PAIR)+2*int(labels)+14*int(family is not None)
+    expected += len(PRIMARY)+len(PAIR)+2*int(labels)+16*int(family is not None)
     assert len(done) == expected
     print("PASS", len(done), "audit calls,", len(set(done)), "distinct checks,",
           round(monotonic()-started, 1), "seconds. No panel I/O.")
@@ -135,7 +137,11 @@ def main():
                   for name in (*windows.EARLY, *windows.LATE)}
         earlier = [member(Path(row[1]).name, windows.old.source, row)[1]
                    for row in windows.old.ENTRIES]
-        family = modern, earlier
+        if root is None:
+            newer, _ = read_source("26D5036g", TOOLS["identify"], "26D5036g")
+        else:
+            newer = (root/"26D5036g.dven").read_bytes()
+        family = modern, earlier, newer
     audit(primary, vendor, second, family=family, labels=args.host_labels)
 
 
