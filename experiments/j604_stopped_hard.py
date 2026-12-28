@@ -21,6 +21,7 @@ from j604_first_repeat import (AP, BLM, CTRL, D, HARD, HOST_SP, KC, Lab, P, REPL
                                STACK, T1, THREAD, TIME, begin, check as repeat_check,
                                finish, fixture, receive, schedule, worker)
 from j604_first_reset import ACK
+from j604_loader_power import OUT
 
 DEVICE, MODE, PENDING = D+0x6139, P+0x3EB0, D+0x4288
 MESSAGE = AP+0x8000  # Separate from USER, which also exists in this combined fixture.
@@ -34,6 +35,7 @@ def check(lab):
     for table, off, target, tag in (
         (MAIN, 0x588, 0x26275C, 0x982B), (MAIN, 0x5A0, 0x26274C, 0x2C79),
         (MAIN, 0x908, 0x261994, 0xF43D), (SECONDARY, 0xC0, 0x301BAC, 0x72E0),
+        (SECONDARY, 0x8B0, 0x2FD2DC, 0x4577),
         (DISPLAY, 0x388, 0x297424, 0x8332), (DISPLAY, 0x380, 0x2975A4, 0x52F6),
         (MAIN, 0x40, 0x31E888, 0x3679)):
         slot(d, table, off, target, tag)
@@ -54,11 +56,17 @@ def check(lab):
 def ready(lab):
     pipe, gain = fixture(lab, 1)
     m = pipe.m
-    for pg in (0xAE69000, 0x262000, 0x301000, 0x284000, 0x31E000, 0x332000):
+    for pg in (0xAE69000, 0x262000, 0x301000, 0x284000, 0x31E000, 0x332000, 0x29E000):
         if not any(a <= pg <= b for a, b, _ in m.cpu.mem_regions()):
             data, base = (lab.host, KC) if pg > KC else (lab.d, 0)
             m.cpu.mem_map(pg, 4096, uc.UC_PROT_READ | uc.UC_PROT_EXEC)
             m.cpu.mem_write(pg, data[pg-base:pg-base+4096])
+    # Continue on the full output bank. Carry over the two HAL pages from
+    # the initial, sparse timing fixture without changing any zone words.
+    for off in (0x824000, 0x840000):
+        m.cpu.mem_map(OUT+off, 4096, uc.UC_PROT_READ | uc.UC_PROT_WRITE)
+        m.cpu.mem_write(OUT+off, bytes(m.cpu.mem_read(m.get(BUS)+off, 4096)))
+    m.put(BUS, OUT)
     m.put(DEVICE, 1, 'B')
     assert power(m) == (1, 1, 1, 1, 1, 4, 2, 1)
     assert m.valid and not m.mask() and not m.get(PENDING)
@@ -147,8 +155,8 @@ def stop(pipe, gain):
     ctx = m.cpu.context_save()
     m.go(0x31EA00, 0x31EA20, x19=P, x20=BUS)
     assert (m.reg(21), m.reg(0)) == (22, BLM)
-    # Selected BLM module only. Model successful notification and completion.
-    m.go(0x2CA888, 0x2CA8C0, x0=0, x19=BLM)
+    # The last successful enable already cleared the quiesce flag.
+    assert not m.get(ACK, 'B')
     m.go(0x2D81F4, 0x2D8274, x0=1, x19=BLM, x20=BUS)
     assert m.mask() == 0x1FB
     mode(m, 4, 0)
@@ -190,9 +198,16 @@ def stop(pipe, gain):
     m.go(0x262CF8, 0x262D08, x0=obj)
     assert (m.reg(0), m.reg(1), m.reg(2)) == (BLM, BUS, 0)
     m.go(0x2CA6A4, 0x2CA6E8, sp=S, lr=0x262D24)
-    m.go(0x2CA6EC, 0x2CA7A8, x0=1)
-    m.go(0x2CA7C0, 0x2CA750, x0=0)
-    m.go(0x2CA754, 0x2CB234)
+    if m.get(BLM+0x2C3A0, 'B') & 1:
+        m.go(0x2CA6EC, 0x2CA750, x0=1)
+    else:
+        m.go(0x2CA6EC, 0x2CA7A8, x0=1)
+        m.go(0x2CA7C0, 0x2CA750, x0=0)
+    m.go(0x2CA750, 0x2CB580)
+    assert m.reg(0) == P+0x10
+    m.go(0x2CB598, 0x2CB5B0)
+    m.go(0x2FD2DC, 0x2CB234, lr=0x2CB5B8)
+    assert m.reg(0) == HAL
     m.go(0x2CB244, 0x2CB250)
     m.go(0x2B1ED4, 0x2B1F60, lr=0x2CB258)
     m.go(0x2B1F68, 0x2B1F78)

@@ -156,7 +156,7 @@ def controller(m):
     assert m.get(HAL+0x28, 'I') == 0x7A4000
 
 
-def timings(m, feature, pcc, *, changed, video):
+def timings(m, feature, pcc, *, changed, video, on_stats=None):
     # Enter the standard timing request. check() separately covers both
     # exits and the common call beyond the omitted options and waits.
     m.go(0x27F904, 0x27F918, x0=D, x1=1)
@@ -189,7 +189,7 @@ def timings(m, feature, pcc, *, changed, video):
     m.cpu.context_restore(saved)
     m.go(0x262DB8, 0x262DCC, x0=obj)
     assert (m.reg(0), m.reg(1), m.reg(2)) == (BLM, BUS, 1)
-    return enable(m, eligible=bool(obj), pcc=pcc)
+    return enable(m, eligible=bool(obj), pcc=pcc, on_stats=on_stats)
 
 
 def target(m):

@@ -68,7 +68,7 @@ def power(m, mode, ret):
     m.cpu.ctl_flush_tb()
     run(m.cpu, 0x2B1838, ret, lr=0x2B1F7C)
     assert m.get(HAL+0x48, 'I') == mode and m.get(ACTIVE, 'B') == 0
-    assert m.get(RAM+0x824028, 'I') == {1: 0x12, 2: 0x10}[mode]
+    assert m.get(m.get(BUS)+0x824028, 'I') == {1: 0x12, 2: 0x10}[mode]
 
 
 def program(m, events):
@@ -88,7 +88,8 @@ def program(m, events):
         events.append(('imem', 'dmem')[i])
         # Omit the payload copies. Check the actual call to transfer words.
         m.go(0x2B1D34, 0x2B1D60)
-        assert [m.reg(j) for j in range(6)] == [RAM, 0, (0x724000, 0x7A4000)[i], scratch, n//4, 1]
+        assert [m.reg(j) for j in range(6)] == [m.get(BUS), 0, (0x724000, 0x7A4000)[i],
+                                               scratch, n//4, 1]
         pc = 0x2B1D6C  # after transfer and free
     m.go(pc, 0x2CB1E4)
     assert m.reg(0) == 0 and m.get(ACTIVE, 'B') == 0
@@ -124,7 +125,7 @@ def trial(d, *, active=False, resume=False, eligible=True, skip=False, failed=Fa
                 receiver='reject' if value else 'examine_header')
 
 
-def enable(m, *, eligible=True, failed=False, pcc=0):
+def enable(m, *, eligible=True, failed=False, pcc=0, on_stats=None):
     active = m.get(ACTIVE, 'B') & 1
     resume = m.get(BLM+0x2C3A0, 'B') & 1
     skip = m.get(BLM+0x27F7E, 'B') & 1
@@ -136,13 +137,13 @@ def enable(m, *, eligible=True, failed=False, pcc=0):
 
     hook = m.cpu.hook_add(uc.UC_HOOK_MEM_WRITE, latch, begin=ACTIVE, end=ACTIVE)
     try:
-        run_enable(m, eligible, active, resume, skip, failed, pcc, events)
+        run_enable(m, eligible, active, resume, skip, failed, pcc, events, on_stats)
     finally:
         m.cpu.hook_del(hook)
     return events
 
 
-def run_enable(m, eligible, active, resume, skip, failed, pcc, events):
+def run_enable(m, eligible, active, resume, skip, failed, pcc, events, on_stats=None):
     m.go(0x2CA6A4, 0x2CA6E8, x0=BLM, x1=BUS, x2=1, sp=S, lr=0x262DE4)
     if not eligible:
         m.go(0x2CA6EC, 0x2CA944, x0=0)
@@ -176,7 +177,13 @@ def run_enable(m, eligible, active, resume, skip, failed, pcc, events):
                 program(m, events)
                 m.go(0x2CB1E4, 0x2CB27C)
                 m.go(0x2CB280, 0x2CB28C, x0=1)
-                # Model successful stats calculation and mailbox work.
+                # Optionally exercise the sample-dependent statistics here.
+                if on_stats:
+                    assert (m.reg(0), m.reg(1)) == (BLM, BUS)
+                    saved = m.cpu.context_save()
+                    on_stats(m)
+                    m.cpu.context_restore(saved)
+                # Model successful mailbox work.
                 m.go(0x2CB290, 0x2CB2E8)
                 m.go(0x2CB2EC, 0x2CB2F4)
                 m.go(0x2CB2F8, 0x2CB314)

@@ -99,7 +99,8 @@ class Power(Panel):
         assert not self.get(P+0x268, 'B')
         return trace
 
-    def step(self, pc, skip=0):
+    def step(self, pc, skip=0, *, stream=STREAM):
+        assert self.get(stream) == OUT
         trace = []
         before = self.zones()
 
@@ -109,7 +110,7 @@ class Power(Panel):
 
         hook = self.cpu.hook_add(uc.UC_HOOK_MEM_WRITE, write, begin=OUT, end=OUT+0x7B5FFF)
         try:
-            run(self.cpu, pc, END, x0=BLM, x1=STREAM, x2=skip, sp=STACK, lr=END)
+            run(self.cpu, pc, END, x0=BLM, x1=stream, x2=skip, sp=STACK, lr=END)
         finally:
             self.cpu.hook_del(hook)
         packed = [(p, x) for p, x in trace if p in SLOTS]
