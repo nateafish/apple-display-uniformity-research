@@ -67,13 +67,16 @@ class Lane:
             m.mem_map(a, n, uc.UC_PROT_READ | uc.UC_PROT_WRITE)
         self.start, self.table = RAM+start, table
         self.events = []
-        for a, n in self.regions[2:]:
-            m.hook_add(uc.UC_HOOK_MEM_READ | uc.UC_HOOK_MEM_WRITE, self.record,
-                       begin=a, end=a+n-1)
+        for a, n, hooks in self.trace_ranges():
+            m.hook_add(hooks, self.record, begin=a, end=a+n-1)
         self.history = []
         m.hook_add(uc.UC_HOOK_MEM_WRITE, self.record_history,
                    begin=RAM+0x3000, end=RAM+0x632F)
         self.ctx = m.context_save()
+
+    def trace_ranges(self):
+        for a, n in self.regions[2:]:
+            yield a, n, uc.UC_HOOK_MEM_READ | uc.UC_HOOK_MEM_WRITE
 
     def record_history(self, cpu, kind, addr, n, v, _):
         self.history.append((addr, n, v))

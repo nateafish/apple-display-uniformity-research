@@ -19,7 +19,8 @@ from j604_lec_bank_events import (
     WINDOWS, Series, expected, get,
 )
 from j604_lec_geometry_packets import SAVED
-from j604_lec_packet_lanes import SPI
+from j604_lec_packet_lanes import CODE, GAP, READ, SPI, WRITE
+from j604_lec_lus_poll import FIRST, REQUEST, SECOND
 from j604_lec_pending_las import CMD, MODE
 
 
@@ -65,9 +66,22 @@ def selections(raw, vendor, group):
 
 
 class Session(Series):
+    def trace_ranges(self):
+        # See j604_lec_lus_poll. In Unicorn 2.1.4 a read callback at the
+        # second status alters the loop. Observe that load by PC instead.
+        for a, n, hooks in super().trace_ranges():
+            if a == PORT:
+                yield a, SECOND-a, hooks
+                yield SECOND, 4, uc.UC_HOOK_MEM_WRITE
+                yield SECOND+4, a+n-SECOND-4, hooks
+            else:
+                yield a, n, hooks
+
     def __init__(self, raw):
         super().__init__(raw)
         m = self.cpu
+        site = CODE+GAP+0x28aa
+        m.hook_add(uc.UC_HOOK_CODE, self.second, begin=site, end=site)
         self.cache_updates = []
         self.ready_reads = set()
         for base, size in ((0x40710000, 8192), (0x50000000, 4096), (0x50004000, 4096),
@@ -76,6 +90,17 @@ class Session(Series):
         for p in POLLS:
             m.hook_add(uc.UC_HOOK_MEM_READ, self.ready, begin=p, end=p+3)
         m.hook_add(uc.UC_HOOK_MEM_WRITE, self.cached, begin=SAVED_BIT, end=SAVED_BIT)
+
+    def second(self, *_):
+        self.events.append((READ, SECOND, 4, None))
+
+    def scheduler(self, enable):
+        start = len(self.events)
+        self.go(0x63ce)
+        polls = [e for e in self.events[start:] if e[1] in (FIRST, SECOND, REQUEST)]
+        expected = [(WRITE, REQUEST, 4, 0x10100), (READ, FIRST, 4, None),
+                    (READ, SECOND, 4, None)]
+        assert polls == expected*(2*enable), polls
 
     def ready(self, cpu, kind, addr, n, v, _):
         # Both status polls are in private RAM. Give each a ready input.
@@ -98,8 +123,8 @@ class Session(Series):
         w(CTRL, first)
         self.ready_reads.clear()
         self.cache_updates.clear()
-        self.go(0x63ce)
         previous = first >> 20 & 1
+        self.scheduler(previous)
         assert get(m, MODE, "I") == (2,)
         assert self.cache_updates == [0, previous] and self.ready_reads == set(POLLS)
         self.cache_updates.clear()
@@ -115,7 +140,8 @@ class Session(Series):
                 if resume:
                     m.mem_write(RAM+0x8413, bytes([1]))
             w(CMD, ENABLED | (requested << 11) | (int(resume) << 18))
-            self.go(0x63ce)
+            poll = (current >> 20 & 1) if route == (0, 2) else previous
+            self.scheduler(poll if requested == 2 and len(route) > 1 else 0)
             assert get(m, MODE, "I") == (requested,)
         now = current >> 20 & 1
         stored = now if route[0] == 0 else previous
@@ -193,10 +219,10 @@ class Session(Series):
                         *get(self.cpu, self.state+0x148, "2H"))
 
 
-def audit(raw, vendor):
+def audit(raw, vendor, *, factory=Session):
     assert sha256(raw).hexdigest() == replay.REFERENCE
     assert sha384(vendor).hexdigest() == replay.VENDOR
-    model = Session(raw)
+    model = factory(raw)
     count = 0
     changed = Counter()
     for group in (0, 2):
