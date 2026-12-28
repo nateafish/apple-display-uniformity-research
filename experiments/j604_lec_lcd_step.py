@@ -13,7 +13,7 @@ from struct import pack, unpack_from
 from j604_lec_lcd_family import CODE, RAM, STACK, STAGED, j604, layout, register, uc
 from j604_lec_lus_pages import DESC, REFERENCE, VENDOR, OFFSETS, Pages, apple, labels
 
-CTX, SRC, DST, TASK = (RAM+i for i in (0x7000, 0x8000, 0x9000, 0x7800))
+SRC, DST, TASK = (RAM+i for i in (0x8000, 0x9000, 0x7800))
 TABLE = RAM+0x29a4
 PORT, STROBE, LENGTH = 0x406b4010, 0x416b5544, 0x416b5648
 GATE, QUEUE, TIME = 0x40298058, 0x40148024, 0x40195014
@@ -52,14 +52,18 @@ class LCD:
         for reg in (PORT, STROBE, GATE, QUEUE, TIME):
             cpu.mem_map(reg & ~4095, 4096, 3)
         cpu.reg_write(register("sp"), STACK)
-        cpu.reg_write(register("r6"), CTX)
+        context = 0x3206 if sha == REFERENCE else 0x31fa
+        self.call(context, context+2)
+        self.ctx = cpu.reg_read(register("r5"))
+        assert self.ctx == RAM+(0x4a10 if sha == REFERENCE else 0x4a18)
+        cpu.reg_write(register("r6"), self.ctx)
         cpu.reg_write(register("r5"), RAM)
         self.call(prolog, prolog+4)
         assert bytes(cpu.mem_read(STACK+0x5c, 4)) == pack("<I", RAM)
         self.put(STACK+0x50, TASK)
-        self.put(STACK+0x58, CTX)
-        self.put(CTX+0x288, SRC)
-        self.put(CTX+0x28c, DST)
+        self.put(STACK+0x58, self.ctx)
+        self.put(self.ctx+0x288, SRC)
+        self.put(self.ctx+0x28c, DST)
         self.init = cpu.context_save()
         self.calls = 0
         self.io = []
@@ -101,10 +105,14 @@ class LCD:
         self.calls += 1
         m.context_restore(self.init)
         m.mem_write(DST, b"\xa5"*128)
-        m.mem_write(CTX+1, bytes([flag]))
-        m.mem_write(CTX+0x14, bytes([row]))
-        m.mem_write(CTX+0x389, b"\xa5")
-        self.put(CTX+0x36c, state)
+        m.mem_write(self.ctx+1, bytes([flag]))
+        if row is None:
+            row = m.mem_read(self.ctx+0x14, 1)[0]
+            assert row < 10
+        else:
+            m.mem_write(self.ctx+0x14, bytes([row]))
+        m.mem_write(self.ctx+0x389, b"\xa5")
+        self.put(self.ctx+0x36c, state)
         self.put(TASK+0x40, 0)
         self.put(RAM+0x23c, block)
         self.put(RAM+0x240, mode)
@@ -123,7 +131,7 @@ class LCD:
         self.call(self.start, self.stop)
         sample = not block & 2 and bool(gate & 1)
         active = sample and bool(ctrl >> 20 & 1)
-        assert m.mem_read(CTX+0x389, 1)[0] == int(active)
+        assert m.mem_read(self.ctx+0x389, 1)[0] == int(active)
         initial = [] if block & 2 else [(GATE, None)]
         if sample:
             initial.append((PORT, None))
