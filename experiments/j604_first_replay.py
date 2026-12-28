@@ -21,13 +21,19 @@ from j604_ucal_restore import DSP, Gain, P as GAIN_PIPE, Restore
 
 
 class PipeGain(Gain):
+    # Keep scratch pushes outside even the padding guarded by the PRC test.
+    stack = S+0x8000
+
     def __init__(self, m):
         # Reuse the FW read/write handlers. The standalone Gain fixture's
         # default address is inside the BLM on this larger shared layout.
         assert P == GAIN_PIPE and DSP == S and USER+0x1000 < BLM
+        assert self.stack-0x1000 > BLM+0x30000
         self.s, self.buf = m, USER+0x800
-        m.go(0x32387C, 0x323888, x19=P, x24=USER)
-        assert m.get(P+0x1C8) == USER and m.get(USER+0x18) == 1
+        m.go(0x3237C8, 0x3237F4, x0=USER, x19=P)
+        m.go(0x323810, 0x323814)
+        m.go(0x32387C, 0x323888)
+        assert m.get(P+0x1C8) == USER and m.get(USER+8) == P and m.get(USER+0x18) == 1
 
 
 def normal(m):
@@ -62,7 +68,9 @@ class Pipe:
         for a in (0x30C000, 0x30F000, 0x323000):
             m.cpu.mem_map(a, 4096, uc.UC_PROT_READ | uc.UC_PROT_EXEC)
             m.cpu.mem_write(a, lab.d[a:a+4096])
-        for a, n in ((RAM+0x40000, 0x10000), (RAM+0x600000, 0x300000)):
+        # Leave the PRC fixture's own anonymous allocation unmapped here.
+        for a, n in ((RAM+0x40000, 0x10000), (RAM+0x6B4000, 4096),
+                     (RAM+0x7A4000, 4096), (RAM+0x824000, 4096), (RAM+0x840000, 4096)):
             m.cpu.mem_map(a, n, uc.UC_PROT_READ | uc.UC_PROT_WRITE)
         self.trace = []
         for addr in (ACTIVE, BLM+0x1D0, USER+0x1C, P+0x3EB0):

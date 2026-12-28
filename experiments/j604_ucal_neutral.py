@@ -173,7 +173,7 @@ class Color(Combined):
         t.go(0x32CA64, 0x32CAC4)
         assert t.reg(0) == 0 and self.read_gain() == 1
 
-    def matrix(self, body):
+    def matrix(self, body, refresh=None):
         t = self.panel
         assert body == struct.pack('<I9i', 1, *(v << 24 for v in IDENTITY))
         t.go(0x26C178, 0x26C210, x0=P, x1=CHIP, sp=STACK)
@@ -200,6 +200,12 @@ class Color(Combined):
             t.go(0x25FFD4, 0x25FFEC)
             t.go(0x260674, 0x26067C)
             assert t.reg(0) == D
+            if refresh is not None:
+                saved = t.cpu.context_save()
+                try:
+                    refresh(t)
+                finally:
+                    t.cpu.context_restore(saved)
             t.go(0x26C2C8, 0x26C1E0)
         t.go(0x26C1E0, 0x26C1F0)
         assert t.reg(0) == 0

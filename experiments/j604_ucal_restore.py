@@ -19,6 +19,8 @@ from j604_ucal_panel import Dispatch, Lab, SIZE, expected_blocks
 
 
 class Gain:
+    stack = DSP
+
     def __init__(self, d, control):
         s = self.s = Session(d, control)
         self.buf = DSP+0x800
@@ -27,7 +29,7 @@ class Gain:
     def read(self):
         s, p = self.s, self.buf
         s.put(p, -1.0, 'f')
-        s.go(0x32CAC8, 0x32CB0C, x0=P, x1=p, sp=DSP)
+        s.go(0x32CAC8, 0x32CB0C, x0=P, x1=p, sp=self.stack)
         assert s.reg(2) == 11109
         s.go(0x32CB10, 0x32CB60)
         return s.get(p, 'f')
@@ -36,7 +38,7 @@ class Gain:
         s, p = self.s, self.buf
         assert raw in tuple(struct.pack('<f', v) for v in (0, 0.75, 0.92, 0.98, 1, 1.04, 1.08))
         s.cpu.mem_write(p, raw)
-        s.go(0x32CA18, 0x32CA60, x0=P, x1=p, sp=DSP)
+        s.go(0x32CA18, 0x32CA60, x0=P, x1=p, sp=self.stack)
         assert (s.reg(2), s.reg(3)) == (11123, 0x84626C)
         s.go(0x32CA64, 0x32CAAC)
         assert self.read() == struct.unpack('<f', raw)[0]
