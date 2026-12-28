@@ -87,7 +87,7 @@ def setup(lab, active):
                  (TIMING+24, TIMING), (COLOR+24, COLOR), (SOURCE+0x400, PATH),
                  (SOURCE+0x428, PATH), (PATH+0x58, CONNECTOR), (CONNECTOR+0x158, PORT)):
         m.put(a, x)
-    return m, gain
+    return pipe, gain
 
 
 def construct(m, kind):
@@ -149,7 +149,8 @@ def ioav(m, provider):
 
 
 def exercise(lab, active):
-    m, gain = setup(lab, active)
+    pipe, gain = setup(lab, active)
+    m = pipe.m
     before = (m.active(), m.get(TIME, 'B'))
     assert before == (bool(active), active)
     assert construct(m, 'stub') == (0, 0)
