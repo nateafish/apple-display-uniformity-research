@@ -82,8 +82,16 @@ class Host(Fragments):
             data = page in (0x7B1B, 0x8632, 0x8633)
             self.cpu.mem_map(p, 4096, uc.UC_PROT_READ | (0 if data else uc.UC_PROT_EXEC))
             self.cpu.mem_write(p, k[p-BASE:p-BASE+4096])
-        # Resolve the single fileset-relative data pointer as at load time.
-        self.cpu.mem_write(TABLE+47*16, struct.pack('<Q', DESC))
+        # Only resolve descriptor sets used in the archived three-source trial.
+        for block, p, items in [(27, 0x7B1BBC0, [(5, 24, 16), (6, 24, 16)]),
+                                (47, DESC, [(1, 272, 268)]),
+                                (53, 0x7B1BC08, [(1, 40, 32)]),
+                                (69, 0x7B1BC48, [(1, 80, 88)])]:
+            location = TABLE+block*16
+            pointer(k, location, p)
+            assert self.get(location+8) == len(items)
+            assert [struct.unpack_from('<IHH', k, p+i*8-BASE) for i in range(len(items))] == items
+            self.cpu.mem_write(location, struct.pack('<Q', p))
         self.go(0x9B26DA0, 0x9B26DAC, x0=PM, x19=AP)
         self.go(0x9B26DE4, 0x9B26DF4, x0=LINK, x19=AP, sp=SP)
         assert self.reg(16) == 0x9B26FB8
@@ -154,11 +162,20 @@ class Host(Fragments):
         finally:
             self.cpu.context_restore(ctx)
 
-    def request(self, op, value):
-        assert (op, len(value)) in {('read', 4), ('write', 4), ('write', 288)}
-        block = 47 if len(value) == 288 else 100
+    def request(self, op, value, *, block=None, extra=()):
+        if block is None:
+            assert (op, len(value)) in {('read', 4), ('write', 4), ('write', 288)}
+            block = 47 if len(value) == 288 else 100
+        else:
+            assert op == 'write' and block in (3, 5, 8, 27, 28, 47, 53, 69, 99, 100)
+        assert 4 <= len(value) <= 4096 and len(extra) <= 8
         self.cpu.mem_write(BLOCK, value)
-        args = dict(x0=AP, x1=TASK, x2=block, x3=0, x4=0, x5=0, x6=BLOCK, x7=len(value), sp=SP)
+        self.cpu.mem_write(PACKET, bytes(0x1100))
+        aux = TASK+0x300 if extra else 0
+        if extra:
+            self.cpu.mem_write(aux, struct.pack('<'+'Q'*len(extra), *extra))
+        args = dict(x0=AP, x1=TASK, x2=block, x3=0, x4=aux, x5=len(extra),
+                    x6=BLOCK, x7=len(value), sp=SP)
         if op == 'read':
             self.go(0xAE66640, 0xAE6684C if self.get(RESET, 'B') else 0xAE667CC, **args)
             if self.get(RESET, 'B'):
@@ -181,10 +198,17 @@ class Host(Fragments):
             assert mapping == SP-0x130+0x90
             self.go(0xAE948A0, 0xAE94918)
             assert self.reg(0) == 1
-            self.go(0xAE65F34, 0xAE6601C if block == 47 else 0xAE65FE0)
-            if block == 47:
-                assert (self.reg(26), self.get(mapping+0x28, 'I')) == (
-                    self.get(BLOCK+0x110), 32768)
+            # In this input set every descriptor-bearing version has an attachment.
+            fields = {27: (5, 24, 16), 47: (1, 272, 268), 53: (1, 40, 32), 69: (1, 80, 88)}
+            mapped = block in fields
+            assert bool(self.get(TABLE+block*16+8)) == mapped
+            self.go(0xAE65F34, 0xAE6601C if mapped else 0xAE65FE0)
+            if mapped:
+                version, at, length = fields[block]
+                size = self.get(BLOCK+length, 'I')
+                assert size and self.get(BLOCK, 'I') == version
+                assert block != 47 or size == 32768
+                assert (self.reg(26), self.get(mapping+0x28, 'I')) == (self.get(BLOCK+at), size)
                 if not self.power(MAP_CALL, 1):
                     return 'waiting'
                 self.go(0xAE66020, 0xAE66048, x0=0)
@@ -202,10 +226,12 @@ class Host(Fragments):
             self.go(0xAE7C174, 0xAE7C198)
             assert self.reg(1) == int.from_bytes(b'A491', 'big') and self.reg(2) == PACKET
             assert self.get(PACKET+8, 'I') == block
+            assert self.get(PACKET+0x50, 'I') == len(extra)
+            assert tuple(self.get(PACKET+0x10+i*8) for i in range(len(extra))) == extra
             assert bytes(self.cpu.mem_read(PACKET+0x54, len(value))) == value
             assert self.get(PACKET+0x1054) == len(value)
             assert (self.get(PACKET+0x105C), self.get(PACKET+0x1064, 'I'),
-                    self.get(PACKET+0x1068, 'B')) == ((SHADOW, 32768, 1) if block == 47 else (0, 0, 0))
+                    self.get(PACKET+0x1068, 'B')) == ((SHADOW, size, 1) if mapped else (0, 0, 0))
         self.go(0x9B27044, 0x9B2705C)
         assert self.reg(0) == LINK and not self.reg(6)
         self.go(0xAE8689C, 0xAE86644)
@@ -225,8 +251,8 @@ class Host(Fragments):
                 self.trace.append(('rpc', self.reg(1).to_bytes(4, 'big').decode(), block))
                 # Simulate the transport returning. Do not issue an RPC.
         if op == 'write':
-            self.go(0xAE663C0, 0xAE663F0 if block == 47 else 0xAE663F4, x19=AP, x20=mapping)
-            if block == 47:
+            self.go(0xAE663C0, 0xAE663F0 if mapped else 0xAE663F4, x19=AP, x20=mapping)
+            if mapped:
                 assert self.power(MAP_CALL, 0)
         assert not self.get(COUNT, 'I')
         return 'transport'
