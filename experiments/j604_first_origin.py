@@ -94,7 +94,7 @@ def prepare(m, d, seed):
     assert m.reg(19) == D and not m.reg(8)
 
 
-def same_mode(m, gain):
+def same_mode(m, gain, mode=(TIMING, COLOR, 1)):
     m.go(0x284C00, 0x284C10, x20=D+0x5A84, x22=VIDEO)
     assert m.get(PLUG, 'B') == 1 and m.get(D+0x4775, 'B') == 0
     # Assume the outer mode request reached the gate, the wait completed
@@ -103,15 +103,15 @@ def same_mode(m, gain):
     m.go(0x29809C, 0x298778, x19=D, x22=1, x21=2, x20=0, sp=STACK)
     m.go(0x29877C, 0x298798)
     assert m.get(FLAG, 'I') == 1
-    m.go(0x2987A8, 0x2987C0, x0=TIMING)
-    m.go(0x2987D0, 0x2987F0, x0=COLOR)
+    m.go(0x2987A8, 0x2987C0, x0=mode[0])
+    m.go(0x2987D0, 0x2987F0, x0=mode[1])
     m.go(0x298800, 0x29881C, x0=1)
     m.go(0x29882C, 0x298848, x0=2)
     m.go(0x298858, 0x29886C, x0=3024)
     m.go(0x298874, 0x29887C)
     m.go(0x298884, 0x29889C, x0=1964)
     assert m.reg(0) == VIDEO
-    m.go(0x2988AC, 0x2988DC, x0=1)
+    m.go(0x2988AC, 0x2988DC, x0=mode[2])
     args = [m.get(STACK-0xA0+8*i) for i in range(5)]
     assert m.reg(2) == 11984 and args == [2, 1, 3024, 1964, 1]
 
