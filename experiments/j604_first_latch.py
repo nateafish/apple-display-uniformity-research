@@ -75,7 +75,7 @@ def program(m, events):
     assert [m.reg(i) for i in range(3)] == [HAL, BUS, 0]
     m.go(0x2B1BD0, 0x2B1C34, lr=0x2CB1E4)
     assert m.get(HAL+0x10) == DESC and m.get(HAL+0x3C, 'I') == 2
-    scratch = S-0x20000
+    scratch = RAM+0x40000
     pc = 0x2B1C34
     for i, n in enumerate(LENGTHS):
         m.go(pc, 0x2B1C8C)
@@ -110,13 +110,39 @@ def trial(d, *, active=False, resume=False, eligible=True, skip=False, failed=Fa
     assert m.get(ACTIVE, 'B') == active
     m.put(BLM+0x2C3A0, int(resume), 'B')
     m.put(BLM+0x27F7E, int(skip), 'B')
+    events = enable(m, eligible=eligible, failed=failed)
+    # At the end only, run the receiver prefix on the very same object.
+    # Stop before reading a header on the inactive branch.
+    value = m.get(ACTIVE, 'B')
+    outer = m.reg(0)
+    assert m.get(BLM+0x1D0, 'B') == 1
+    m.go(0x2D7C5C, 0x2D7F28 if value else 0x2D7C70, x0=BLM)
+    assert m.reg(9) == value and m.get(BLM+0x1D0, 'B') == 0
+    if value:
+        assert m.reg(8) == 0x8000000B
+    return dict(events=events, active=value, outer=outer,
+                receiver='reject' if value else 'examine_header')
+
+
+def enable(m, *, eligible=True, failed=False, pcc=0):
+    active = m.get(ACTIVE, 'B') & 1
+    resume = m.get(BLM+0x2C3A0, 'B') & 1
+    skip = m.get(BLM+0x27F7E, 'B') & 1
     events = []
 
     def latch(u, _, addr, size, value, data):
         assert (u.reg_read(arm.UC_ARM64_REG_PC), addr, size, value) == (0x2CB328, ACTIVE, 1, 1)
         events.append('active')
 
-    m.cpu.hook_add(uc.UC_HOOK_MEM_WRITE, latch, begin=ACTIVE, end=ACTIVE)
+    hook = m.cpu.hook_add(uc.UC_HOOK_MEM_WRITE, latch, begin=ACTIVE, end=ACTIVE)
+    try:
+        run_enable(m, eligible, active, resume, skip, failed, pcc, events)
+    finally:
+        m.cpu.hook_del(hook)
+    return events
+
+
+def run_enable(m, eligible, active, resume, skip, failed, pcc, events):
     m.go(0x2CA6A4, 0x2CA6E8, x0=BLM, x1=BUS, x2=1, sp=S, lr=0x262DE4)
     if not eligible:
         m.go(0x2CA6EC, 0x2CA944, x0=0)
@@ -130,7 +156,7 @@ def trial(d, *, active=False, resume=False, eligible=True, skip=False, failed=Fa
         m.go(0x2CA7C8, 0x2CA944 if active else 0x2CA7E4)
     if eligible and not active:
         m.go(0x2CA7FC, 0x2CA814)
-        m.go(0x2CA82C, 0x2CB174, x0=0)
+        m.go(0x2CA82C, 0x2CB174, x0=pcc)
         assert (m.reg(0), m.reg(1), m.reg(2)) == (BLM, BUS, 1)
         if not skip:
             m.go(0x2CB174, 0x2CB1AC)
@@ -165,17 +191,6 @@ def trial(d, *, active=False, resume=False, eligible=True, skip=False, failed=Fa
         m.go(0x2CA920, 0x2CA944, x0=0)
     m.go(0x2CA944, 0x2CA980)
     assert m.reg(0) == 1 and m.cpu.reg_read(arm.UC_ARM64_REG_SP) == S
-    # At the end only, run the receiver prefix on the very same object.
-    # Stop before reading a header on the inactive branch.
-    value = m.get(ACTIVE, 'B')
-    outer = m.reg(0)
-    assert m.get(BLM+0x1D0, 'B') == 1
-    m.go(0x2D7C5C, 0x2D7F28 if value else 0x2D7C70, x0=BLM)
-    assert m.reg(9) == value and m.get(BLM+0x1D0, 'B') == 0
-    if value:
-        assert m.reg(8) == 0x8000000B
-    return dict(events=events, active=value, outer=outer,
-                receiver='reject' if value else 'examine_header')
 
 
 def audit():
