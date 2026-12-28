@@ -625,6 +625,21 @@ u = 半字 & 0x1fff
 
 ## 离线复核
 
+[统一复核入口](../experiments/j604_lec_sampling_suite.py)默认使用 26B123 的主程序和同版公开板级数据。无网络时可给 `--files 路径`，目录中的文件名为 `26B123.dcp`、`26B123.dven`。同时使用 `--family` 时还需要下列对照文件。程序在内存中解包和校验。选择 `--apple` 会读取固定的公开发行包成员，遇到传输中断或长度不齐最多尝试三次，内容校验失败直接终止。
+
+* 同代目录包含 `24B2083-t8132.dcp`、`MBP-24B2083-t604xdcp.im4p`、`iPad16-21F84-t8132dcp.im4p`，以及前缀为 `MacBoo-26C62-` 的 `t604xdcp.im4p` 和 `t8132dcp.im4p`。
+* 26D5036g 的四份文件名为 `t8132dcp.im4p`、`t604xdcp.im4p` 和两份加 `_restore` 后缀的同名程序。另需 `18E199/ipad13dcp.im4p`、`21A559/ipad13dcp.im4p` 和 `21A559/t600xdcp.im4p`。
+* 可另加 `--staged` 读取已暂存的 26D5036l 版本，或用 `--second 文件` 指定该解码文件。与 `--family` 并用时逐字节核对两处来源。`--host-labels` 仅读取固定版本的两处 macOS 报告代码。
+
+完整对照运行了 49 次检查，按检查函数去重为 38 项。同一检查可在两版或三份早期程序中分别运行。统一入口不读取本机逐屏表。
+
+```sh
+.venv/bin/python -B experiments/j604_lec_sampling_suite.py --files 路径
+.venv/bin/python -B experiments/j604_lec_sampling_suite.py --apple --family --staged --host-labels
+```
+
+### 单项对照
+
 从仓库根目录运行。暂存版读取已存在的系统文件。公开版可用本地目录中的 `26B123.dcp`，也可将 `--files 路径` 换成 `--apple` 只在内存中读取固定的 Apple 发行包成员。早期对照可将三个原始成员分别放在目录的 `18E199/` 和 `21A559/` 下，使用 `j604_lec_2021.py --files 路径`。完整配置对照另需同版公开板级数据，可传 `--files 26B123.dcp J604_DVEN.im4p` 或使用下列公开来源选项。
 
 ```sh
