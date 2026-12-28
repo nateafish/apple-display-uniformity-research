@@ -124,6 +124,9 @@ def analyze(events, scale):
 
     return dict(kind=kind, ack_to_disable=delta('ack', 'disable'),
                 off_to_disable=delta('host_off', 'disable') if ix['host_off'] else None,
+                disable_to_hard_off=delta('disable', 'hard_off') if ix['hard_off'] else None,
+                hard_only_to_set1=delta('hard_only', 'set1') if ix['hard_only'] else None,
+                hard_only_to_ctrl=delta('hard_only', 'ctrl_on') if ix['hard_only'] else None,
                 disable_to_ctrl=delta('disable', 'ctrl_on'), enable_to_lts=delta('enable', 'lts'),
                 lts_to_mode2=delta('lts', 'rm2'), lts_to_blm_load=delta('lts', 'load'),
                 lts_to_host_on=delta('lts', 'on') if ix['on'] else None,

@@ -172,7 +172,8 @@ def while_unlocked(m, site, replay, raw):
     m.cpu.context_restore(outer)
 
 
-def receive(m, payload, initial, target, gain=None, site=None, during=None):
+def begin(m, payload, target, site=None, during=None, *, hard=False):
+    """A535 dispatch through the existing-work checks, before the new state."""
     m.put(OPTIONS+0x28, STORAGE)
     m.put(OPTIONS+0x30, 16, 'I')
     m.put(OPTIONS+0x34, 0, 'I')
@@ -186,8 +187,9 @@ def receive(m, payload, initial, target, gain=None, site=None, during=None):
     m.go(0x1EDD44, 0x1EDD5C)
     m.go(0x1EDD60, 0x1ECF08)
     desc = m.reg(24)
-    assert m.state() == (T1, 1) and m.reg(19) == REPLY
-    assert struct.unpack('<4I4B', m.cpu.mem_read(desc, 20)) == (1, 0, 0, target, 1, 1, 0, 0)
+    assert m.state() == (T1, 1) and m.reg(19) == (0 if hard else REPLY)
+    expected = (0, target, 1, 0, 1, 1, 0, 1) if hard else (1, 0, 0, target, 1, 1, 0, 0)
+    assert struct.unpack('<4I4B', m.cpu.mem_read(desc, 20)) == expected
     m.go(0x1ECF18, 0x1ECF24)
     assert (m.reg(0), m.reg(1), m.reg(2)) == (D, desc, 0)
     m.go(0x28F218, 0x28F270)
@@ -235,6 +237,10 @@ def receive(m, payload, initial, target, gain=None, site=None, during=None):
     else:
         m.go(0x28F55C, 0x28F880)
     assert m.reg(27) == D+0x430C and m.reg(21) == desc and m.reg(20) == 0
+
+
+def receive(m, payload, initial, target, gain=None, site=None, during=None):
+    begin(m, payload, target, site, during)
     m.go(0x28F884, 0x28F8E0, x0=0)
     assert (m.reg(22), m.reg(23), m.reg(24)) == (1, initial, target)
     if gain is not None:
@@ -263,6 +269,12 @@ def receive(m, payload, initial, target, gain=None, site=None, during=None):
     m.go(0x28F8F0, 0x2912E4, x0=0)
     assert m.reg(20) == 0 and m.get(SOFT, 'I') == target
     m.go(0x2912E8, 0x291474, x0=0)
+    finish(m, target)
+    return 'unchanged'
+
+
+def finish(m, target):
+    """Complete the ticket and release the display lock, then check the reply."""
     m.go(0x291478, 0x2914E4, x0=0)
     m.go(0x2914E8, 0x291634, x0=0)
     assert m.reg(0) == D
@@ -281,7 +293,6 @@ def receive(m, payload, initial, target, gain=None, site=None, during=None):
     m.go(0x1F2774, 0x1F26DC)
     assert not m.reg(0) and not m.get(OPTIONS+0x34, 'I')
     assert (m.get(REPLY, 'I'), m.get(REPLY+4, 'I')) == (target, 0)
-    return 'unchanged'
 
 
 def run(lab, raw, key, active, when):
