@@ -20,9 +20,9 @@ from j604_first_gain_gate import Timed
 from j604_first_pipe import timings
 from j604_first_replay import normal
 from j604_loader_power import OUT, STATS, stats
-from j604_stopped_hard import (ACTIVE, BLM, BUS, D, Lab, MODE, P, T1, THREAD, USER, check,
-                               compare, complete, device, hardware, mode, power, probe,
-                               ready, receive, schedule, stop, worker)
+from j604_stopped_hard import (ACTIVE, BLM, BUS, D, Lab, MODE, P, T1, USER, check, compare,
+                               complete, controller_request, device, hardware, mode, power,
+                               probe, ready, reply, stop)
 from j604_ucal_neutral import Children
 from j604_ucal_panel import expected_blocks
 from j604_ucal_restore import B as FRAMEWORK
@@ -52,11 +52,9 @@ def stats_words(m):
     return tuple(m.get(STATS+4*i, 'I') for i in range(35))
 
 
-def start(pipe, gain):
+def start(pipe, gain, *, queued=False):
     m = pipe.m
-    m.put(THREAD, T1)
-    schedule(m, 1, 0)
-    assert receive(m, worker(m, 1), 0, 1) == 'controller_log'
+    host = controller_request(m, 1, queued)
     compare(m)
     m.go(0x28FFEC, 0x29001C, x0=0)
     m.go(0x25D680, 0x25D684)
@@ -72,7 +70,7 @@ def start(pipe, gain):
     assert (m.reg(0), m.reg(1)) == (P, BUS)
     assert power(m) == (1, 1, 1, 1, 0, 0, 0, 0)
     probe(m, gain)
-    return m.cpu.context_save()
+    return m.cpu.context_save(), host
 
 
 def pack(m, gain):
@@ -83,25 +81,28 @@ def pack(m, gain):
     m.go(0x333174, 0x333194, x19=P, x20=BUS)
     assert (m.reg(25), m.reg(0), m.reg(1)) == (22, BLM, BUS)
     m.go(0x2CF008, 0x2CF02C, x0=1, x19=BLM)
-    assert not m.active() and m.valid
+    assert not m.active()
     probe(m, gain)
     m.go(0x265038, 0x265058, x0=2, x19=P)
     m.go(0x333234, 0x333254, x0=m.reg(8) & 1, x19=P, x20=BUS, x26=P+0x3CE8)
     assert (m.reg(27), m.reg(0), m.reg(1), m.reg(2)) == (22, BLM, BUS, 0)
     probe(m, gain)
     writes, touched = read_coverage(m, lambda: m.step(0x2CF178, m.reg(2), stream=BUS))
-    assert touched == bytes([1])*SIZE
-    assert len(writes) == 48012 and sum(p in SLOTS for p, _ in writes) == 13*N
+    assert touched == bytes([int(m.valid)])*SIZE
+    assert len(writes) == (48012 if m.valid else 21639)
+    assert sum(p in SLOTS for p, _ in writes) == (13*N if m.valid else 0)
     assert m.mask() == 0x70 and not m.active()
     m.check_controls()
-    assert m.get(OUT+WORD, 'I') == 0x11107C and m.get(OUT+LIMIT, 'I') == 20646
+    assert m.get(OUT+WORD, 'I') == (0x11107C if m.valid else 0x111040)
+    assert m.get(OUT+LIMIT, 'I') == (20646 if m.valid else 13860)
     m.go(0x333628, 0x333630, x19=P)
     mode(m, 1, 2)
 
 
-def restart(pipe, gain):
+def restart(pipe, gain, *, queued=False):
     m = pipe.m
-    caller = start(pipe, gain)
+    assert m.valid
+    caller, host = start(pipe, gain, queued=queued)
     pack(m, gain)
     zones = m.zones()
     m.cpu.context_restore(caller)
@@ -125,6 +126,7 @@ def restart(pipe, gain):
     m.go(0x291228, 0x291234)
     probe(m, gain)
     complete(m, 1)
+    reply(m, host, 1)
     assert power(m) == (1, 1, 1, 1, 1, 2, 2, 1)
     # Separately schedule the normal mode-4 request and an incremental update.
     normal(m)

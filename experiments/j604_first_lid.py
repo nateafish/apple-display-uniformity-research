@@ -76,10 +76,14 @@ def forward(m):
     assert not m.reg(0)
 
 
-def lid(m, pending, space, follow):
+def lid(m, pending, space, follow, *, retain=False):
     assert m.get(TABLE) == D+16
-    m.put(D+0x4730, pending, 'I')
-    m.put(D+0x474C, 0, 'I')
+    if retain:
+        assert m.get(D+0x4730, 'I') == pending
+    else:
+        m.put(D+0x4730, pending, 'I')
+        m.put(D+0x474C, 0, 'I')
+    previous = m.get(D+0x474C, 'I')
     m.put(INPUT, 1, 'I')
     m.put(OPTIONS+0x28, STORAGE)
     m.put(OPTIONS+0x30, space, 'I')
@@ -88,7 +92,7 @@ def lid(m, pending, space, follow):
     assert m.reg(16) == 0x1F2428
     m.go(m.reg(16), 0x1EE818, x0=FRAME, x1=OPTIONS, x2=INPUT, x3=4, sp=STACK)
     assert m.reg(19) == D and m.reg(2) == 4865 and m.reg(3) == 0x82AA14
-    assert m.get(STACK-0x70) == 1 and m.get(D+0x474C, 'I') == 0
+    assert m.get(STACK-0x70) == 1 and m.get(D+0x474C, 'I') == previous
     m.go(0x1EE81C, 0x1EE838 if pending else 0x1EE84C)
     assert m.get(D+0x474C, 'I') == 1
     if not pending:

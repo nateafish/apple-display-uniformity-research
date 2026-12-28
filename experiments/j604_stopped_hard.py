@@ -17,9 +17,9 @@ from j604_bcal_gate import BLOCK, T2
 from j604_bcal_gate_tail import BUS, HAL, S
 from j604_bcal_off_frame import check_paths
 from j604_first_pipe import ACTIVE, USER, module
-from j604_first_repeat import (AP, BLM, CTRL, D, HARD, HOST_SP, KC, Lab, P, REPLY, SOFT,
-                               STACK, T1, THREAD, TIME, begin, check as repeat_check,
-                               finish, fixture, receive, schedule, worker)
+from j604_first_repeat import (AP, AP_REPLY, AP_SOFT, AP_WORK, BLM, CTRL, D, HARD, HOST_SP,
+                               KC, Lab, P, REPLY, SOFT, STACK, T1, THREAD, TIME, begin,
+                               check as repeat_check, finish, fixture, receive, schedule, worker)
 from j604_first_reset import ACK
 from j604_loader_power import OUT
 
@@ -68,6 +68,8 @@ def ready(lab):
         m.cpu.mem_write(OUT+off, bytes(m.cpu.mem_read(m.get(BUS)+off, 4096)))
     m.put(BUS, OUT)
     m.put(DEVICE, 1, 'B')
+    m.put(AP_SOFT, 1, 'I')
+    m.put(AP_REPLY, 1, 'I')
     assert power(m) == (1, 1, 1, 1, 1, 4, 2, 1)
     assert m.valid and not m.mask() and not m.get(PENDING)
     return pipe, gain
@@ -139,11 +141,29 @@ def compare(m):
     m.go(0x28FDF0, 0x28FFE8, x0=0)
 
 
-def stop(pipe, gain):
-    m = pipe.m
+def controller_request(m, target, queued=False):
     m.put(THREAD, T1)
-    schedule(m, 0, 1)
-    assert receive(m, worker(m, 0), 1, 0) == 'controller_log'
+    if not queued:
+        schedule(m, target, 1-target, retain=True)
+    assert (m.get(AP_WORK, 'I'), m.get(AP_SOFT, 'I'), m.get(AP_REPLY, 'I')) == (1, target, 1-target)
+    payload = worker(m, target)
+    saved = m.cpu.context_save(), m.reg(4)
+    assert receive(m, payload, 1-target, target) == 'controller_log'
+    return saved
+
+
+def reply(m, saved, target):
+    ctx, out = saved
+    m.cpu.context_restore(ctx)
+    m.cpu.mem_write(out, bytes(m.cpu.mem_read(REPLY, 8)))
+    m.go(0xAE7DD94, 0xAE7DDA4)
+    assert m.get(AP_REPLY, 'I') == target and not m.reg(0)
+    assert not m.get(AP_WORK, 'I') and m.state() == (0, 0)
+
+
+def stop(pipe, gain, *, queued=False):
+    m = pipe.m
+    host = controller_request(m, 0, queued)
     m.go(0x28FB20, 0x28FDEC)
     m.go(0x28FDF0, 0x28FE58, x0=0)
     m.go(0x28FFCC, 0x28FFE8)
@@ -225,6 +245,7 @@ def stop(pipe, gain):
     m.go(0x291168, 0x291234)
     probe(m, gain)
     complete(m, 0)
+    reply(m, host, 0)
     assert power(m) == (1, 0, 0, 0, 0, 0, 0, 0)
 
 

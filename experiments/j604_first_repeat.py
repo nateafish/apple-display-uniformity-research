@@ -83,20 +83,32 @@ def fixture(lab, active):
     return pipe, gain
 
 
-def schedule(m, target, initial):
-    # Single tile user request. Set the prior API state to the other value
-    # to take the path that actually queues a request. No preceding work.
-    m.put(AP_SOFT, 1-target, 'I')
-    m.put(AP_REPLY, initial, 'I')
+def schedule(m, target, initial, *, retain=False, on_wait=None):
+    # No companion tile. For continuous trials keep
+    # both the prior API target and the actual A535 reply.
+    if not retain:
+        m.put(AP_SOFT, 1-target, 'I')
+        m.put(AP_REPLY, initial, 'I')
+    assert m.get(AP_REPLY, 'I') == initial
     m.go(0x9B309D0, 0x9B309E8, x0=AP, x1=target, x2=0, sp=HOST_SP)
-    m.go(0x9B30B90, 0x9B30BC8)
+    assert not m.get(AP+0x87D8) and not m.get(AP+0x8800, 'B')
+    m.go(0x9B30A38, 0x9B30BC8)
     m.go(0xAE6A37C, 0xAE6A398)
     assert [m.reg(i) for i in (16, 2, 3)] == [0xAE6A128, target, 0]
-    m.go(0xAE6A128, 0xAE6A198, x0=AP, x1=target, x2=0, sp=HOST_SP)
+    if on_wait is None:
+        m.go(0xAE6A128, 0xAE6A198, x0=AP, x1=target, x2=0, sp=HOST_SP)
+    else:
+        m.go(0xAE6A128, 0xAE6A170, x0=AP, x1=target, x2=0, sp=HOST_SP)
+        assert m.get(AP_WORK, 'I') == 1 and (m.reg(1), m.reg(2)) == (AP_WORK, 2)
+        saved = m.cpu.context_save()
+        on_wait()
+        m.cpu.context_restore(saved)
+        assert not m.get(AP_WORK, 'I')
+        m.go(0xAE6A174, 0xAE6A198, x0=0)
     m.go(0xAE6A1B8, 0xAE6A1C4)
     assert m.reg(1) == 1 and m.get(AP_WORK, 'I') == 0
     saved = m.cpu.context_save()
-    lid(m, initial, 4, b'A540')
+    lid(m, m.get(AP_REPLY, 'I'), 4, b'A540', retain=retain)
     shared = m.get(REPLY, 'B')
     m.cpu.context_restore(saved)
     # The worker is queued after the lid handling on this path. Skip trace
