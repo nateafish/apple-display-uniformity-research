@@ -200,6 +200,8 @@ opts=(--order "$order" --seed "$seed" --final-xor "$final")
 python3 -B scripts/j604_lus_reference.py "$board" "$before" "${opts[@]}"
 ```
 
+**有意省略后读参数时只核对前读。** 上一条命令只返回 `before` 这一项比较。此时 `all_match=true` 仅表示前读匹配板级表，不能登记为前后相同。
+
 取得后读后再核对三组关系。若缺板级文件，但两份数据格式和算法相同，只能做第一项前后比较。
 
 ```bash
@@ -208,7 +210,9 @@ python3 -B scripts/j604_lus_compare.py "$before" "$after"
 python3 -B scripts/j604_lus_reference.py "$board" "$before" "$after" "${opts[@]}"
 ```
 
-上述两种内容比较命令的退出码 0 表示该项相同，1 表示不同，2 表示不可比较。核对 `before`、`after`、`between` 三项及 `all_match`。`group_crc32` 只能报告分组校验是否一致。`by_key` 要逐组确认配置相同、共同键 130、只在一侧的键和变动行均为 0。内容相同仍须另查中间确有一次成功交付。
+**三项比较必须同时返回 `before`（前读对板级表）、`after`（后读对板级表）和 `between`（前读对后读）。** 只有这三项都在且 `all_match=true` 才能登记为三项一致。传入空路径 `""`、空文件或内容为 JSON `null` 的后读文件，参照工具都应返回 `invalid`，退出码为 2。把本轮标为“后读无效”，停止判读，不得省掉参数重跑后填成通过。
+
+上述两种内容比较命令的退出码 0 表示该项相同，1 表示不同，2 表示不可比较。`group_crc32` 只能报告分组校验是否一致。`by_key` 要逐组确认配置相同、共同键 130、只在一侧的键和变动行均为 0。内容相同仍须另查中间确有一次成功交付。
 
 ## 6. 哪些可以合并，哪些必须分次
 

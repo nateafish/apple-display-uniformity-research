@@ -23,6 +23,8 @@ VENDOR = ("8088d58e2cbfec1f870520cb6311bbe0727d76d717f012b3"
 ORDERS = tuple("".join(p) for p in permutations("xyz"))
 MASK = 0xffffffff
 BITS = {"zero": 0, "ones": MASK}
+# JSON null decodes to None. Only an omitted argument means "before only".
+_NO_AFTER = object()
 
 
 def block(number, key, data):
@@ -85,7 +87,7 @@ def grouped(board, order, seed, final):
     return dict(groups=result)
 
 
-def evaluate(blob, before, after=None, order=None, seed=None, final=None):
+def evaluate(blob, before, after=_NO_AFTER, order=None, seed=None, final=None):
     expected = reference(blob)
     mode, _ = pair.parse(before)
     if mode == "group_crc32":
@@ -93,7 +95,8 @@ def evaluate(blob, before, after=None, order=None, seed=None, final=None):
     else:
         check(order is None and seed is None and final is None, "unexpected_crc_options")
     result = dict(scope="content_vs_26B123_board", before=pair.compare(expected, before))
-    if after is not None:
+    if after is not _NO_AFTER:
+        check(after is not None, "null_after")
         result.update(after=pair.compare(expected, after), between=pair.compare(before, after))
     result["all_match"] = all(v["equal"] for v in result.values() if type(v) is dict)
     return result
@@ -109,11 +112,13 @@ def main():
     cli.add_argument("--final-xor", choices=BITS, help="Final XOR after processing all bytes")
     args = cli.parse_args()
     try:
-        if args.after:
+        after = _NO_AFTER
+        if args.after is not None:
+            check(args.after != "", "empty_after_path")
             check(not os.path.samefile(args.before, args.after), "same_file")
+            after = pair.read_json(args.after)
         result = evaluate(pair.read_regular(args.vendor), pair.read_json(args.before),
-                          pair.read_json(args.after) if args.after else None,
-                          args.order, args.seed, args.final_xor)
+                          after, args.order, args.seed, args.final_xor)
         print(json.dumps(result, sort_keys=True))
         return 0 if result["all_match"] else 1
     except Invalid as exc:
