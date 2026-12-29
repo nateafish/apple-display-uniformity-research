@@ -92,9 +92,10 @@ class PowerReply:
         assume(t, 0x1edd5c if d else 0x1ec844, 0)
         for site, value in ((0x2cab68, 0), (0x2cab74, 1), (0x2caca4, 0), (0x2cad4c, 5),
                             (0x2c6258, 1), (0x2c632c, 0), (0x2c6368, 0), (0x2c6398, 0),
-                            (0x2c645c, 0), (0x2c648c, 0), (0x2c6d28, 0), (0x2c6d50, 0),
+                            (0x2c645c, 0), (0x2c648c, 0), (0x2c6d28, 0),
                             (0x2c6dec, 1), (0x2c6e90, 0)):
             assume(t, site+d, value)
+        self.install_program()
         t.at(0x2cac98+d, lambda cpu, *_: cpu.reg_write(X+8, GATE+0xb000))
         # Panel initial-stage check. A reused pipe has +0x268 clear.
         assume(t, 0x32eaf0+self.pipeline, 1)
@@ -106,6 +107,9 @@ class PowerReply:
             t.at(site+self.pipeline, self.module)
         t.at(0x2d34e0+d, self.setter)
         m.ctl_flush_tb()
+
+    def install_program(self):
+        assume(self.t, 0x2c6d50+self.d, 0)
 
     def lock(self):
         return get(self.m, LOCK+8, "QI")
