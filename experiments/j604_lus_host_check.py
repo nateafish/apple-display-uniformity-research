@@ -78,6 +78,23 @@ def audit(folder):
         assert summary["material"]["src"]["v5_sources"] == 1
         assert summary["material"]["lab"]["kernel_logs"] == 1
         evaluate([], "no_build_match")
+        local = host.inspect(*args, [], local=True)
+        assert local["local"] == dict(v5_lus_sources=1, v5_lus_with_crc_hints=1,
+                                      verified_board_files=0, checked_builds=2, skipped_files=0,
+                                      copies_matching_running_build=1)
+        assert local["version_label"] == "unconfirmed" and local["matched_candidate"] is None
+        lab = home/"aurora-j604-local"
+        (lab/"appledrm-copy.ko").symlink_to(lab/"appledrm.ko")
+        (lab/"appledrm-invalid.ko").write_bytes(b"invalid")
+        (lab/"J604-dven.im4p").write_bytes(b"public-board-fixture")
+        with patch.object(host, "VENDOR", hashlib.sha384(b"public-board-fixture").hexdigest()):
+            extra = host.inspect(*args, candidates, local=True)
+            assert extra["matched_candidate"] == "Wake"
+            assert extra["local"]["skipped_files"] == 2
+            assert extra["local"]["verified_board_files"] == 1
+            assert extra["local"]["copies_matching_running_build"] == 1
+            assert all(p not in json.dumps(extra) for p in ("private", "01"*16, "fixture", str(home)))
+        assert host.inspect(*args, [], local=True)["local"]["verified_board_files"] == 0
         evaluate(candidates[:1], "no_build_match")
         evaluate(candidates*2, "duplicate_label")
         evaluate(candidates+[("Resume", candidates[1][1])], "ambiguous_labels")

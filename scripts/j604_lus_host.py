@@ -2,7 +2,8 @@
 
 Use --candidate LABEL /path/to/appledrm.ko for each known unpacked local build.
 A branch label is supplied by the investigator. Only the build ID is compared.
-No filenames or identifying values are printed.
+Use --local to count matches with unpacked copies and identify source sets.
+No private paths, logs or identifying values are printed.
 """
 import argparse
 import hashlib
@@ -16,6 +17,7 @@ import struct
 import sys
 
 from j604_lus_compare import Invalid, check
+from j604_lus_reference import VENDOR
 
 RELEASE = "7.4.0-aurora22"
 VERSION = struct.pack(">III", 27, 2, 0)
@@ -127,7 +129,7 @@ def source_hints(path):
     # Source hints never select or open a diagnostic node.
     for name in ("iomfb.c", "dcp.c", "dcp-internal.h", "iomfb_template.c", "j604-v5.inc"):
         p = src/name
-        if not p.is_file():
+        if p.is_symlink() or not p.is_file():
             continue
         lines = small(p, 4 << 20).decode("utf-8", "replace").splitlines()
         sections = {}
@@ -143,8 +145,8 @@ def source_hints(path):
     return hits
 
 
-def local_material(home):
-    # Count local candidates only. No log, module, or calibration file contents.
+def local_material(home, candidates=None):
+    # Count files without opening logs or individual calibration material.
     out = {}
     for label, path in (("lab", home/"aurora-j604-local"), ("src", home/"src")):
         if not path.is_dir() or path.is_symlink():
@@ -153,6 +155,12 @@ def local_material(home):
         for folder, dirs, files in os.walk(path, followlinks=False):
             depth = len(Path(folder).relative_to(path).parts)
             dirs[:] = [d for d in dirs if not d.startswith(".") and depth < 10]
+            if candidates is not None:
+                for name in files:
+                    low = name.lower()
+                    if (low == "j604-v5.inc" or low in ("j604-dven.im4p", "26b123.dven")
+                            or (low.startswith("appledrm") and low.endswith(".ko"))):
+                        candidates.append(Path(folder)/name)
             for item, key in (("j604-v5.inc", "v5_sources"), ("appledrm.ko", "unpacked_display_modules"),
                               ("kernel.log", "kernel_logs")):
                 counts[key] += int(item in files)
@@ -160,8 +168,35 @@ def local_material(home):
     return out
 
 
-def inspect(release, root, module, boot, home, candidates, source=None):
-    report = {"display_requests": 0, "material": local_material(home), "scope": "inventory_only"}
+def local_checks(found):
+    result = dict(v5_lus_sources=0, v5_lus_with_crc_hints=0, verified_board_files=0,
+                  checked_builds=0, skipped_files=0)
+    builds = []
+    for p in found:
+        try:
+            check(stat.S_ISREG(p.lstat().st_mode), "regular_file_required")
+            if p.name.lower() == "j604-v5.inc":
+                hints = source_hints(p.parent)
+                fields = hints.get("iomfb.c", {})
+                if "lus" in fields and "reader" in fields:
+                    result["v5_lus_sources"] += 1
+                    result["v5_lus_with_crc_hints"] += int("checksum" in fields)
+            elif p.name.lower().endswith(".ko"):
+                builds.append(elf_id(p))
+                result["checked_builds"] += 1
+            else:
+                valid = hashlib.sha384(small(p, 13983)).hexdigest() == VENDOR
+                result["verified_board_files"] += int(valid)
+        except (Invalid, OSError, struct.error):
+            result["skipped_files"] += 1
+    return result, builds
+
+
+def inspect(release, root, module, boot, home, candidates, source=None, local=False):
+    found = [] if local else None
+    report = {"display_requests": 0, "material": local_material(home, found), "scope": "inventory_only"}
+    if local:
+        report["local"], builds = local_checks(found)
     if source:
         report["source_hints"] = source_hints(source)
     try:
@@ -171,8 +206,13 @@ def inspect(release, root, module, boot, home, candidates, source=None):
         first = identity(module, boot)
         report["running_id_available"] = True
         report["matched_candidate"] = identify(candidates, first)
+        if local:
+            report["local"]["copies_matching_running_build"] = builds.count(first[-1])
         check(identity(module, boot) == first and panel(root) == path, "identity_changed")
-        check(report["matched_candidate"] is not None, "no_build_match")
+        if not local or candidates:
+            check(report["matched_candidate"] is not None, "no_build_match")
+        else:
+            report["version_label"] = "unconfirmed"
     except Invalid as e:
         report["unresolved"] = str(e)
     except OSError:
@@ -184,11 +224,13 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--candidate", nargs=2, default=[], action="append", metavar=("LABEL", "MODULE"))
     cli.add_argument("--source", type=Path, help="Kernel source root or drivers/gpu/drm/apple")
+    cli.add_argument("--local", action="store_true", help="Check local source, board and build copies")
     args = cli.parse_args()
     try:
         check(platform.system() == "Linux", "linux_only")
         check(os.geteuid() != 0, "use_normal_account")
-        result = inspect(platform.release(), DT, MODULE, BOOT, Path.home(), args.candidate, args.source)
+        result = inspect(platform.release(), DT, MODULE, BOOT, Path.home(), args.candidate,
+                         args.source, args.local)
         print(json.dumps(result, sort_keys=True))
         return 2 if "unresolved" in result else 0
     except Invalid as exc:

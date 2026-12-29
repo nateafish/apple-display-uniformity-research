@@ -4,9 +4,27 @@ Aurora 7.4.0-aurora22，内屏 DCP 27.2.0（26B123）。这是读回方案。已
 
 **第一遍要赶在第一次关屏之前。** [驱动在关屏确认时就增加周期号](2026-12-28-j604-linux-single-receipt.md)。若进桌面前已发生一次关屏，哪怕尚未提交块 47，后补的读数也无法充当驱动保存的周期 0 基线。第二遍等同轮内屏重新点亮、恢复流程结束后再读。预热期间[读回与恢复共用一把锁](2026-12-28-j604-linux-lus-before-wake.md)。
 
+## 切换到 Linux 后的第一步
+
+**先核对 Linux 本地的 V5 源码和已有记录。** 上次[启动记录](2026-12-28-j604-linux-auto-resume-check.md)里默认仍是 V3，另外准备过一次性 Auto Resume。若从 macOS 切换，优先选择能明确认出的原版 Aurora，只查资料，不改启动项。原版这一轮不能充当 Wake 的前读。若已经进入某个实验版本，先保持内屏点亮，暂不主动锁屏、合盖、挂起或重启。先查这一轮有没有交付或关过屏。
+
+在 Linux 的本地研究仓库，用普通账户执行以下只读检查。命令把远端的四个工具和本文取到临时目录，不合并或覆盖 Linux 工作区中的改动。若工作区已有这次更新，直接执行最后一个脚本即可。
+
+```sh
+cd ~/apple-display-uniformity-research &&
+git fetch origin main &&
+work=$(mktemp -d) &&
+git archive FETCH_HEAD 'scripts/j604_lus_*.py' notes/2026-12-29-j604-linux-lus-pair.md | tar -xf - -C "$work" &&
+python3 -B "$work/scripts/j604_lus_host.py" --local
+```
+
+`--local` 额外核对本地源码、已解包的显示模块和公开板级文件。输出 `copies_matching_running_build` 是与当前模块构建标识相符的副本数，`v5_lus_sources` 是同时出现 V5 文件与读表线索的源码目录数，`verified_board_files` 是摘要正确的公开参照文件数。查找范围为下述两个目录的前十层，不读压缩模块。计数为零只表示在这个范围里没有匹配。未对照本地打包记录前，`version_label` 保持 `unconfirmed`。
+
+下一步在 Linux 本地查清三件事。查看 `j604-v5.inc` 与 `dcp.c`，把正在运行的模块对应到实际发送条件。查看 `iomfb.c`，确定全读命令、每次启动可读次数、CRC 计算和保存周期 0 参考的条件。再用已有记录检验识别程序，确认它能区分上次 Wake 第一次成功、第二次只有 PRC、旧 Auto 开机拒收以及单独读回版的两组成功。旧版的[主动全读需要管理员调用](2026-12-28-j604-bcal-single-block.md)。本次只做非特权检查，不调用该入口。
+
 ## Linux 桌面上先确认运行版本
 
-在原有研究仓库目录下，普通账户运行 `python3 -B scripts/j604_lus_host.py`。[环境检查](../scripts/j604_lus_host.py)只核对 Linux 内核、内屏设备树和已加载模块的构建信息，在 `~/aurora-j604-local` 和 `~/src` 统计候选文件数。它不读诊断节点、原始日志或校准数据，不申请权限，不发送任何显示请求。
+仓库已有本文时，普通账户运行 `python3 -B scripts/j604_lus_host.py --local`。[环境检查](../scripts/j604_lus_host.py)只核对 Linux 内核、内屏设备树和已加载模块的构建信息，在 `~/aurora-j604-local` 和 `~/src` 统计候选文件数。它不读诊断节点、原始日志或逐屏校准数据，不申请权限，不发送任何显示请求。
 
 - `linux_only` 表示当前环境无法检查运行中的 Linux 模块。`file_unavailable` 表示材料缺失或当前账户读不到。`no_build_match` 表示尚未提供对应构建或没有匹配。以上都不说明块 47 成败。
 - 确认本地源码和已解包的构建副本后，加 `--source 内核源码目录` 和 `--candidate Wake 对应的appledrm.ko路径`。可重复传入 `--candidate`，对照 `Resume`、`Auto`、`V3`、`V4`、`Readback`、`Stock`。标签来自本地构建记录。程序只核对构建标识，不会从文件名推断版本。相同构建给出不同标签时判为歧义。
