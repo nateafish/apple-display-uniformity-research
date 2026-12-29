@@ -4,6 +4,16 @@ Aurora 7.4.0-aurora22，内屏 DCP 27.2.0（26B123）。这是读回方案。已
 
 **第一遍要赶在第一次关屏之前。** [驱动在关屏确认时就增加周期号](2026-12-28-j604-linux-single-receipt.md)。若进桌面前已发生一次关屏，哪怕尚未提交块 47，后补的读数也无法充当驱动保存的周期 0 基线。第二遍等同轮内屏重新点亮、恢复流程结束后再读。预热期间[读回与恢复共用一把锁](2026-12-28-j604-linux-lus-before-wake.md)。
 
+## Linux 桌面上先确认运行版本
+
+在原有研究仓库目录下，普通账户运行 `python3 -B scripts/j604_lus_host.py`。[环境检查](../scripts/j604_lus_host.py)只核对 Linux 内核、内屏设备树和已加载模块的构建信息，在 `~/aurora-j604-local` 和 `~/src` 统计候选文件数。它不读诊断节点、原始日志或校准数据，不申请权限，不发送任何显示请求。
+
+- `linux_only` 表示当前环境无法检查运行中的 Linux 模块。`file_unavailable` 表示材料缺失或当前账户读不到。`no_build_match` 表示尚未提供对应构建或没有匹配。以上都不说明块 47 成败。
+- 确认本地源码和已解包的构建副本后，加 `--source 内核源码目录` 和 `--candidate Wake 对应的appledrm.ko路径`。可重复传入 `--candidate`，对照 `Resume`、`Auto`、`V3`、`V4`、`Readback`、`Stock`。标签来自本地构建记录。程序只核对构建标识，不会从文件名推断版本。相同构建给出不同标签时判为歧义。
+- 只有核对了本地 V5 源码、运行版本、全读入口和开机以来的关屏次数，才能判断当前会话能否取得有效前读。已发生关屏、已送块 47、无法确认运行版本，均保留当次情况，别把下一次读回标为周期 0。
+
+型号和固件依据是 [Aurora 内屏匹配及交接条件](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/include/linux/soc/apple/display.h#L24-L82)。内核允许部分更新的兼容固件，这次只按既有实测的两个 27.2.0 字段与公开 26B123 镜像标识核对。显示模块名来自[驱动构建规则](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/Makefile#L55)。[离线测试](../experiments/j604_lus_host_check.py)用临时设备树、两个 ARM64 目标文件验证同名不同构建、重复标签、启动改变、模块重新加载和错误机型。命令为 `python3 -B experiments/j604_lus_host_check.py`，需要 Clang。
+
 ## 哪个版本能做这次对照
 
 | 运行版本 | 这次能做什么 |
