@@ -48,7 +48,7 @@ def off(m):
     m.go(0xAE86934, 0xAE8694C)
 
 
-def outbound(d, k, code, v, schedule):
+def outbound(d, k, code, v, schedule, *, replay=None):
     m = host.QueueHost(k)
     fw = loader.Framework(v, analytics=True)
     link = send.make(d, k)
@@ -58,13 +58,13 @@ def outbound(d, k, code, v, schedule):
         send.wait(link, packets[tag][0], pending.pop(tag))
         sent.append(tag)
 
-    def submit(tag):
+    def submit(tag, header=None):
         if tag == OFF:
             off(m)
         else:
             m.touched.clear()
             try:
-                m.request('write', q.header)
+                m.request('write', header)
             except host.AtTransport:
                 pass
             else:
@@ -91,15 +91,18 @@ def outbound(d, k, code, v, schedule):
             submit(OFF)
         if step == 'block':
             fw.check('block', 47, 0, q.header)
-            submit(TABLE)
+            submit(TABLE, q.header)
             if schedule == 'late':
                 assert m.get(host.PENDING, 'I') == 1
                 submit(OFF)
             if schedule == 'paused':
                 transmit(OFF)
 
-    q = loader.First(code, observe=observe, data=synthetic())
-    q.run()
+    if replay is None:
+        q = loader.First(code, observe=observe, data=synthetic())
+        q.run()
+    else:
+        q = replay(observe)
     assert fw.calls[-2:] == [('power', 0), ('block', 47, 288)]
     assert m.get(host.COUNT, 'I') == 4 and not m.get(host.PENDING, 'I')
     assert all(link.get(send.slot(i)+0x60, 'I') == 1 for i in (0, 1)) and not pending
