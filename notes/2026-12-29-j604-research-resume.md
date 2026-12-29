@@ -6,7 +6,13 @@
 | --- | --- | --- |
 | Linux 收到开屏回执时，背光统计是否已经取样 | [9ae0a51](https://github.com/nateafish/apple-display-uniformity-research/commit/9ae0a51d73b906e519907a3c80f9ebc3bdfb1fd3) 核对两版程序分区打包、统计取样和重装的顺序 | [5373d30](https://github.com/nateafish/apple-display-uniformity-research/commit/5373d309de5f30d67f2e76e0aa645293e890107a) 已补。块 47 回执早于分区打包，正常开屏回执晚于统计取样。两次回执都错过了要区分两份输入的时刻 |
 | macOS 通知主机重载后，预设切换会不会先让出显示锁 | [0014054](https://github.com/nateafish/apple-display-uniformity-research/commit/0014054c9c31bc9518bb397ea734272e530c78ad) 区分原线程回调和独立加载器请求 | [b362b90](https://github.com/nateafish/apple-display-uniformity-research/commit/b362b904fec89a9eb3fe02712e834202178438eb) 和 [7402298](https://github.com/nateafish/apple-display-uniformity-research/commit/7402298d97837e646866eefb45bb5b6e20fb405a) 已补。正常内部关屏清掉退出前的旧帧，办完的内部请求也不会留下未完成的电源序号。新帧或另一项未完成的请求会改变等待条件 |
-| macOS 加载器的关屏请求和首个块 47 都已送到，哪一项先影响背光 | [3c6f96f](https://github.com/nateafish/apple-display-uniformity-research/commit/3c6f96f3b3e0b95be0b19af7b75b68b0cd94f34e) 核对同批接收时工作线程的就绪顺序 | 该提交验证到接收入口。在同优先级、就绪队列原为空且中途不切换的条件下，先到的消息对应的线程先被选中。此处还要区分选中线程、取得显示锁、背光停机和 47 实际返回 |
+| macOS 加载器的关屏请求和首个块 47 都已送到，哪一项先影响背光 | [3c6f96f](https://github.com/nateafish/apple-display-uniformity-research/commit/3c6f96f3b3e0b95be0b19af7b75b68b0cd94f34e) 核对同批接收时工作线程的就绪顺序 | [2821e47](https://github.com/nateafish/apple-display-uniformity-research/commit/2821e478492ea6bb3083181bc72e0fac3b0b61b5) 已补到接收器。关屏先持锁的六种安排中，给定放锁前背光已停，六次接收成功。保持相同顺序但跳过停机，六次均拒收并清除有效位 |
+
+## 哪些结果可以复跑
+
+三处中断之后都有了公开的离线对照。第三处的结论要以背光接收器检查时的状态为准。主机先把关屏工作排队、显示协处理器先选中某条线程，都无法单独确定这次接收结果。上述六种安排由测试指定，不能拿来估计实机成功率。
+
+从提交 `b277226` 单独取出已提交的实验和辅助脚本，原有 12 个退出时序脚本和 9 个 macOS 读回、选帧及通道脚本均通过。再用 `2821e47` 复跑扩充后的 13 个退出时序脚本，含加载器到接收器的联动对照，全部通过。两次复跑使用匹配的系统文件、公开板级输入或合成对象，没有加载其他工作区的未提交改动。各节所需材料和复跑入口见链接。
 
 ## 这些记录能回答什么
 
