@@ -1,7 +1,7 @@
 """J604 26D5036l. Compare two ordinary, fresh display messages on the host.
 
 Only pinned files and anonymous Unicorn memory. Model the send and the
-reply as successful, without payload transfer or any endpoint/device I/O.
+reply as successful, with an optional synthetic payload and no endpoint/device I/O.
 """
 from itertools import product
 import json
@@ -91,7 +91,7 @@ def gate_out(m, gate):
     m.go(0xC548878, 0xC548898)
 
 
-def begin(m, i, tag):
+def begin(m, i, tag, payload=None):
     """Stop immediately before the shared endpoint call, on a private gate."""
     thread = D+0x43000+i*0x1000
     a, b, _ = TAGS[tag]
@@ -119,6 +119,12 @@ def begin(m, i, tag):
     m.go(0xAE7FF4C, 0xAE80020)
     header = bytes(m.cpu.mem_read(m.get(slot(i)+8), 12))
     assert header == b''.join(x.to_bytes(4, 'little') for x in (opcode, a, b))
+    if payload is not None:
+        # Supply the library copy at the actual source and destination.
+        assert m.reg(0) == m.get(slot(i)+8)+12 and m.reg(1) == IN
+        assert m.reg(2) == a == len(payload)
+        m.cpu.mem_write(IN, payload)
+        m.cpu.mem_write(m.reg(0), bytes(m.cpu.mem_read(m.reg(1), a)))
     m.go(0xAE80024, 0xAE8004C)
     m.go(0xAE80050, 0xAE80728)
     m.go(0xAE80744, 0xAE80754)

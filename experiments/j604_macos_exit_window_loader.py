@@ -25,8 +25,9 @@ def make_data():
 
 
 class First(Replay):
-    def __init__(self, code, *, all_blocks=False, normal=True, observe=None):
-        data = make_data()
+    def __init__(self, code, *, all_blocks=False, normal=True, observe=None, data=None):
+        if data is None:
+            data = make_data()
         super().__init__(code, data, [], load_all=all_blocks, index=0)
         self.initial = normal
         self.observe = observe

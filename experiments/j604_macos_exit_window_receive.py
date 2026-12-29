@@ -121,8 +121,17 @@ def batch(d, packets, order, yielded=False):
         m.go(0x1D260, 0x1D2C4)
         i, t, tag, wire, header = rows[1]
         assert m.get(THREAD) == t
+    worker(m, packets, tag, BG)
+    assert m.state() == (0, 0)
+    return m, tag
+
+
+def worker(m, packets, tag, sp):
+    i, wire, header = packets[tag]
+    t = T1 if tag == 'A535' else T2
     lane = lane_at(4+i)
-    m.go(0x32818, 0x19FD74, x19=lane, x20=lane+0x18, x23=lane+0x30, x25=1, sp=BG)
+    assert m.get(THREAD) == t and m.get(lane) == t
+    m.go(0x32818, 0x19FD74, x19=lane, x20=lane+0x18, x23=lane+0x30, x25=1, sp=sp)
     assert busy(m, POOL) == (0, 0) and busy(m, lane) == (t, 2)
     m.go(0x19FD74, 0x19FBE8)
     assert m.reg(0) == (wire >> 16) & 65535 == 0 and m.reg(1) == 12
@@ -130,8 +139,7 @@ def batch(d, packets, order, yielded=False):
     m.go(0x19FDE4, 0x1A08D4)
     assert m.reg(24) & 0xFFFFFFFF == send.TAGS[tag][2]
     m.go(0x1A08D8, 0x1A0914)
-    assert (m.reg(3), m.reg(5)) == send.TAGS[tag][:2] and m.state() == (0, 0)
-    return m, tag
+    assert (m.reg(3), m.reg(5)) == send.TAGS[tag][:2]
 
 
 def audit():
