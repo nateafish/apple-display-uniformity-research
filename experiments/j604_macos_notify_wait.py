@@ -29,7 +29,7 @@ def busy(m, lock):
 
 def init(d, depth):
     m = mq.setup(d)
-    for page in (0x19f, 0x1a0, 0x1a1, 0x1a2, 0x276, 0x3ae, 0x381, 0x382, 0x38c, 0x86d):
+    for page in (0x19f, 0x1a0, 0x1a1, 0x1a2, 0x276, 0x399, 0x3ae, 0x381, 0x382, 0x38c, 0x86d):
         m.cpu.mem_map(page << 12, 4096, uc.UC_PROT_READ | uc.UC_PROT_EXEC)
         m.cpu.mem_write(page << 12, d[page << 12:(page+1) << 12])
     for page in (0xb2f000, 0xb33000, T1, T2):
@@ -47,6 +47,8 @@ def init(d, depth):
         m.put(slot_at(i)+8, DATA+i*0x400)
         m.put(slot_at(i)+0x14, 0x400, 'I')
     assert m.get(RPC+0x50) == POOL
+    m.go(0x1a11e0, 0x1a1204, x19=RPC, x0=DATA)
+    assert m.get(RPC+0x70, 'I') == 1
     m.put(RPC+0x48, 0x40, 'I')
     m.put(0xb33384, 1, 'B')
     for _ in range(depth):
@@ -83,7 +85,10 @@ def notify(d, depth, i, reuse):
     m = init(d, depth)
     lock, slot = lane_at(i), slot_at(i)
     for n in range(8):
-        m.put(slot_at(n), n, 'I')
+        # The two sets of four slots share wire indices 0..3. Owner
+        # disambiguates local requests (1) from the host's requests (0).
+        m.put(slot_at(n), n % 4, 'I')
+        m.put(slot_at(n)+4, int(n < 4), 'I')
         m.put(slot_at(n)+0x38, 800+n)
         m.put(slot_at(n)+0x60, 1, 'I')
     if reuse:
@@ -115,7 +120,8 @@ def notify(d, depth, i, reuse):
     assert m.reg(1) == 12
     assert [m.get(m.get(slot+8)+j*4, 'I') for j in range(3)] == [D103, 0, 0]
     m.go(0x19f80c, 0x19fd40)
-    assert m.reg(0) == 0x37 and m.reg(1) == (12 << 32 | i << 10 | int(not reuse) << 9 | 2)
+    wire_uid = (i % 4) << 10 | int(i < 4) << 8
+    assert m.reg(0) == 0x37 and m.reg(1) == (12 << 32 | wire_uid | int(not reuse) << 9 | 2)
     m.go(0x19fd44, 0x32c54, x0=0)
     inspect_wait(m, lock, slot, depth)
     m.put(slot+0x48, 0x42, 'H')  # ordinary empty acknowledgement
