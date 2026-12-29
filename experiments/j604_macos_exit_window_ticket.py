@@ -38,7 +38,7 @@ def check(d):
     mandatory(cfg(d, 0x31E888, 0x31ED78), 0x31E888, 0x31ED34, 0x31E914, 0x31EA78)
 
 
-def trial(d, previous, changed, extra):
+def trial(d, previous, changed, extra, *, at_preset=None):
     pages = (0x5, 0x32, 0x2C, 0x283, 0x284, 0x28C, 0x28E, 0x28F, 0x291, 0x297,
              0x298, 0x32F, 0x330, 0x381, 0x385, 0x38C, 0x39A)
     m = Lab(d, extra=[a << 12 for a in pages])
@@ -77,6 +77,8 @@ def trial(d, previous, changed, extra):
         m.go(0x28F384, 0x28F394, x19=D, x20=0, sp=S)
     m.put(BODY+8, int(not changed), 'B')
     m.go(0x32FE70, 0x32FE90, x19=P, x20=BODY, x22=P+0x3F69)
+    if at_preset is not None:
+        at_preset(m)
     m.go(0x32FF1C, 0x32FF3C)
     m.go(0x32FF54, 0x297F8C, x0=0)
     m.go(0x297F9C, 0x297FA8)
