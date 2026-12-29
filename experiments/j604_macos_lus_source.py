@@ -189,10 +189,10 @@ def loading(v, newer, good):
     print("PASS. Loader 10 cases and save 3 cases. Only the supplied board stream sends LUS.")
 
 
-def arguments():
+def arguments(description=__doc__):
     if not __debug__:
         raise ValueError('enable assertions')
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=description)
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument('--files', type=Path, help="Directory of three pinned public inputs")
     group.add_argument('--apple', action='store_true', help="Read pinned archive members into memory")

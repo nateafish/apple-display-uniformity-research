@@ -76,8 +76,7 @@ def sweep(code, shift, group, board, reference, samples, selected, host, expecte
     return tuple(stats), coefficients(fallback)
 
 
-def audit(v, k, d, primary, vendor, newer):
-    # gate.image verifies the complete staged file before stripping its header.
+def public_inputs(primary, vendor, newer):
     assert sha256(primary).hexdigest() == dual.REFERENCE
     assert sha384(vendor).hexdigest() == dual.VENDOR and vendor == newer
     parser = dual.Parser(primary[4096:])
@@ -87,7 +86,11 @@ def audit(v, k, d, primary, vendor, newer):
     reference = dual.reference_for(vendor, board)
     _, expected = read.capture.pair.parse(read.reference.reference(newer))
     assert expected == read.capture.pair.parse(read.capture.board_snapshot(reference))[1]
-    old = primary[4096:]
+    return primary[4096:], board, reference, expected
+
+
+def audit(v, k, d, primary, vendor, newer):
+    old, board, reference, expected = public_inputs(primary, vendor, newer)
     host = read.Host(v, k)
     cases = [(pt, 1 << i) for i, pt in enumerate(AXIS)]
     cases.extend(((a+b)//2, 3 << i) for i, (a, b) in enumerate(zip(AXIS, AXIS[1:])))
@@ -106,6 +109,6 @@ def audit(v, k, d, primary, vendor, newer):
 
 
 if __name__ == '__main__':
-    folder = arguments()
+    folder = arguments(__doc__)
     audit(read.route.Images(), read.route.host.boot_image(), read.route.gate.image(),
           *read.inputs(folder))
