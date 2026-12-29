@@ -190,12 +190,15 @@ class PowerReply:
         # Model a successful inner switch with its state store. No simulation of
         # the physical stream transition or the other devices it controls.
         ctx = m.context_save()
-        store = 0x308244+s
-        run(m, store, store+4, x22=PIPE, x26=target)
+        self.commit_mode(target)
         m.context_restore(ctx)
         run(m, 0x3073ac+s, site+0x10, x0=0)
         assert get(m, state, "I") == (target,) and m.reg_read(X) == 0
         assert get(m, self.busy, "B") == (0,) and self.lock() == (POWER, 1)
+
+    def commit_mode(self, target):
+        store = 0x308244+self.mode
+        run(self.m, store, store+4, x22=PIPE, x26=target)
 
     def enable(self, probe):
         m, d = self.m, self.d

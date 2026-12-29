@@ -44,9 +44,7 @@ class Display(Sandbox):
         if shift:
             for pc in (0x2ad74, 0x2b064, 0x30858):
                 self.at(pc+0xe0, self.new_external)
-            self.at(0x1a3aa8, sources.staged.capacity)
-        else:
-            self.at(0x1a2a18, capacity)
+        self.install_capacity()
         for base, size in ((BANK, LENGTH), (SHARED, 0x12000), (LUS, 0x80000)):
             m.mem_map(base, size, uc.UC_PROT_READ | uc.UC_PROT_WRITE)
         put(m, OBJ+0x2485c, "II", 36, 56)
@@ -70,6 +68,12 @@ class Display(Sandbox):
         self.calls = []
         for pc in (0x2c3d84, 0x2c4910, 0x2c5550, 0x2cb020):
             self.at(pc+shift, self.enter)
+
+    def install_capacity(self):
+        if self.d:
+            self.at(0x1a3aa8, sources.staged.capacity)
+        else:
+            self.at(0x1a2a18, capacity)
 
     def new_external(self, m, pc, n, context):
         super().external(m, pc-0xe0, n, context)
@@ -139,19 +143,22 @@ class Display(Sandbox):
 
     def prepare(self):
         # Both 2D decisions are true. Keep the board block 70 unchanged.
+        self.m.mem_write(STATS, bytes([0xab])*140)
+        self.prepare_stores()
+        assert sorted(a for a, _ in self.writes if STATS <= a < STATS+140) == list(
+            range(STATS, STATS+140, 4))
+        return tuple(self.writes)
+
+    def prepare_stores(self):
         m, d = self.m, self.d
         assert get(m, sources.CACHE, "B") == (1,)
         put(m, STACK+32, "Q", sources.STATE)
         divisor, numerator = get(m, OBJ+0xd0, "2H")
         put(m, STACK+0x1c, "I", divisor)
-        m.mem_write(STATS, bytes([0xab])*140)
         self.writes.clear()
         run(m, 0x2c8678+d, 0x2c8f6c+d, x0=1, x19=STREAM, x20=OBJ,
             x24=numerator, sp=STACK)
         assert len(self.writes) == 39
-        assert sorted(a for a, _ in self.writes if STATS <= a < STATS+140) == list(
-            range(STATS, STATS+140, 4))
-        return tuple(self.writes)
 
     def power_off(self):
         # Enter just after the positive eligibility reply. This prefix sets
@@ -171,12 +178,12 @@ class Display(Sandbox):
         assert not pending(m)
         return tuple(self.writes)
 
-    def zone_bytes(self, samples):
+    def zone_bytes(self, samples, bank=BANK):
         m = self.m
         grid = np.frombuffer(samples, "<i2").reshape(N, 6)
         for offset, stride, start, stop, bits in GROUPS:
             want = expected(grid[:, start:stop], bits, stride).tobytes()
-            assert m.mem_read(BANK+offset, len(want)) == want
+            assert m.mem_read(bank+offset, len(want)) == want
 
     def cycle(self, reference, received, *, update=None, fill=None):
         m = self.m
@@ -228,8 +235,8 @@ def reference_for(vendor, board):
     return reference
 
 
-def new_display(code, d, group, board, reference, a):
-    t = Display(code, d, group)
+def new_display(code, d, group, board, reference, a, display_type=Display):
+    t = display_type(code, d, group)
     for request in board:
         t.set_block(request)
     t.set_block(a)
