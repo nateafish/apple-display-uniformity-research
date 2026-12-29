@@ -92,11 +92,18 @@ def host():
     })
 
 
-def registered(d, initial=1):
+def registered(d, initial=1, m=None):
     pages = (0x1AC, 0x276, 0x28E, 0x19F, 0x1A0, 0x1A3, 0x1DD, 0x267, 0x268, 0x283, 0x289, 0x2A2,
              0x5, 0x2CF, 0x2D8, 0x32, 0x2C, 0x386, 0x385, 0x1DF, 0x1E8, 0x280, 0x28F, 0x294, 0x295, 0x296, 0x30B,
              0x30F, 0x310, 0x260, 0x261, 0x301, 0x28C)
-    m = Lab(d, (p << 12 for p in pages))
+    if m is None:
+        m = Lab(d, (p << 12 for p in pages))
+    else:
+        for page in pages:
+            p = page << 12
+            if not any(lo <= p <= hi for lo, hi, _ in m.cpu.mem_regions()):
+                m.cpu.mem_map(p, 4096, uc.UC_PROT_READ | uc.UC_PROT_EXEC)
+                m.cpu.mem_write(p, d[p:p+4096])
     m.go(0x19FFD8, 0x1A0A44, x23=int.from_bytes(b'A352', 'big'))
     assert m.reg(16) == 0x2A2084
     for table, off, entry, tag in (
@@ -130,7 +137,7 @@ def registered(d, initial=1):
     return m
 
 
-def mode_call(m, blocked=False, rc=0, defer=False):
+def mode_call(m, blocked=False, rc=0, defer=False, switch=None):
     m.put(THREAD, T2)
     m.go(0x289A80, 0x1DD9C4, x0=D, x1=ID, x2=0, sp=SP)
     m.go(0x1A354C, 0x1A3550)
@@ -145,7 +152,11 @@ def mode_call(m, blocked=False, rc=0, defer=False):
     assert m.get(m.reg(2), 'I') == 1 and not m.get(PROP+0x40, 'B')
     if defer:
         return deferred(m)
-    # External return for the callback. No observer list.
+    if switch is not None:
+        saved = m.cpu.context_save()
+        deferred(m, switch=switch)
+        m.cpu.context_restore(saved)
+    # Supply the callback result. No observer list.
     m.go(0x1A38F8, 0x1A3944, x0=rc)
     assert m.get(PROP+0x40, 'B') == int(bool(rc))
     m.go(0x1A37F0, 0x1A3824)
@@ -162,7 +173,7 @@ def drop(m, thread, depth, channel):
     return m.cpu.context_save()
 
 
-def deferred(m, *, thread=T2, depth=1, current=4):
+def deferred(m, *, thread=T2, depth=1, current=4, switch=None):
     # Stream present, current and target initially equal, timings enabled.
     # The exit property restore goes 2 -> 4, the loader goes 4 -> 2. Skip the
     # display status refresh, use zero in the returned byte, no other work.
@@ -199,6 +210,8 @@ def deferred(m, *, thread=T2, depth=1, current=4):
     m.go(0x3101BC, 0x310200)
     m.go(0x310204, 0x30B714)
     assert (m.reg(0), m.reg(2)) == (P, target)
+    if switch is not None:
+        return switch(m, target)
     m.go(0x30B714, 0x30B794)
     m.go(0x30B798, 0x30B9D4)
     m.go(0x30B9D8, 0x30BA00)

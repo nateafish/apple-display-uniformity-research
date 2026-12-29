@@ -11,16 +11,18 @@ import unicorn as uc
 from bcal_boot_order_static import DISPLAY, MAIN, cfg, mandatory, reachable, slot, verify
 from j604_bcal_gate import D, G, P, POWER, T1, image
 from j604_macos_exit_window import HEAD, FRAME, PENDING, begin, clear
-from j604_macos_swap_queue import S, setup, select, sites
+from j604_macos_exit_window_drain import prop
+from j604_macos_swap_queue import S, setup, sites
 
 SERVING, LAST, STARTED, OVERRIDE = (D+x for x in (0x6368, 0x636C, 0x6374, 0x6140))
 CURRENT = P+0x3EB0
-EXTRA = (0x25F, 0x260, 0x28C, 0x28E, 0x291, 0x30B, 0x30C, 0x30F, 0x317)
+EXTRA = (0x25F, 0x260, 0x28C, 0x28E, 0x291, 0x30B, 0x30C, 0x30F, 0x317, 0x293, 0x316)
 
 
 def check(d):
     sites(d)
     for table, off, target, tag in (
+        (DISPLAY, 0x700, 0x293AF4, 0x45A), (MAIN, 0x438, 0x31692C, 0x44A9),
         (MAIN, 0x400, 0x317118, 0xF52), (MAIN, 0xCC0, 0x25FFCC, 0x2B28),
         (MAIN, 0x7B0, 0x30F5C4, 0xDC72), (MAIN, 0x7B8, 0x30F4AC, 0x3C99),
         (DISPLAY, 0xB18, 0x28C6B0, 0xCBDF), (DISPLAY, 0xB10, 0x28C6CC, 0x8A2B),
@@ -57,7 +59,7 @@ def machine(d, mode=4):
         p = page << 12
         m.cpu.mem_map(p, 4096, uc.UC_PROT_READ | uc.UC_PROT_EXEC)
         m.cpu.mem_write(p, d[p:p+4096])
-    m.go(0x28ED8C, 0x28ED9C, x19=D, x22=D+0x6000)
+    m.go(0x28ED8C, 0x28ED9C, x19=D, x22=D+0x5AE4)
     m.put(D+0x6120, D+0x3B000)
     m.put(D+0x6380, D+0x3C000)
     m.put(D+0x4730, 1, 'I')
@@ -96,8 +98,9 @@ def enter_swap(m):
 
 
 def eligible(m, link=1):
-    """From 294aa4. No pending swap, first type-zero head, status refresh OK."""
-    assert not m.get(PENDING) and m.reg(25) == D+0x59F4
+    """From 294aa4. One type-zero frame, status refresh OK."""
+    pending = m.get(PENDING)
+    assert m.reg(25) == D+0x59F4
     m.go(0x294AA4, 0x294AB0)
     m.go(0x294AC0, 0x294AC8)
     m.go(0x28CCF4, 0x28CD08)
@@ -136,19 +139,69 @@ def eligible(m, link=1):
     m.go(0x294D24, 0x29502C if passes else 0x294E54)
     if not passes:
         m.go(0x294E54, 0x294EF8)
-        assert not m.get(PENDING)
+        assert m.get(PENDING) == pending
+        return False
+    if pending:
+        assert pending == FRAME and not m.get(HEAD) and not m.get(D+0x5AE4, 'B')
+        m.go(0x29502C, 0x294E2C)
+        assert m.get(PENDING) == pending and m.reg(2) == FRAME
         return False
     m.go(0x29502C, 0x295134)
     # Assume housekeeping callbacks do not remove our only ready head.
-    m.go(0x2951B8, 0x295220)
-    select(m, True, 0, m.get(CURRENT, 'I'))
+    if m.get(P+0x1E28):
+        m.go(0x2951B8, 0x1AC064)
+        prop(m)
+        assert not m.reg(0)
+        m.go(0x2951D0, 0x295220)
+    else:
+        m.go(0x2951B8, 0x295220)
+    # Ready, ordinary head. Allow both a fresh enqueue (1) and the returned
+    # head (2); execution of 29566c must produce status 2 in either case.
+    have = bool(m.get(HEAD))
+    if have and m.get(P+0x1E28):
+        m.go(0x295220, 0x1AC064)
+        prop(m)
+        assert not m.reg(0)
+        m.go(0x295240, 0x2952A4)
+    else:
+        m.go(0x295220, 0x2952A4 if have else 0x2952E0)
+    if not have:
+        assert not m.get(PENDING)
+        return False
+    m.go(0x28F104, 0x28F110)
+    assert not m.reg(0)
+    m.go(0x2952BC, 0x2952F8)
+    assert m.reg(20) == FRAME and m.get(FRAME+0x4AC, 'I') in (1, 2)
+    assert not m.get(D+0x42B8) and not m.get(D+0x5AE4, 'B')
+    m.go(0x1E4884, 0x1E4888)
+    m.go(0x295310, 0x29544C)
+    if m.get(P+0x1E28):
+        m.go(0x261CE0, 0x1AC064)
+        prop(m)
+        assert not m.reg(0)
+        m.go(0x261D10, 0x261D8C)
+    else:
+        m.go(0x261CE0, 0x261D98)
+    assert m.reg(0) == 1
+    m.go(0x29546C, 0x295480)
+    m.go(0x293AF4, 0x293B18)
+    m.go(0x31692C, 0x316930)
+    m.go(0x293B30, 0x293B60)
+    m.go(0x295498, 0x295518)
+    assert m.reg(0) == D and m.reg(1) == FRAME
+    m.go(0x1E49AC, 0x1E4C44)
+    assert m.reg(0) == 1
+    m.go(0x295530, 0x295554)
+    m.go(0x295558, 0x295590, x0=0)
+    m.go(0x29561C, 0x295868)
+    assert m.get(FRAME+0x4AC, 'I') == 2
     assert m.get(PENDING) == FRAME and not m.get(HEAD)
     return True
 
 
 def transition(m, target):
     """One deferred mode change. Supply successful hardware transition.
-    Stop inspecting a second selection if the first one already chose a head.
+    Inspect the second selection even if the first already chose a head.
     """
     assert not m.get(PENDING)
     old = m.get(CURRENT, 'I')
@@ -178,9 +231,8 @@ def transition(m, target):
     m.go(0x30BA4C, 0x30BAD4)
     m.go(0x30BAD8, 0x30BAEC)
     assert m.reg(0) == D and m.get(P+0x3F61, 'B') == 0
-    if not chosen:
-        enter_swap(m)
-        assert not eligible(m)
+    enter_swap(m)
+    assert not eligible(m)
     assert m.state() == before and m.get(CURRENT, 'I') == target
     return chosen
 
