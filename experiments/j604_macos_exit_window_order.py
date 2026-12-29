@@ -92,7 +92,7 @@ def host():
     })
 
 
-def registered(d):
+def registered(d, initial=1):
     pages = (0x1AC, 0x276, 0x28E, 0x19F, 0x1A0, 0x1A3, 0x1DD, 0x267, 0x268, 0x283, 0x289, 0x2A2,
              0x5, 0x2CF, 0x2D8, 0x32, 0x2C, 0x386, 0x385, 0x1DF, 0x1E8, 0x280, 0x28F, 0x294, 0x295, 0x296, 0x30B,
              0x30F, 0x310, 0x260, 0x261, 0x301, 0x28C)
@@ -122,11 +122,11 @@ def registered(d):
     m.go(0x2836C0, 0x2836D8)
     m.go(0x1DD768, 0x1DD76C)
     m.go(0x2667AC, 0x2667B0, x19=P)
-    m.go(0x267614, 0x1A31EC, x0=1, sp=SP)
+    m.go(0x267614, 0x1A31EC, x0=initial, sp=SP)
     m.go(0x1A31F0, 0x1A3234, x0=PROP)
     m.go(0x1A3270, 0x1DD39C)
     assert m.get(PROP+8) == P and m.get(PROP+0x28) == MAN
-    assert m.get(PROP+0x40, 'B') == 1 and m.get(PROP+0x48) == 0x268400
+    assert m.get(PROP+0x40, 'B') == initial and m.get(PROP+0x48) == 0x268400
     return m
 
 
@@ -162,12 +162,14 @@ def drop(m, thread, depth, channel):
     return m.cpu.context_save()
 
 
-def deferred(m):
-    # Stream present, current and target 4, timings enabled. Skip the
+def deferred(m, *, thread=T2, depth=1, current=4):
+    # Stream present, current and target initially equal, timings enabled.
+    # The exit property restore goes 2 -> 4, the loader goes 4 -> 2. Skip the
     # display status refresh, use zero in the returned byte, no other work.
+    value, target = (1, 4) if current == 2 else (0, 2)
     m.put(D+0x6380, D+0x39000)
-    m.put(P+0x3EB0, 4, 'I')
-    m.put(P+0x3EB4, 4, 'I')
+    m.put(P+0x3EB0, current, 'I')
+    m.put(P+0x3EB4, current, 'I')
     m.put(D+0x6101, 1, 'B')
     m.go(0x268400, 0x268440)
     m.go(0x28CCF4, 0x28CD08)
@@ -187,21 +189,21 @@ def deferred(m):
     assert m.reg(0) == PROP
     m.go(0x1A354C, 0x1A3550)
     m.go(0x1AC0E0, 0x1AC12C)
-    assert m.reg(0) == 0
+    assert m.reg(0) == value
     m.go(0x310050, 0x310070)
     m.go(0x310078, 0x31007C)
     m.go(0x310090, 0x310180, x0=1)
-    assert (m.reg(21), m.reg(22), m.reg(25)) == (4, 0, 2)
+    assert (m.reg(21), m.reg(22), m.reg(25)) == (current, value, target)
     m.go(0x310184, 0x3101A4)
     m.go(0x2960F0, 0x2960FC)
     m.go(0x3101BC, 0x310200)
     m.go(0x310204, 0x30B714)
-    assert (m.reg(0), m.reg(2)) == (P, 2)
+    assert (m.reg(0), m.reg(2)) == (P, target)
     m.go(0x30B714, 0x30B794)
     m.go(0x30B798, 0x30B9D4)
     m.go(0x30B9D8, 0x30BA00)
     m.go(0x30BA04, 0x30BA2C)
-    assert m.reg(0) == D and m.get(P+0x3EB8, 'I') == 2
+    assert m.reg(0) == D and m.get(P+0x3EB8, 'I') == target
     assert m.get(P+0x3F61, 'B') == 1 and m.get(PENDING) == FRAME
     caller = m.cpu.context_save()
     m.go(0x301B88, 0x301B94, x0=P+0x10)
@@ -215,7 +217,7 @@ def deferred(m):
     m.cpu.context_restore(caller)
     m.go(0x30BA4C, 0x30BA58)
     m.go(0x30BA80, 0x30BA8C)
-    drop(m, T2, 1, P+0x3EB8)
+    drop(m, thread, depth, P+0x3EB8)
 
 
 def pause(m):
