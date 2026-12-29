@@ -101,3 +101,13 @@ Aurora 7.4.0-aurora22，内屏 DCP 27.2.0（26B123）。这是读回方案。已
 3. 两版固件各在当前组选 0 和 2 时复核，四组结果相同。复现命令为 `python3 -B experiments/j604_lus_readers.py --files 目录`，也可用 `--apple`。这里的统计区指 DCP 在模拟内存中写出的数据，实机背光处理器的取数是下一步。
 
 [原版 Aurora 的 A120 调用](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/iomfb.c#L6458-L6489)用于第 0 层颜色曲线。Linux 上次全读另外使用了本地诊断代码。[IOReport 解析器](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/dcp-m4-ioreport.h#L30-L49)只把三个标量和两类子帧数组列入结果，[显示端](https://github.com/aurora-silicon/linux/blob/de3d42b76e4f3aaf6b47159955504a79853859b9/drivers/gpu/drm/apple/iomfb.c#L2957-L2975)还打印时间与通道数。背光帧计数能辅助判断是否继续出帧。新一轮若找到候选数据，须核对生成者、对应的重装轮次、实际选用的缓冲区和读取时间。仅凭数据长度、背光帧增加、[块 71 的 54 个累计值](2026-12-29-j604-calibration-path.md)或清零后两组 LUS 相同，无法确认本轮统计保持原值。
+
+## 前读就能判断是否与原厂板级表相同
+
+[板级参照工具](../scripts/j604_lus_reference.py)只需要 Python 标准库、本地保存的 [26B123 公开 J604-dven.im4p](2026-12-27-j604-linux-persistence.md) 和已整理好的读数。程序用公开清单的 SHA-384 核对版本，在内存中独立解析 260 条 BLSP。整个比较不访问设备、网络或本机出厂记录。建议在第一次全读后先做这一步。
+
+- 有逐行数据时，运行 `python3 -B scripts/j604_lus_reference.py J604-dven.im4p 前读文件`。有后读后在命令末尾加上后读文件，结果分别列出原厂参照与前读、原厂参照与后读、前后两次之间的比较。
+- 只有分组 CRC32 时，还要按已核对的本地源码填写 `--order`、`--seed`、`--final-xor`。三个轴用 `x`、`y`、`z` 表示，分别对应块 54 的第一、二、三个参数。顺序从最外层循环写到最内层。后两个选项分别对应 Linux `crc32_le` 初值和最后异或值，用 `zero` 表示全零，`ones` 表示全一。每组从配置前 74 字节开始，再依次放入每行前 38 字节。若本地实现覆盖其他字节或顺序另有规则，先按实际代码调整。不要根据实测校验值挑选参数。
+- 退出码 0 表示所给各份读数在选定的精度下均与参照相同，1 表示有差别，2 表示资料或参数有误。第一次已有偏差就单独记录，无法据此前读判断后来的交付是否保住了原表。哪怕两次读数完全相同，仍要看它们各自与板级参照的比较结果。
+
+[独立解析测试](../experiments/j604_lus_reference_check.py)从 BLSP 取得每行三组各 10 个字节，按相同位置交错为 10 组三字节，恢复配置和原始坐标。两组配置和 260 行共 10,028 字节，逐字节匹配原版 DCP 解析结果。按 6 种轴顺序、两种初值和两种末尾异或值，对两组共做了 48 次独立的逐位计算核对。测试又把两份输入中同一行的末个有效字节都改掉，前后比较仍相同，原厂对照在两份里都正确指出了组 2 异常。用 `python3 -B experiments/j604_lus_reference_check.py --files 目录` 或 `--apple` 复核。

@@ -31,7 +31,7 @@ def unique(items):
     return fields
 
 
-def read_json(path):
+def read_regular(path):
     # Reject special files and links. Use only previously saved regular files.
     info = os.lstat(path)
     check(stat.S_ISREG(info.st_mode) and 0 < info.st_size <= LIMIT, "input_file")
@@ -40,7 +40,11 @@ def read_json(path):
         check(os.path.samestat(info, os.fstat(fd)), "file_changed")
         data = stream.read(LIMIT+1)
         check(len(data) == info.st_size, "file_changed")
-    return json.loads(data.decode("utf-8"), object_pairs_hook=unique)
+    return data
+
+
+def read_json(path):
+    return json.loads(read_regular(path).decode("utf-8"), object_pairs_hook=unique)
 
 
 def keys(header, group):
